@@ -125,5 +125,124 @@ export const artwork = {
     "url": "https://commons.wikimedia.org/wiki/File:Gurdwara_Darbar_Sahib_Kartarpur.jpg",
     "credit": "Guru Nanak’s burial memorial at Gurdwara Darbar Sahib Kartarpur. Photograph by Shahzaib Damn Cruze, 2021 (CC BY-SA 4.0, resized).",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "mohenjo-daro-bath": {
+    "file": "great-bath.webp",
+    "position": "center 62%",
+    "url": "https://commons.wikimedia.org/wiki/File:Great_bath_-_Mohenjo-daro.jpg",
+    "credit": "The excavated Great Bath at Mohenjo-daro. Photograph by Nikesh Chawla, 2016 (CC BY-SA 4.0, resized and converted to WebP).",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "takht-i-bahi": {
+    "file": "takht-i-bahi.webp",
+    "position": "center 54%",
+    "url": "https://commons.wikimedia.org/wiki/File:Takht-i-Bahi_Buddhist_Monastery.jpg",
+    "credit": "The courtyards and ruins of Takht-i-Bahi from above. Photograph by Muzamil Hassain Toori, 2019 (CC BY-SA 4.0, resized and converted to WebP).",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "martand-sun-temple": {
+    "file": "martand-temple.webp",
+    "position": "center 42%",
+    "url": "https://commons.wikimedia.org/wiki/File:1_Sun_Temple_Martand_Jammu_Kashmir_India_ancient_Hindu_temple_in_ruins.jpg",
+    "credit": "Stonework at the Martand Sun Temple, Kashmir. Photograph by Ankur P., 2014 (CC BY-SA 2.0, resized and converted to WebP).",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+  },
+  "rohtas-suri": {
+    "file": "rohtas-gate.webp",
+    "position": "center 38%",
+    "url": "https://commons.wikimedia.org/wiki/File:Gate_of_Rohtas_Fort.jpg",
+    "credit": "Sohail Gate at Rohtas Fort. Photograph by Hira Naeem, 2011 (CC BY-SA 3.0, resized and converted to WebP).",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "jahangir-shahdara": {
+    "file": "jahangir-tomb.webp",
+    "position": "center 63%",
+    "url": "https://commons.wikimedia.org/wiki/File:Jahangir%27s_tomb_Lahore.jpg",
+    "credit": "The marble cenotaph in Jahangir’s tomb, Shahdara. Photograph by Sanabalti, 2012 (CC BY-SA 4.0, resized and converted to WebP).",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "wazir-khan-mosque": {
+    "file": "wazir-khan-interior.webp",
+    "position": "center 60%",
+    "url": "https://commons.wikimedia.org/wiki/File:Interior_View_of_Prayer_Chmber,_Wazir_Khan_Mosque,_Lahore.jpg",
+    "credit": "The Wazir Khan Mosque courtyard seen through an arch. Photograph by Muhammad Umair Mirza, 2025 (CC BY-SA 4.0, resized and converted to WebP).",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "badshahi-mosque": {
+    "file": "badshahi-courtyard.webp",
+    "position": "center 66%",
+    "url": "https://commons.wikimedia.org/wiki/File:Badshahi_masjid_Lahore.jpg",
+    "credit": "Worshippers and visitors in the courtyard of the Badshahi Mosque. Photograph by Rutaba Niazi, 2018 (CC BY-SA 4.0, resized and converted to WebP).",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "mai-bhago-muktsar": {
+    "file": "muktsar-macauliffe.webp",
+    "position": "center 48%",
+    "url": "https://commons.wikimedia.org/wiki/File:Photograph_of_Muktsar,_as_published_in_%27The_Sikh_Religion%27_(1909).jpg",
+    "credit": "Muktsar and its sarovar as reproduced in Max Arthur Macauliffe’s The Sikh Religion, vol. 5, 1909. Oxford Clarendon Press (public domain).",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+  },
+  "nader-shah-lahore": {
+    "file": "nader-shah.webp",
+    "position": "center 32%",
+    "url": "https://commons.wikimedia.org/wiki/File:Contemporary_portrait_of_Nader_Shah._Artist_unknown,_created_in_ca._1740_in_Iran.jpg",
+    "credit": "Portrait of Nader Shah, c. 1740. Painter unknown, British Library, Foster 44 (public domain).",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+  },
+  "kangra-lahore-kingdom": {
+    "file": "kangra-egerton.webp",
+    "position": "center 44%",
+    "url": "https://www.getty.edu/art/collection/object/1090J5",
+    "credit": "Kangra Fort as photographed by Philip Henry Egerton in 1863. J. Paul Getty Museum, 84.XB.1337.1 (Open Content, resized and converted to WebP).",
+    "licenseUrl": "https://rightsstatements.org/page/NoC-US/1.0/"
+  },
+  "sobraon-sutlej": {
+    "file": "sobraon-painting.webp",
+    "position": "center 51%",
+    "url": "https://commons.wikimedia.org/wiki/File:A_battle_between_British_and_Sikh_forces,_possibly_Sobraon,_10_February_1846.jpg",
+    "credit": "A retrospective painting of a battle between British and Sikh forces, possibly Sobraon, c. 1904. Painter unknown, National Army Museum, 1955-04-33-1 (public domain).",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+  },
+  "punjab-university-lahore": {
+    "file": "punjab-university.webp",
+    "position": "center 43%",
+    "url": "https://commons.wikimedia.org/wiki/File:PU-_Old_campus1.jpg",
+    "credit": "The University of the Punjab’s old campus in Lahore. Photograph by Jugni (CC BY-SA 3.0, resized and converted to WebP).",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "lahore-museum-mall": {
+    "file": "lahore-museum.webp",
+    "position": "center 48%",
+    "url": "https://commons.wikimedia.org/wiki/File:Lahore_Museum,_Lahore.jpg",
+    "credit": "The Lahore Museum building on the Mall. Photograph by Guilhem Vellut, 2005 (CC BY-SA 2.0, resized and converted to WebP).",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+  },
+  "nankana-massacre": {
+    "file": "nankana-corridor.webp",
+    "position": "46% 56%",
+    "url": "https://commons.wikimedia.org/wiki/File:Arched_Corridor_of_Gurdwara_Janam_Asthan,_Nankana.jpg",
+    "credit": "The arched corridor of Gurdwara Janam Asthan, Nankana Sahib. Photograph by Shaguftakarim, 2016 (CC BY-SA 4.0, resized and converted to WebP).",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "chandigarh-planned-capital": {
+    "file": "chandigarh-high-court.webp",
+    "position": "48% 55%",
+    "url": "https://commons.wikimedia.org/wiki/File:Punjab_and_Haryana_High_Court_,Chandigarh_Capitol_Complex,_World_Heritage_Site.jpg",
+    "credit": "The Punjab and Haryana High Court in the Chandigarh Capitol Complex. Photograph by Harvinder Chandigarh, 2017 (CC BY-SA 4.0, converted to WebP).",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "bhakra-dam": {
+    "file": "gobind-sagar.webp",
+    "position": "center 44%",
+    "url": "https://commons.wikimedia.org/wiki/File:Gobind_Sagar.jpg",
+    "credit": "Gobind Sagar reservoir in the Himalayan foothills. Photograph by Harmalhotra, 2017 (CC BY-SA 4.0, resized and converted to WebP).",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "indus-floods-2010": {
+    "file": "indus-floods-2010.webp",
+    "position": "center 57%",
+    "url": "https://science.nasa.gov/earth/earth-observatory/flooding-in-pakistan-45413/",
+    "credit": "Floodwaters along the Indus on 22 August 2010, imaged by the Terra satellite’s MODIS instrument. NASA Earth Observatory and the MODIS Rapid Response Team at NASA Goddard (resized and converted to WebP).",
+    "licenseUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
   }
 };

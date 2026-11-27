@@ -1,13 +1,16 @@
-# Cartography sources
+# Physical cartography
 
-- Natural Earth provides the 1:10m river centerlines, land polygons for the world locator, and Gray Earth shaded relief and hypsography. The data is public domain. The atlas crops the physical layers and renders a new blue-gray relief palette. Its waterways use modern generalized courses. [River centerlines](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-rivers-lake-centerlines/) · [Gray Earth](https://www.naturalearthdata.com/downloads/10m-raster-data/10m-gray-earth/) · [Terms of use](https://www.naturalearthdata.com/about/terms-of-use/)
-- Historical shading adapts selected regional records from Cliopatria v0.2.2 by James S. Bennett, Erin Mutch, Andrew Tollefson, Ed Chalstrey and colleagues for the Seshat Global History Databank. The atlas clips and simplifies source polygons and shades them during their recorded date intervals. The lines approximate a particular historical reconstruction. Overlapping claims, uneven control, and gaps in coverage are normal. Archaeological cultures are represented by their event sites. [Data release](https://github.com/Seshat-Global-History-Databank/cliopatria/releases/tag/v0.2.2) · [Methods paper](https://doi.org/10.1038/s41597-025-04516-9) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- The optional present-day border south of the Jammu area is a generalized line extracted from Cliopatria’s 2024 Pakistan outline. This layer is available for events from 1947 onward. It omits political boundaries in Kashmir. [Data release](https://github.com/Seshat-Global-History-Databank/cliopatria/releases/tag/v0.2.2)
+The globe uses present-day land, lakes and shaded relief from Natural Earth. The global texture is 1:50m. A 1:10m texture from 59°–93° E and 21°–42° N adds detail around Punjab and its neighbors at regional zoom. The globe blends the two textures as the camera approaches the region. Relief is shaded independently of the dated territory overlays. [Natural Earth raster data](https://www.naturalearthdata.com/downloads/10m-raster-data/10m-shaded-relief/) · [Terms of use](https://www.naturalearthdata.com/about/terms-of-use/)
 
-## Build inputs
+Natural Earth also supplies modern generalized river centerlines, including the Indus and the five rivers associated with Punjab. The optional line south of the Jammu area comes from Cliopatria's generalized 2024 Pakistan outline. It is available from 1947 onward. [River centerlines](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-rivers-lake-centerlines/) · [Cliopatria release](https://github.com/Seshat-Global-History-Databank/cliopatria/releases/tag/v0.2.2)
 
-Run the command from the project directory with Natural Earth’s `ne_10m_rivers_lake_centerlines.geojson`, `ne_10m_land.geojson`, the larger `SR_HR.zip` Gray Earth archive, and `cliopatria.geojson.zip` from the linked release.
+The [territory source notes](territory-sources.md) document the historical and modern overlays, including the display of disputed areas.
+
+## Rebuild
+
+Run from the repository root. The globe builder retrieves its public Natural Earth inputs, or accepts a directory of cached files with `--sources`. The vector builder uses Natural Earth's 1:10m river centerlines and the versioned Cliopatria archive.
 
 ```sh
-uv run scripts/map-build.py --rivers ne_10m_rivers_lake_centerlines.geojson --relief SR_HR.zip --polities cliopatria.geojson.zip --land ne_10m_land.geojson
+uv run scripts/globe-build.py
+uv run scripts/map-build.py --rivers ne_10m_rivers_lake_centerlines.geojson --polities cliopatria.geojson.zip
 ```
