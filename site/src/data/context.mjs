@@ -80,6 +80,21 @@ export const context = [
     sources: [gandhara, source('UNESCO World Heritage Centre · Takht-i-Bahi and Sahr-i-Bahlol', 'https://whc.unesco.org/en/list/140/')],
   },
   {
+    id: 'faxian-gandhara', year: 405, date: 'early fifth century CE',
+    title: 'Faxian follows Buddhist sites through Gandhara', place: 'Peshawar · Gandhara',
+    coordinates: [71.58, 34.01], era: 'crossroads', category: 'faith',
+    summary: 'A Chinese monk records monasteries, relics and pilgrimage traditions on the approaches to the Indus.',
+    body: [
+      'Faxian left China in search of Buddhist texts on monastic discipline. His account describes travel through Swat and Gandhara, with visits to stupas associated with stories of the Buddha. It gives a pilgrim’s view of sites that were already old by the time he saw them.',
+      'Scholars differ on the location of some places named in the account. Peshawar is used here as a reference point for the Gandhara leg of the journey.',
+    ],
+    mapNote: 'The year and pin indicate the approximate time and region of the visit.',
+    sources: [
+      source('Faxian, translated by James Legge · Extracts hosted by the University of Washington', 'https://depts.washington.edu/silkroad/texts/faxian.html'),
+      source('UNESCO · Eastern Kushans, Kidarites and later Hephthalites', 'https://en.unesco.org/silkroad/sites/default/files/knowledge-bank-article/vol_III%20silk%20road_eastern%20kushans%2C%20kidarites%20in%20gandhara%20and%20kashmir%2C%20and%20later%20hephthalites.pdf'),
+    ],
+  },
+  {
     id: 'martand-sun-temple', year: 750, date: 'eighth century CE',
     title: 'A temple to the sun above the Kashmir Valley', place: 'Martand · near Anantnag',
     coordinates: [75.221, 33.745], era: 'crossroads', category: 'faith',
@@ -116,6 +131,17 @@ export const context = [
       source('Yahya bin Ahmad Sirhindi · Tarikh-i Mubarak Shahi', 'https://dspace.gipe.ac.in/xmlui/bitstream/handle/10973/29590/GIPE-000044.pdf?isAllowed=y&sequence=3'),
       source('Encyclopaedia Iranica · Delhi Sultanate: Political and Cultural History', 'https://www.iranicaonline.org/articles/delhi-sultanate/delhi-sultanate-i-political-and-cultural-history/'),
     ],
+  },
+  {
+    id: 'zayn-al-abidin-kashmir', year: 1420, date: '1420–1470',
+    title: 'Zayn al-Abidin supports workshops in Kashmir', place: 'Srinagar · Kashmir Valley',
+    coordinates: [74.80, 34.09], era: 'sultanates', category: 'culture',
+    summary: 'The Kashmiri court supports paper makers, woodworkers and weavers and draws artisans from farther west.',
+    body: [
+      'Sultan Zayn al-Abidin brought craftspeople from Persia and Central Asia to work and teach in Kashmir. Accounts of his reign record the growth of workshops for paper, wooden objects and woven cloth.',
+      'The movement of craftspeople helps explain similarities between objects made across the mountain routes. It also gives some context for the Kashmir shawls later traded through Panjab.',
+    ],
+    sources: [source('UNESCO · History of Civilizations of Central Asia, Kashmir under the Sultans', 'https://en.unesco.org/silkroad/sites/default/files/knowledge-bank-article/vol_IVa%20silk%20road_the%20regions%20of%20sind%2C%20baluchistan%2C%20multan%20and%20kashmir.pdf')],
   },
   {
     id: 'first-panipat', year: 1526, date: '21 April 1526',
@@ -173,6 +199,29 @@ export const context = [
     sources: [source('UNESCO World Heritage Centre · Badshahi Mosque', 'https://whc.unesco.org/en/tentativelists/1277/'), source('Punjab Auqaf & Religious Affairs Department · Badshahi Mosque', 'https://auqaf.punjab.gov.pk/badshahi-mosque')],
   },
   {
+    id: 'bhangani-sirmaur', year: 1688, date: '18 September 1688',
+    title: 'Guru Gobind Singh at Bhangani', place: 'Bhangani · Yamuna valley',
+    coordinates: [77.73, 30.49], era: 'gurus', category: 'power', sikh: true,
+    summary: 'Near Paonta, forces led by Guru Gobind Singh face a coalition of hill rulers.',
+    body: [
+      'Guru Gobind Singh had established a community at Paonta on the Yamuna. A coalition led by Fateh Chand of Garhwal confronted his forces upstream at Bhangani. The Guru returned to Anandpur after the battle.',
+      'The battle became a subject of Punjabi verse. Gurdwaras in Bhangani mark places associated with it and preserve its memory in the valley.',
+    ],
+    mapNote: 'The pin marks the area of the commemorative gurdwara near the Yamuna, in present-day Sirmaur.',
+    sources: [source('Punjabi University · Bhangani', 'https://eos.learnpunjabi.org/BHANGANI.html'), source('Punjabi University · Var Sri Guru Gobind Singh Ji Ki', 'https://eos.learnpunjabi.org/VAR%20SRI%20GURU%20GOBIND%20SINGH%20JI%20KI.html')],
+  },
+  {
+    id: 'nadaun-beas-1691', year: 1691, date: '20 March 1691',
+    title: 'Hill alliances shift at Nadaun', place: 'Nadaun · Beas valley',
+    coordinates: [76.35, 31.78], era: 'gurus', category: 'power', sikh: true,
+    summary: 'Guru Gobind Singh supports the ruler of Kahlur in a dispute over Mughal tribute.',
+    body: [
+      'The governor of Jammu sent a force under Alif Khan to collect arrears from the hill states. Some chiefs joined the expedition. Bhim Chand of Kahlur, who had opposed the Guru at Bhangani, sought his help at Nadaun.',
+      'The two episodes show how alliances in the foothills could change with the dispute and the rulers involved.',
+    ],
+    sources: [source('Punjabi University · Battle of Nadaun', 'https://eos.learnpunjabi.org/NADAUN%20BATTLE%20OF.html'), source('Municipal Council Nadaun · Town geography', 'https://mcnadaun.in/Web')],
+  },
+  {
     id: 'mai-bhago-muktsar', year: 1705, date: 'December 1705',
     title: 'Mai Bhago and the Forty at Muktsar', place: 'Khidrana · present-day Sri Muktsar Sahib',
     coordinates: [74.516, 30.474], era: 'khalsa', category: 'faith', sikh: true,
@@ -183,6 +232,18 @@ export const context = [
     ],
     mapNote: 'The marker identifies the gurdwara complex around the former Khidrana lake.',
     sources: [source('Punjabi University, The Encyclopaedia of Sikhism · Bhago Mai', 'https://eos.learnpunjabi.org/BHAGO%20MAI.html'), source('Sri Muktsar Sahib District · History', 'https://muktsar.nic.in/history/')],
+  },
+  {
+    id: 'banda-singh-captured', year: 1716, date: '1715–1716',
+    title: 'Banda Singh Bahadur’s campaign ends', place: 'Gurdas Nangal · Gurdaspur district',
+    coordinates: [75.34, 32.00], era: 'khalsa', category: 'power', sikh: true,
+    summary: 'Mughal forces capture Banda Singh Bahadur and his followers after a siege near Gurdaspur.',
+    body: [
+      'Several years after the capture of Sirhind, Mughal forces besieged Banda Singh Bahadur and his followers at Gurdas Nangal. The prisoners were taken to Delhi, where many of them, including Banda Singh, were executed in 1716.',
+      'The executions ended a period of unified command. Sikh groups later organized through different formations that operated across the plains.',
+    ],
+    mapNote: 'The pin marks the village of the siege. The executions took place in Delhi.',
+    sources: [source('Punjabi University · Ibratnamah, a Persian account of the campaign', 'https://eos.learnpunjabi.org/IBRATNAMAH%202.html'), source('Punjabi University · Buddha Dal', 'https://eos.learnpunjabi.org/BUDDHA%20DAL.html')],
   },
   {
     id: 'nader-shah-lahore', year: 1739, date: '1739',
@@ -264,6 +325,17 @@ export const context = [
     sources: [wallace, source('J. D. Cunningham · A History of the Sikhs', 'https://www.rarebooksocietyofindia.org/book_archive/196174216674_10153455457621675.pdf')],
   },
   {
+    id: 'allard-ventura-lahore', year: 1822, date: 'March 1822',
+    title: 'Allard and Ventura arrive in Lahore', place: 'Lahore · capital of the Sikh Empire',
+    coordinates: [74.315, 31.59], era: 'empire', category: 'power', sikh: true,
+    summary: 'Two former Napoleonic officers enter Ranjit Singh’s service and help reorganize parts of the Khalsa army.',
+    body: [
+      'Jean-François Allard and Jean-Baptiste Ventura came to the Lahore court in 1822. Ranjit Singh employed them to train and command parts of his forces. They joined an army that had already begun adopting European drill in some units.',
+      'Lahore employed officers with experience in several armies. Their work became part of a wider reorganization that combined new drill and weapons with established regional formations.',
+    ],
+    sources: [source('The Wallace Collection · Ranjit Singh’s army and his firangis', 'https://www.wallacecollection.org/explore/explore-in-depth/the-sikh-empire/sikh-arms-armour/ranjit-singhs-army-his-firangis/')],
+  },
+  {
     id: 'jamrud-frontier', year: 1837, date: 'April 1837',
     title: 'Lahore’s western frontier at Jamrud', place: 'Jamrud · Khyber Pass approach',
     coordinates: [71.376, 34.001], era: 'empire', category: 'power', sikh: true,
@@ -299,6 +371,40 @@ export const context = [
     sources: [source('C. U. Aitchison · A Collection of Treaties, Engagements, and Sanads', 'https://books.google.com/books/about/A_Collection_of_Treaties_Engagements_and.html?id=EdANAAAAIAAJ'), source('Text of the Treaty of Amritsar, 1846', 'https://ikashmir.net/historicaldocuments/1.html'), angloSikh],
   },
   {
+    id: 'multan-revolt-1848', year: 1848, date: 'April 1848',
+    title: 'The revolt at Multan', place: 'Multan Fort · lower Panjab',
+    coordinates: [71.47, 30.20], era: 'empire', category: 'power', sikh: true,
+    summary: 'A dispute over the governorship and the killing of two British officers lead to a revolt and siege.',
+    body: [
+      'Diwan Mulraj Chopra was to hand over the governorship to a replacement backed by the British resident. An attack on two officers who came to oversee the transfer set off a revolt that drew in forces beyond Multan.',
+      'The first siege was interrupted after troops began to defect. Fighting continued until January 1849, when the fort fell. The revolt had developed into the Second Anglo–Sikh War.',
+    ],
+    sources: [source('National Army Museum · Second Sikh War', 'https://www.nam.ac.uk/explore/second-sikh-war')],
+  },
+  {
+    id: 'amritsar-lahore-railway', year: 1862, date: '1862',
+    title: 'A rail line connects Amritsar and Lahore', place: 'Amritsar · Bari Doab',
+    coordinates: [74.86, 31.63], era: 'colonial', category: 'society',
+    summary: 'The first operating railway section in colonial Punjab links two of its major cities.',
+    body: [
+      'The Sind Railway Company built the line under a government guarantee. Its first section in Punjab, between Amritsar and Lahore, opened in 1862.',
+      'The link preceded the longer network that connected the region’s markets and administrative centres. The route later crossed the international boundary created by Partition.',
+    ],
+    mapNote: 'The pin marks Amritsar, the eastern end of the first section.',
+    sources: [source('Amritsar District Gazetteer · Communications and railways', 'https://ignca.gov.in/Asi_data/3224.pdf')],
+  },
+  {
+    id: 'shimla-summer-capital', year: 1864, date: '1864',
+    title: 'Simla becomes the summer capital', place: 'Shimla · Himalayan foothills',
+    coordinates: [77.17, 31.10], era: 'colonial', category: 'power',
+    summary: 'The governor-general brings his council and public offices to the hill town for the summer.',
+    body: [
+      'British officials had spent summers in Simla before 1864. That year John Lawrence brought the council and public offices with him, making the seasonal move part of how the colonial government operated.',
+      'The hill town and the plains remained connected by the movement of officials, workers and supplies. The later Kalka–Shimla railway made that route easier to travel.',
+    ],
+    sources: [source('Census of India, 1951 · Simla District handbook', 'https://censusindia.gov.in/nada/index.php/catalog/29779/download/32960/46046_1951_SIM.pdf')],
+  },
+  {
     id: 'namdhari-malerkotla', year: 1872, date: 'January 1872',
     title: 'Namdhari followers executed at Malerkotla', place: 'Malerkotla · eastern Punjab',
     coordinates: [75.881, 30.529], era: 'colonial', category: 'society', sikh: true,
@@ -332,6 +438,18 @@ export const context = [
     sources: [source('Lahore Museum · Background', 'https://lahoremuseum.punjab.gov.pk/background'), source('Pakistan Department of Archaeology and Museums · Lahore Museum and National College of Arts', 'https://doam.gov.pk/public/sites/10162')],
   },
   {
+    id: 'kalka-shimla-railway', year: 1903, date: '1903',
+    title: 'The Kalka–Shimla mountain railway opens', place: 'Kalka · Shivalik foothills',
+    coordinates: [76.93, 30.84], era: 'colonial', category: 'society',
+    summary: 'A narrow-gauge line connects the plains railway at Kalka to the colonial summer capital.',
+    body: [
+      'The single-track line climbed to Shimla through a series of tunnels and bridges. The railway shortened the trip from the plains and served both the colonial administration and people settling in the hills.',
+      'The route was later included in the Mountain Railways of India World Heritage property.',
+    ],
+    mapNote: 'The pin marks the southern terminus at Kalka.',
+    sources: [source('ICOMOS · Kalka–Shimla Railway nomination evaluation', 'https://whc.unesco.org/archive/advisory_body_evaluation/944ter.pdf'), source('UNESCO · Mountain Railways of India', 'https://whc.unesco.org/en/list/944/')],
+  },
+  {
     id: 'kangra-earthquake', year: 1905, date: '4 April 1905',
     title: 'An earthquake devastates the Kangra Valley', place: 'Kangra Valley · then Punjab Province',
     coordinates: [76.321, 32.197], era: 'colonial', category: 'society',
@@ -353,6 +471,18 @@ export const context = [
       'The killings drew national attention and intensified support for the gurdwara reform movement. The colonial legislature discussed the incident within days.',
     ],
     sources: [source('Legislative Assembly of India · Debate of 24 February 1921', 'https://eparlib.sansad.in/bitstream/123456789/762595/1/clad_01_01_24-02-1921.pdf'), source('The Encyclopaedia of Sikhism · Nankana Sahib massacre', 'https://www.sikhi.io/encyclopedia/nankana-sahib-massacre')],
+  },
+  {
+    id: 'sikh-gurdwaras-act-1925', year: 1925, date: '1 November 1925',
+    title: 'The Sikh Gurdwaras Act takes effect', place: 'Lahore · Punjab Legislative Council',
+    coordinates: [74.33, 31.56], era: 'colonial', category: 'faith', sikh: true,
+    summary: 'A new law creates a statutory board and committees for the administration of specified Sikh shrines.',
+    body: [
+      'The Punjab Legislative Council passed the Act after years of campaigning over shrine management. It set procedures for identifying gurdwaras covered by the law and resolving disputes about management and property.',
+      'The Act received assent in July, appeared in the Punjab Gazette in August and came into force on 1 November. Its provisions were subsequently amended.',
+    ],
+    mapNote: 'The pin represents the provincial seat where the legislation was debated.',
+    sources: [source('Government of Punjab · Sikh Gurdwaras Act, 1925, and commencement notes', 'https://www.mha.gov.in/sites/default/files/Sikh_Gurrdwara_Act1925_1.pdf')],
   },
   {
     id: 'purna-swaraj-lahore', year: 1929, date: 'December 1929',
@@ -423,6 +553,17 @@ export const context = [
     sources: [source('National War Memorial, India · Asal Uttar', 'https://nationalwarmemorial.gov.in/war-depictions/details/4'), source('United Nations Security Council · Resolution 211 (1965)', 'https://docs.un.org/en/S/RES/211(1965)')],
   },
   {
+    id: 'lahore-islamic-summit-1974', year: 1974, date: '22–24 February 1974',
+    title: 'Lahore hosts the Second Islamic Summit', place: 'Lahore · Pakistan',
+    coordinates: [74.32, 31.55], era: 'modern', category: 'power',
+    summary: 'Pakistan hosts an international gathering on the Middle East and cooperation among Muslim-majority countries.',
+    body: [
+      'The Pakistani delegation’s briefing identified the Middle East and Jerusalem as central items. It also set out other matters for discussion, including economic cooperation and the energy crisis.',
+      'The gathering brought international diplomacy to Lahore and made the city a venue for discussions that extended well beyond Pakistan’s borders.',
+    ],
+    sources: [source('Pakistan Ministry of Foreign Affairs · Pakistan and the OIC', 'https://mofa.gov.pk/pakistan-and-oic'), source('Provincial Assembly of Punjab · 1974 delegation brief', 'https://www.pap.gov.pk/uploads/downloads/islamic-summit-pakistan-1974.pdf')],
+  },
+  {
     id: 'indus-floods-2010', year: 2010, date: 'July–September 2010',
     title: 'The Indus flood reaches southern Punjab', place: 'Muzaffargarh and the lower Indus plain',
     coordinates: [71.197, 30.073], era: 'modern', category: 'society',
@@ -433,5 +574,16 @@ export const context = [
     ],
     mapNote: 'The marker represents Muzaffargarh district. Flooding covered a much larger stretch of the Indus basin.',
     sources: [source('NASA Earth Observatory · Heavy Rains and Dry Lands Don’t Mix', 'https://science.nasa.gov/earth/earth-observatory/pakistan-floods/'), source('United Nations UN-SPIDER · Rapid Crop Damage Assessment', 'https://www.un-spider.org/sites/default/files/2010RapidCropDamageAssessment1.pdf')],
+  },
+  {
+    id: 'chandigarh-capitol-unesco', year: 2016, date: '2016',
+    title: 'Chandigarh’s Capitol Complex joins the World Heritage List', place: 'Capitol Complex · Chandigarh',
+    coordinates: [76.807, 30.756], era: 'modern', category: 'culture',
+    summary: 'The civic buildings of the post-Partition capital are inscribed as part of a group of Le Corbusier works.',
+    body: [
+      'The Chandigarh complex places the assembly, secretariat and high court in a shared civic precinct. These buildings gave the new capital a place for legislative, administrative and judicial work.',
+      'In 2016 the World Heritage Committee included the complex in a serial inscription across seven countries. Its decision also requested further conservation and management work for the Chandigarh site.',
+    ],
+    sources: [source('UNESCO · World Heritage Committee decision 40 COM 8B.31', 'https://whc.unesco.org/en/decisions/6809/'), source('Chandigarh Administration · The Capitol Complex', 'https://chandigarh.gov.in/working')],
   },
 ];

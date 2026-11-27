@@ -14,6 +14,22 @@ export const artwork = {
     "credit": "An Indus steatite seal from Harappa, c. 2500–2000 BCE, beside a modern impression. British Museum, 1892,1210.1. Photograph by Geni (CC BY-SA 4.0, resized).",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
   },
+  "harappa-late": {
+    "file": "cemetery-h-pottery.webp",
+    "position": "center 55%",
+    "alt": "Two painted pottery urns from Cemetery H at Harappa",
+    "url": "https://commons.wikimedia.org/wiki/File:Cemetery_H_Pottery.png",
+    "credit": "Painted urns from Harappa’s Cemetery H, displayed at the National Museum, New Delhi. Photographs by Avantiputra7, 2017 (CC BY-SA 4.0, resized).",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "darius-indus": {
+    "file": "darius-susa-charter.webp",
+    "position": "center 38%",
+    "alt": "Fragments of an Old Persian cuneiform inscription from Susa",
+    "url": "https://commons.wikimedia.org/wiki/File:Charte_de_fondation_du_palais_de_Darius_Ier_en_vieux_perse_-_Mus%C3%A9e_du_Louvre_Antiquit%C3%A9s_orientales_SB_2789.jpg",
+    "credit": "An Old Persian foundation charter of the palace of Darius I at Susa. Musée du Louvre, Sb 2789. Photograph by Shonagon (CC0, resized).",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
   "hydaspes": {
     "file": "alexander-and-porus.webp",
     "position": "57% 61%",
@@ -99,6 +115,14 @@ export const artwork = {
     "url": "https://www.clevelandart.org/art/1940.595",
     "credit": "Head Shawl (Phulkari), nineteenth-century Punjabi silk embroidery on cotton. Cleveland Museum of Art, 1940.595 (Open Access).",
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "kalka-shimla-railway": {
+    "file": "kalka-shimla-bridge.webp",
+    "position": "center 40%",
+    "alt": "An arched stone railway bridge among wooded hills near Kalka",
+    "url": "https://commons.wikimedia.org/wiki/File:Kalka%E2%80%93Shimla_railway_bridge_2019-10-18_10.09.17.jpg",
+    "credit": "A bridge on the Kalka–Shimla Railway, photographed by Chris Wood in 2019 (CC BY-SA 4.0, resized).",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
   },
   "komagata-maru": {
     "file": "komagata-maru.webp",

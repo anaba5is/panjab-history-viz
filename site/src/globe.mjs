@@ -8,20 +8,20 @@ const REGIONAL_TEXTURE_URL = new URL('../assets/globe-detail.webp', import.meta.
 // West, south, east, north of the Punjab area crop of the relief raster.
 const REGIONAL_BOUNDS = [59, 21, 93, 42];
 const DETAIL_MIN_RADIUS = 450;
-const DETAIL_FULL_RADIUS = 1000;
+const DETAIL_FULL_RADIUS = 800;
 const DETAIL_BLEND_DEGREES = 2.2;
-const HALO_RATIO = .085;
-const HALO_PIXELS = 36;
+const HALO_RATIO = .054;
+const HALO_PIXELS = 30;
 const SHADE = {
-  atmosphere: [66, 131, 163],
-  atmosphereLight: [40, 53, 54],
-  ocean: [10, 24, 37],
-  oceanCenter: [9, 19, 24],
-  oceanLight: [3, 9, 13],
-  land: [57, 69, 65],
-  landLight: [104, 111, 99],
-  regionalLand: [46, 58, 63],
-  regionalLandLight: [65, 69, 70],
+  atmosphere: [100, 108, 109],
+  atmosphereLight: [29, 31, 30],
+  ocean: [14, 19, 24],
+  oceanCenter: [8, 11, 14],
+  oceanLight: [3, 4, 5],
+  land: [51, 45, 36],
+  landLight: [110, 100, 83],
+  regionalLand: [47, 42, 34],
+  regionalLandLight: [112, 103, 85],
 };
 
 const shaderColor = values => `vec3(${values.map(channel => (channel / 255).toFixed(6)).join(', ')})`;
@@ -165,7 +165,7 @@ void main() {
 
   float illumination = max(0.0, dot(normal, incidentLight));
   float gray = terrainEnabled && sampleColor.a > 0.0 ? sampleColor.r / sampleColor.a : 206.0 / 255.0;
-  float landTone = clamp(0.50 + (gray - 0.78) * 2.55, 0.0, 1.0);
+  float landTone = clamp(0.50 + (gray - 0.77) * 2.65, 0.0, 1.0);
   vec3 stone = ${shaderColor(SHADE.land)} + landTone * ${shaderColor(SHADE.landLight)};
   vec3 mutedRelief = ${shaderColor(SHADE.regionalLand)} + landTone * ${shaderColor(SHADE.regionalLandLight)};
   stone = mix(stone, mutedRelief, detailZoom * 0.82);
@@ -514,7 +514,7 @@ function createSoftwareRenderer(canvas, output) {
           const facingLight = illumination * illumination;
           const glint = facingLight * facingLight;
           const shade = terrainEnabled && land > 0 ? gray / land : 206 / 255;
-          const stone = Math.max(0, Math.min(1, 0.50 + (shade - 0.78) * 2.55));
+          const stone = Math.max(0, Math.min(1, 0.50 + (shade - 0.77) * 2.65));
           const rim = 0.40 * (1 - z) ** 3.1;
           land /= 255;
           const sea = 1 - land;

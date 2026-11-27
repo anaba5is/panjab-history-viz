@@ -1,12 +1,10 @@
 .atlas-map-host {
-  --map-type: var(--sans, system-ui, sans-serif);
   isolation: isolate;
   overflow: hidden;
-  background: radial-gradient(ellipse at 60% 39%, #102031, #0a1421 53%, #070f18 90%);
+  background: radial-gradient(ellipse at 68% 50%, #1c1b19, var(--bg) 73%);
 }
 
-.atlas-globe-surface,
-.atlas-map-svg {
+.atlas-globe-surface, .atlas-map-svg {
   position: absolute;
   inset: 0;
   display: block;
@@ -14,275 +12,94 @@
   height: 100%;
 }
 
-.atlas-globe-surface {
-  pointer-events: none;
+.atlas-globe-surface { pointer-events: none; }
+.atlas-map-svg { cursor: grab; touch-action: none; user-select: none; }
+.atlas-map-svg--panning { cursor: grabbing; }
+.atlas-map-svg:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.atlas-graticule, .atlas-polities, .atlas-rivers, .atlas-place-labels, .atlas-boundary { pointer-events: none; }
+
+.atlas-graticule { fill: none; stroke: #d0c5b3; stroke-width: .65px; stroke-opacity: .19; }
+.atlas-polity-fill { fill: var(--polity-color); fill-rule: evenodd; fill-opacity: .26; }
+.atlas-polity-casing, .atlas-polity-outline { fill: none; stroke-linejoin: round; }
+.atlas-polity-casing { stroke: #1a221e; stroke-width: 2.6px; stroke-opacity: .72; }
+.atlas-polity-outline { stroke: var(--polity-color); stroke-width: 1.25px; stroke-opacity: .96; }
+.atlas-polity[data-kind="disputed"] .atlas-polity-fill { fill-opacity: .06; }
+.atlas-polity[data-kind="disputed"] :is(.atlas-polity-casing, .atlas-polity-outline) { stroke-dasharray: 3 4; }
+.atlas-polity.is-selected .atlas-polity-fill { fill-opacity: .39; }
+.atlas-polity.is-selected .atlas-polity-outline { stroke-width: 1.75px; stroke-opacity: 1; }
+
+.atlas-river { fill: none; stroke: #96aeb1; stroke-width: .68px; stroke-opacity: .53; stroke-linecap: round; stroke-linejoin: round; }
+.atlas-river--major { stroke: #acc7ca; stroke-width: 1.18px; stroke-opacity: .83; }
+.atlas-boundary { fill: none; stroke: #dcc4ae; stroke-width: 1.4px; stroke-opacity: .92; stroke-dasharray: 5 4; }
+
+.atlas-river-name, .atlas-region-name, .atlas-place-name, .atlas-doab-name, .atlas-panjab-name {
+  fill: #e0dcd5;
+  font: 500 10.8px var(--sans);
+  text-shadow: 0 1px 3px #100f0e, 0 0 5px #100f0e;
 }
 
-.atlas-map-svg {
-  color: #d7e2e6;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
+.atlas-river-name { fill: #c6d5d7; font-style: italic; }
+.atlas-region-name, .atlas-doab-name, .atlas-panjab-name {
+  fill: #d3cbc0;
+  font: 400 11px var(--serif);
+  font-variant-caps: all-small-caps;
+  letter-spacing: .09em;
 }
-
-.atlas-map-svg--panning {
-  cursor: grabbing;
-}
-
-.atlas-map-svg:focus-visible {
-  outline: 2px solid #dec28c;
-  outline-offset: -2px;
-}
-
-.atlas-graticule,
-.atlas-polities,
-.atlas-rivers,
-.atlas-place-labels,
-.atlas-boundary {
-  pointer-events: none;
-}
-
-.atlas-graticule {
-  fill: none;
-  stroke: #aec9d0;
-  stroke-width: .64px;
-  stroke-opacity: .19;
-}
-
-.atlas-polity-fill {
-  fill: var(--polity-color);
-  fill-rule: evenodd;
-  fill-opacity: .29;
-}
-
-.atlas-polity-casing,
-.atlas-polity-outline {
-  fill: none;
-  stroke-dasharray: 5 3;
-  stroke-linejoin: round;
-}
-
-.atlas-polity-casing {
-  stroke: #112433;
-  stroke-opacity: .59;
-  stroke-width: 2.8px;
-}
-
-.atlas-polity-outline {
-  stroke: var(--polity-color);
-  stroke-width: 1.25px;
-  stroke-opacity: .94;
-}
-
-.atlas-polity[data-group="sikh"] .atlas-polity-fill {
-  fill-opacity: .34;
-}
-
-.atlas-map-svg[data-scale="overview"] .atlas-polity-casing {
-  stroke-width: 1.65px;
-}
-
-.atlas-map-svg[data-scale="overview"] .atlas-polity-outline {
-  stroke-width: .82px;
-}
-
-.atlas-polity[data-kind="disputed"] .atlas-polity-fill {
-  fill-opacity: .065;
-}
-
-.atlas-polity[data-kind="disputed"] :is(.atlas-polity-casing, .atlas-polity-outline) {
-  stroke-dasharray: 2 4;
-}
-
-.atlas-polity[data-kind="province"] :is(.atlas-polity-casing, .atlas-polity-outline) {
-  stroke-dasharray: none;
-}
-
-.atlas-polity.is-selected .atlas-polity-fill {
-  fill-opacity: .42;
-}
-
-.atlas-polity.is-selected .atlas-polity-outline {
-  stroke-width: 1.6px;
-  stroke-opacity: .95;
-}
-
-.atlas-river {
-  fill: none;
-  stroke: #7bc1cd;
-  stroke-width: .75px;
-  stroke-opacity: .6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.atlas-river--major {
-  stroke: #9acfd8;
-  stroke-width: 1.05px;
-  stroke-opacity: .75;
-}
-
-.atlas-boundary {
-  fill: none;
-  stroke: #f1d0b0;
-  stroke-width: 1.15px;
-  stroke-opacity: .91;
-  stroke-dasharray: 6 4;
-}
-
-.atlas-river-name,
-.atlas-region-name,
-.atlas-place-name {
-  font: 540 11px var(--map-type);
-  fill: #e3e9e8;
-  stroke: #17242e;
-  stroke-width: 2.75px;
-  stroke-linejoin: round;
-  paint-order: stroke;
-}
-
-.atlas-river-name {
-  font-style: italic;
-  fill: #badbe0;
-}
-
-.atlas-region-name {
-  font-size: 10px;
-  letter-spacing: .11em;
-  fill: #c8d3d0;
-  opacity: .72;
-  text-transform: uppercase;
-}
-
-.atlas-place-name circle {
-  fill: #d3dfdf;
-  stroke: #20303b;
-  stroke-width: .9px;
-}
-
-.atlas-polity-label {
-  cursor: pointer;
-  outline: none;
-}
-
-.atlas-polity-label circle {
-  fill: var(--polity-color);
-  stroke: #18242c;
-  stroke-width: .8px;
-}
-
-.atlas-polity-label--point circle {
-  fill: #1a2b36;
-  stroke: var(--polity-color);
-  stroke-width: 1.25px;
-}
-
+.atlas-panjab-name { fill: #e3d9ca; font-size: 13.5px; letter-spacing: .13em; }
+.atlas-doab-name { fill: #cfc5b7; letter-spacing: .04em; }
+.atlas-place-name[data-tier="1"] { fill: #e7dfd4; }
+.atlas-place-name[data-tier="3"] { fill: #d4ccc0; font-size: 10px; }
+.atlas-place-name circle { fill: #d5ccbc; stroke: #31261b; stroke-width: .65px; }
+.atlas-polity-label, .atlas-pin { cursor: pointer; outline: none; }
+.atlas-polity-label circle { fill: var(--polity-color); stroke: #30261b; stroke-width: .65px; }
+.atlas-polity-label--point circle { fill: #30261b; stroke: var(--polity-color); stroke-width: 1px; }
 .atlas-polity-label text {
-  font: 650 11.5px var(--map-type);
-  fill: var(--polity-color);
-  stroke: #18232b;
-  stroke-width: 3.8px;
+  fill: color-mix(in srgb, var(--polity-color) 70%, #f7f6ed);
+  font: 500 11.4px var(--serif);
+  font-variant-caps: all-small-caps;
+  letter-spacing: .055em;
+  stroke: #1d241f;
+  stroke-width: 1.65px;
   stroke-linejoin: round;
-  paint-order: stroke;
+  paint-order: stroke fill;
 }
 
-.atlas-polity-label:is(:hover, :focus-visible) text {
-  fill: #f5f1e8;
-}
-
-.atlas-polity-label:focus-visible circle {
-  stroke: #f5f1e8;
-  stroke-width: 2px;
-}
-
-.atlas-pin {
-  cursor: pointer;
-  outline: none;
-}
-
-.atlas-pin-hit {
-  fill: transparent;
-}
-
-.atlas-pin-halo,
-.atlas-pin-core {
-  fill: var(--pin-color);
-}
-
-.atlas-pin-halo {
-  opacity: .15;
-}
-
-.atlas-pin-ring {
-  fill: #192631;
-  stroke: var(--pin-color);
-  stroke-width: 1.25px;
-  stroke-opacity: .88;
-}
-
-.atlas-pin--active .atlas-pin-halo {
-  opacity: .25;
-}
-
-.atlas-pin--active .atlas-pin-ring {
-  stroke-width: 1.6px;
-  stroke-opacity: 1;
-}
+.atlas-polity-label:is(:hover, :focus-visible) text { fill: var(--ink); }
+.atlas-polity-label:focus-visible circle { stroke: var(--accent); stroke-width: 2px; }
+.atlas-pin-hit { fill: transparent; }
+.atlas-pin-core { fill: #d2c7b4; opacity: .7; }
+.atlas-pin-ring { fill: none; stroke: var(--accent); stroke-width: 1px; opacity: 0; }
+.atlas-pin--active .atlas-pin-core { fill: var(--accent); opacity: 1; }
+.atlas-pin--active .atlas-pin-ring { opacity: .44; }
+.atlas-pin:focus-visible .atlas-pin-ring { opacity: 1; stroke-width: 2px; }
 
 .atlas-pin-label {
-  font: 650 12px var(--map-type);
-  fill: #fff0db;
-  stroke: #1a2632;
-  stroke-width: 4px;
-  stroke-linejoin: round;
-  paint-order: stroke;
+  fill: #e4ddd3;
+  font: 500 11.3px var(--sans);
+  text-shadow: 0 1px 3px #100f0e, 0 0 6px #100f0e;
   opacity: 0;
   pointer-events: none;
 }
-
-.atlas-pin:is(.atlas-pin--active, :hover, :focus-visible) .atlas-pin-label {
-  opacity: 1;
-}
-
-.atlas-pin:focus-visible .atlas-pin-halo {
-  stroke: #fff3dd;
-  stroke-width: 2px;
-  opacity: .9;
-}
+.atlas-pin:is(.atlas-pin--active, :hover, :focus-visible) .atlas-pin-label { opacity: 1; }
 
 .atlas-map-scale {
   position: absolute;
   display: grid;
   justify-items: start;
-  gap: 3px;
-  right: calc(var(--gutter, 1.8rem) + 12.2rem);
-  bottom: calc(var(--dock-height, 6rem) + .58rem);
+  gap: 4px;
+  right: var(--gutter, 1.8rem);
+  bottom: calc(var(--dock-height, 5rem) + .65rem);
   pointer-events: none;
-  color: #d9e3e5;
-  font: 560 10px/1 var(--map-type);
-  text-shadow: 0 1px 3px #0d1823;
+  color: #dbd0bd;
+  font: 500 10px/1 var(--sans);
+  text-shadow: 0 1px 3px #100f0e;
 }
-
-.atlas-map-scale span:first-child {
-  height: 4px;
-  border: 1px solid #d8e2dfa8;
-  border-top: 0;
-}
-
+.atlas[data-year-override] .atlas-map-scale { visibility: hidden; }
+.atlas-map-scale span:first-child { height: 4px; border: 1px solid #d9cdb6a8; border-top: 0; }
 @media (max-width: 740px) {
-  .atlas-map-scale {
-    top: 6.75rem;
-    right: 4rem;
-    bottom: auto;
-  }
-
-  .atlas-place-name,
-  .atlas-river-name,
-  .atlas-polity-label text {
-    font-size: 10.3px;
-  }
-
-  .atlas-region-name {
-    font-size: 8.8px;
-  }
+  .atlas-map-scale { top: 4.45rem; bottom: auto; }
+  .atlas[data-map-tools-open] .atlas-map-scale { visibility: hidden; }
+  .atlas-place-name, .atlas-river-name { font-size: 10px; }
+  .atlas-panjab-name { font-size: 12px; }
+  .atlas-polity-label text { font-size: 11px; }
 }
