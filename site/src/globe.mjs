@@ -1,8 +1,7 @@
 // The orthographic surface renderer is adapted from the Anabasis Visualizer.
 const RADIANS = Math.PI / 180;
-// Natural Earth shaded relief and physical vectors, public domain. The global
-// texture uses 1:50m data. The regional texture uses 1:10m data at native relief
-// resolution, with a finer shoreline mask in the alpha channel.
+// Both textures use Natural Earth shorelines. The regional crop adds slopes
+// derived from the ETOPO 2022 15 arc-second elevation model.
 const TEXTURE_URL = new URL('../assets/globe-relief.webp', import.meta.url).href;
 const REGIONAL_TEXTURE_URL = new URL('../assets/globe-detail.webp', import.meta.url).href;
 // West, south, east, north of the Punjab area crop of the relief raster.
@@ -10,21 +9,44 @@ const REGIONAL_BOUNDS = [59, 21, 93, 42];
 const DETAIL_MIN_RADIUS = 450;
 const DETAIL_FULL_RADIUS = 800;
 const DETAIL_BLEND_DEGREES = 2.2;
-const HALO_RATIO = .054;
-const HALO_PIXELS = 30;
+const DETAIL_FRAME_MIN = .52;
+const DETAIL_FRAME_FULL = .68;
+const HALO_RATIO = .046;
+const HALO_PIXELS = 22;
+const RELIEF_DARK = .54;
+const RELIEF_LIGHT = .96;
 const SHADE = {
-  atmosphere: [100, 108, 109],
-  atmosphereLight: [29, 31, 30],
-  ocean: [14, 19, 24],
-  oceanCenter: [8, 11, 14],
-  oceanLight: [3, 4, 5],
-  land: [51, 45, 36],
-  landLight: [110, 100, 83],
-  regionalLand: [47, 42, 34],
-  regionalLandLight: [112, 103, 85],
+  air: [87, 105, 115],
+  airLight: [40, 37, 32],
+  water: [18, 28, 38],
+  waterLight: [11, 17, 21],
+  waterGlint: [10, 14, 16],
+  waterRim: [9, 16, 20],
+  stone: [57, 49, 40],
+  stoneLight: [176, 160, 130],
 };
 
 const shaderColor = values => `vec3(${values.map(channel => (channel / 255).toFixed(6)).join(', ')})`;
+const shaderVector = values => `vec3(${values.map(value => value.toFixed(6)).join(', ')})`;
+function unitVector(vector) {
+  const length = Math.hypot(...vector);
+  return vector.map(component => component / length);
+}
+const keyLight = unitVector([-.46, .57, .68]);
+const waterHalfVector = unitVector([keyLight[0], keyLight[1], keyLight[2] + 1]);
+
+function detailAmount(camera) {
+  // Detail follows the display scale even when the Canvas fallback reduces its
+  // internal raster resolution. Both renderers blend the same geography.
+  const framing = camera.radius / Math.min(camera.width, camera.height);
+  const displayScale = Math.min(globalThis.devicePixelRatio || 1, 2);
+  return smoothstep((camera.radius * displayScale - DETAIL_MIN_RADIUS) / (DETAIL_FULL_RADIUS - DETAIL_MIN_RADIUS))
+    * smoothstep((framing - DETAIL_FRAME_MIN) / (DETAIL_FRAME_FULL - DETAIL_FRAME_MIN));
+}
+
+function haloFraction(camera) {
+  return Math.min(HALO_RATIO, HALO_PIXELS / camera.radius);
+}
 
 function projectPoint([longitude, latitude], lon, sinCenter, cosCenter, x, y, radius) {
   const lat = latitude * RADIANS;
@@ -66,7 +88,7 @@ function needsRegionalTexture(camera) {
   // the viewport and a close view on the other side of Earth use the base map.
   const scale = Math.min(globalThis.devicePixelRatio || 1, 2);
   if (camera.radius * scale < DETAIL_MIN_RADIUS * .72
-      || camera.radius <= Math.min(camera.width, camera.height) * .55) return false;
+      || camera.radius <= Math.min(camera.width, camera.height) * DETAIL_FRAME_MIN) return false;
   const maxOffsetX = Math.max(Math.abs(camera.x), Math.abs(camera.width - camera.x));
   const maxOffsetY = Math.max(Math.abs(camera.y), Math.abs(camera.height - camera.y));
   const viewingAngle = Math.asin(Math.min(1, Math.hypot(maxOffsetX, maxOffsetY) / camera.radius));
@@ -102,6 +124,9 @@ uniform bool regionalLoaded;
 uniform bool terrainEnabled;
 uniform vec4 regionalBounds;
 uniform float height;
+uniform float detailZoom;
+uniform float haloWidth;
+uniform float centerU;
 uniform vec2 origin;
 uniform vec2 radius;
 uniform vec3 east;
@@ -109,29 +134,16 @@ uniform vec3 north;
 uniform vec3 center;
 
 const float PI = 3.141592653589793;
-const vec3 atmosphere = ${shaderColor(SHADE.atmosphere)};
-const vec3 atmosphereLight = ${shaderColor(SHADE.atmosphereLight)};
-const vec3 incidentLight = vec3(-0.49, 0.56, 0.67);
+const vec3 atmosphere = ${shaderColor(SHADE.air)};
+const vec3 atmosphereLight = ${shaderColor(SHADE.airLight)};
+const vec3 incidentLight = ${shaderVector(keyLight)};
+const vec3 halfVector = ${shaderVector(waterHalfVector)};
 
 void main() {
   vec2 point = (vec2(gl_FragCoord.x, height - gl_FragCoord.y) - origin) / radius;
   point.y *= -1.0;
   float edge = length(point);
-  float softness = 1.3 / min(radius.x, radius.y);
-  float skyLight = clamp(dot(point, incidentLight.xy), 0.0, 1.0);
-  vec3 sky = atmosphere + skyLight * atmosphereLight;
-
-  if (edge > 1.0) {
-    float haloWidth = min(${HALO_RATIO}, ${HALO_PIXELS}.0 / min(radius.x, radius.y));
-    if (edge > 1.0 + haloWidth) {
-      gl_FragColor = vec4(0.0);
-    } else {
-      float alpha = 0.30 * exp(-4.8 * (edge - 1.0) / haloWidth);
-      gl_FragColor = vec4(sky * alpha, alpha);
-    }
-    return;
-  }
-
+  point /= max(1.0, edge);
   float z = sqrt(max(0.0, 1.0 - dot(point, point)));
   vec3 normal = vec3(point, z);
   vec3 world = east * point.x + north * point.y + center * z;
@@ -145,38 +157,61 @@ void main() {
   // choosing a mip level so adjacent fragments don't sample the entire globe.
   dx.x -= floor(dx.x + 0.5);
   dy.x -= floor(dy.x + 0.5);
+#else
+  // Place the implicit-LOD seam opposite the camera so the center does not
+  // visibly lose detail when it crosses the antimeridian.
+  uv.x += floor(centerU - uv.x + 0.5);
+#endif
+  float skyLight = max(0.0, dot(point, incidentLight.xy));
+  vec3 sky = atmosphere + skyLight * atmosphereLight;
+  float edgePixels = (edge - 1.0) * min(radius.x, radius.y);
+  float coverage = 1.0 - smoothstep(-0.75, 0.55, edgePixels);
+  float airFalloff = max(0.0, 1.0 - max(0.0, edge - 1.0) / haloWidth);
+  float halo = (0.15 + 0.22 * skyLight) * airFalloff * airFalloff * airFalloff;
+
+#ifdef EXPLICIT_GRADIENT
   vec4 sampleColor = texture2DGradEXT(earth, uv, dx, dy);
 #else
   vec4 sampleColor = texture2D(earth, uv);
 #endif
-  float detailZoom = smoothstep(${DETAIL_MIN_RADIUS}.0, ${DETAIL_FULL_RADIUS}.0, min(radius.x, radius.y));
   if (regionalLoaded && detailZoom > 0.0) {
     vec2 geographic = vec2(longitude, latitude) * (180.0 / PI);
     vec2 local = geographic - regionalBounds.xy;
     vec2 span = regionalBounds.zw - regionalBounds.xy;
     vec2 toEdge = min(local, span - local);
+    vec2 detailUV = vec2(local.x / span.x, 1.0 - local.y / span.y);
     float blend = detailZoom * smoothstep(0.0, ${DETAIL_BLEND_DEGREES}, min(toEdge.x, toEdge.y));
+#ifdef EXPLICIT_GRADIENT
     if (blend > 0.0) {
-      vec2 texel = local / span;
-      vec4 detail = texture2D(regionalEarth, vec2(texel.x, 1.0 - texel.y));
-      sampleColor = mix(sampleColor, detail, blend);
+      vec2 scale = vec2(360.0, 180.0) / span;
+      sampleColor = mix(sampleColor, texture2DGradEXT(regionalEarth, detailUV, dx * scale, dy * scale), blend);
     }
+#else
+    // Implicit mip gradients must be evaluated before the divergent limb and
+    // crop-edge branches when explicit gradients are unavailable.
+    sampleColor = mix(sampleColor, texture2D(regionalEarth, detailUV), blend);
+#endif
+  }
+  if (coverage <= 0.0) {
+    gl_FragColor = vec4(sky * halo, halo);
+    return;
   }
 
   float illumination = max(0.0, dot(normal, incidentLight));
   float gray = terrainEnabled && sampleColor.a > 0.0 ? sampleColor.r / sampleColor.a : 206.0 / 255.0;
-  float landTone = clamp(0.50 + (gray - 0.77) * 2.65, 0.0, 1.0);
-  vec3 stone = ${shaderColor(SHADE.land)} + landTone * ${shaderColor(SHADE.landLight)};
-  vec3 mutedRelief = ${shaderColor(SHADE.regionalLand)} + landTone * ${shaderColor(SHADE.regionalLandLight)};
-  stone = mix(stone, mutedRelief, detailZoom * 0.82);
-  float glint = illumination * illumination;
-  vec3 ocean = ${shaderColor(SHADE.ocean)} + z * ${shaderColor(SHADE.oceanCenter)}
-    + glint * glint * ${shaderColor(SHADE.oceanLight)};
-  vec3 surface = mix(ocean, stone, sampleColor.a) * (0.79 + 0.25 * illumination);
-
-  vec3 color = mix(surface, sky, 0.40 * pow(1.0 - z, 3.1));
-  float coverage = 1.0 - 0.70 * smoothstep(1.0 - softness, 1.0, edge);
-  gl_FragColor = vec4(color * coverage, coverage);
+  float landTone = clamp((gray - ${RELIEF_DARK}) / (${RELIEF_LIGHT} - ${RELIEF_DARK}), 0.0, 1.0);
+  landTone *= 0.7 + 0.3 * landTone;
+  vec3 stone = mix(${shaderColor(SHADE.stone)}, ${shaderColor(SHADE.stoneLight)}, landTone)
+    * (0.69 + 0.36 * illumination);
+  float grazing = 1.0 - z;
+  float fresnel = grazing * grazing;
+  float glint = pow(max(0.0, dot(normal, halfVector)), 16.0);
+  vec3 ocean = ${shaderColor(SHADE.water)} + illumination * ${shaderColor(SHADE.waterLight)}
+    + glint * ${shaderColor(SHADE.waterGlint)} + fresnel * ${shaderColor(SHADE.waterRim)};
+  vec3 surface = mix(ocean, stone, sampleColor.a);
+  vec3 color = mix(surface, sky, fresnel * grazing * (0.13 + 0.21 * skyLight));
+  float outerAir = (1.0 - coverage) * halo;
+  gl_FragColor = vec4(color * coverage + sky * outerAir, coverage + outerAir);
 }`;
 
 function compileShader(gl, type, source) {
@@ -188,8 +223,8 @@ function compileShader(gl, type, source) {
   return null;
 }
 
-function drawGlobePixels(gl, width, height, x, y, radiusX, radiusY) {
-  const halo = 1 + Math.min(HALO_RATIO, HALO_PIXELS / Math.min(radiusX, radiusY));
+function drawGlobePixels(gl, width, height, x, y, radiusX, radiusY, haloWidth) {
+  const halo = 1 + Math.max(haloWidth, .55 / Math.min(radiusX, radiusY));
   const left = Math.max(0, Math.floor(x - radiusX * halo));
   const right = Math.min(width, Math.ceil(x + radiusX * halo));
   const bottom = Math.max(0, Math.floor(height - y - radiusY * halo));
@@ -216,7 +251,7 @@ function globeClip({ width, height, x, y, radius }, scale) {
 
   // The page's clip is independent of the canvas alpha channel. It prevents a
   // compositor from exposing the rectangular framebuffer around the globe.
-  const extent = radius + Math.min(radius * HALO_RATIO, HALO_PIXELS / scale) + 1 / scale;
+  const extent = radius + Math.min(radius * HALO_RATIO, HALO_PIXELS) + 1 / scale;
   return `circle(${extent.toFixed(2)}px at ${x.toFixed(2)}px ${y.toFixed(2)}px)`;
 }
 
@@ -256,7 +291,7 @@ function createWebGLRenderer(canvas) {
   gl.clearColor(0, 0, 0, 0);
 
   const uniforms = Object.fromEntries(
-    ['height', 'origin', 'radius', 'east', 'north', 'center', 'regionalLoaded', 'terrainEnabled', 'regionalBounds']
+    ['height', 'origin', 'radius', 'east', 'north', 'center', 'regionalLoaded', 'terrainEnabled', 'regionalBounds', 'detailZoom', 'haloWidth', 'centerU']
       .map(name => [name, gl.getUniformLocation(program, name)]),
   );
   const buffer = gl.createBuffer();
@@ -296,15 +331,15 @@ function createWebGLRenderer(canvas) {
       if (gl.isContextLost()) return;
       const source = fitImage(image, maxTextureSize);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-      if (explicitGradient) {
-        gl.generateMipmap(gl.TEXTURE_2D);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      }
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     },
     setRegionalImage(image) {
       if (gl.isContextLost()) return;
       gl.activeTexture(gl.TEXTURE1);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fitImage(image, maxTextureSize));
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
       gl.activeTexture(gl.TEXTURE0);
       gl.uniform1i(uniforms.regionalLoaded, 1);
     },
@@ -321,6 +356,7 @@ function createWebGLRenderer(canvas) {
       const y = camera.y * yScale;
       const radiusX = camera.radius * xScale;
       const radiusY = camera.radius * yScale;
+      const haloWidth = haloFraction(camera);
       const nextClip = globeClip(camera, Math.min(xScale, yScale));
       if (nextClip !== clip) {
         clip = nextClip;
@@ -334,8 +370,11 @@ function createWebGLRenderer(canvas) {
       gl.uniform3fv(uniforms.east, east);
       gl.uniform3fv(uniforms.north, north);
       gl.uniform3fv(uniforms.center, center);
+      gl.uniform1f(uniforms.centerU, .5 + camera.lon / 360);
+      gl.uniform1f(uniforms.detailZoom, needsRegionalTexture(camera) ? detailAmount(camera) : 0);
+      gl.uniform1f(uniforms.haloWidth, haloWidth);
       gl.uniform1i(uniforms.terrainEnabled, camera.terrain !== false ? 1 : 0);
-      drawGlobePixels(gl, width, height, x, y, radiusX, radiusY);
+      drawGlobePixels(gl, width, height, x, y, radiusX, radiusY, haloWidth);
       return true;
     },
   };
@@ -348,14 +387,21 @@ function resize(canvas, width, height) {
 }
 
 function fitImage(image, maxDimension) {
-  const scale = Math.min(1, maxDimension / Math.max(image.width, image.height));
-  if (scale === 1) return image;
+  // WebGL 1 can mipmap only power-of-two textures. Resample each axis in
+  // place so the same normalized texture coordinates still describe the crop.
+  const cap = 2 ** Math.floor(Math.log2(maxDimension));
+  const preferredWidth = 2 ** Math.round(Math.log2(image.width));
+  const preferredHeight = 2 ** Math.round(Math.log2(image.height));
+  const scale = Math.min(1, cap / Math.max(preferredWidth, preferredHeight));
+  const width = Math.max(1, preferredWidth * scale);
+  const height = Math.max(1, preferredHeight * scale);
+  if (width === image.width && height === image.height) return image;
   const canvas = document.createElement('canvas');
-  canvas.width = Math.round(image.width * scale);
-  canvas.height = Math.round(image.height * scale);
+  canvas.width = width;
+  canvas.height = height;
   const context = canvas.getContext('2d');
   context.imageSmoothingQuality = 'high';
-  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  context.drawImage(image, 0, 0, width, height);
   return canvas;
 }
 
@@ -367,19 +413,56 @@ function imagePixels(image) {
   context.drawImage(image, 0, 0);
   const { data, width, height } = context.getImageData(0, 0, source.width, source.height);
   // Mirror GL's premultiplication so filtering a coastline doesn't darken it.
-  // The software renderer only requires gray and alpha, not all four channels.
-  const samples = new Uint8Array(width * height * 2);
-  for (let pixel = 0, texel = 0; pixel < data.length; pixel += 4, texel += 2) {
+  // Pack the two required channels into one word for the inner pixel loop.
+  const samples = new Uint16Array(width * height);
+  for (let pixel = 0, texel = 0; pixel < data.length; pixel += 4, texel++) {
     const alpha = data[pixel + 3];
-    samples[texel] = Math.round(data[pixel] * alpha / 255);
-    samples[texel + 1] = alpha;
+    samples[texel] = (Math.round(data[pixel] * alpha / 255) << 8) | alpha;
   }
   return { samples, width, height };
 }
 
-function blendChannel(samples, a, b, c, d, x, y) {
-  const top = samples[a] + (samples[b] - samples[a]) * x;
-  const bottom = samples[c] + (samples[d] - samples[c]) * x;
+function imagePyramid(image) {
+  const levels = [imagePixels(image)];
+  let previous = levels[0];
+  while (previous.width > 1 || previous.height > 1) {
+    const width = Math.max(1, Math.floor(previous.width / 2));
+    const height = Math.max(1, Math.floor(previous.height / 2));
+    const samples = new Uint16Array(width * height);
+    for (let row = 0; row < height; row++) {
+      const top = row * 2 * previous.width;
+      const bottom = top + (previous.height > 1 ? previous.width : 0);
+      for (let column = 0; column < width; column++) {
+        const left = column * 2;
+        const right = left + (previous.width > 1 ? 1 : 0);
+        const a = previous.samples[top + left];
+        const b = previous.samples[top + right];
+        const c = previous.samples[bottom + left];
+        const d = previous.samples[bottom + right];
+        const gray = ((a >>> 8) + (b >>> 8) + (c >>> 8) + (d >>> 8) + 2) >> 2;
+        const alpha = ((a & 255) + (b & 255) + (c & 255) + (d & 255) + 2) >> 2;
+        samples[row * width + column] = (gray << 8) | alpha;
+      }
+    }
+    previous = { samples, width, height };
+    levels.push(previous);
+  }
+  return levels;
+}
+
+function textureFilter(levels, pixelRadius, longitudeSpan, latitudeSpan, latitude) {
+  if (!levels) return null;
+  const { width, height } = levels[0];
+  const latitudeScale = Math.max(.5, Math.cos(latitude * RADIANS));
+  const texelsPerRadian = Math.max(width / (longitudeSpan * latitudeScale), height / latitudeSpan) / RADIANS;
+  const level = Math.min(levels.length - 1, Math.max(0, Math.log2(texelsPerRadian / pixelRadius)));
+  const index = Math.floor(level);
+  return { fine: levels[index], coarse: levels[index + 1], weight: level - index };
+}
+
+function blendChannel(a, b, c, d, x, y) {
+  const top = a + (b - a) * x;
+  const bottom = c + (d - c) * x;
   return Math.round(top + (bottom - top) * y);
 }
 
@@ -392,15 +475,24 @@ function sampleTexture({ samples, width, height }, u, v, wrapLongitude) {
   const right = column + 1 >= width ? (wrapLongitude ? 0 : width - 1) : column + 1;
   const top = Math.max(0, row) * width;
   const bottom = Math.min(height - 1, row + 1) * width;
-  const a = (top + left) * 2;
-  const b = (top + right) * 2;
-  const c = (bottom + left) * 2;
-  const d = (bottom + right) * 2;
+  const a = samples[top + left];
+  const b = samples[top + right];
+  const c = samples[bottom + left];
+  const d = samples[bottom + right];
   const xMix = x - column;
   const yMix = y - row;
-  const gray = blendChannel(samples, a, b, c, d, xMix, yMix);
-  const alpha = blendChannel(samples, a + 1, b + 1, c + 1, d + 1, xMix, yMix);
+  const gray = blendChannel(a >>> 8, b >>> 8, c >>> 8, d >>> 8, xMix, yMix);
+  const alpha = blendChannel(a & 255, b & 255, c & 255, d & 255, xMix, yMix);
   return (gray << 8) | alpha;
+}
+
+function sampleFiltered({ fine, coarse, weight }, u, v, wrapLongitude) {
+  const sample = sampleTexture(fine, u, v, wrapLongitude);
+  if (weight === 0) return sample;
+  const lower = sampleTexture(coarse, u, v, wrapLongitude);
+  const gray = (sample >>> 8) + weight * ((lower >>> 8) - (sample >>> 8));
+  const alpha = (sample & 255) + weight * ((lower & 255) - (sample & 255));
+  return (Math.round(gray) << 8) | Math.round(alpha);
 }
 
 function smoothstep(progress) {
@@ -412,20 +504,23 @@ function createSoftwareRenderer(canvas, output) {
   let terrain;
   let regionalTerrain;
   let frame;
-  const [skyR, skyG, skyB] = SHADE.atmosphere;
-  const [litSkyR, litSkyG, litSkyB] = SHADE.atmosphereLight;
-  const [oceanR, oceanG, oceanB] = SHADE.ocean;
-  const [deepR, deepG, deepB] = SHADE.oceanCenter;
-  const [glintR, glintG, glintB] = SHADE.oceanLight;
-  const [landR, landG, landB] = SHADE.land;
-  const [litLandR, litLandG, litLandB] = SHADE.landLight;
+  const [skyR, skyG, skyB] = SHADE.air;
+  const [litSkyR, litSkyG, litSkyB] = SHADE.airLight;
+  const [waterR, waterG, waterB] = SHADE.water;
+  const [litWaterR, litWaterG, litWaterB] = SHADE.waterLight;
+  const [glintR, glintG, glintB] = SHADE.waterGlint;
+  const [rimR, rimG, rimB] = SHADE.waterRim;
+  const [landR, landG, landB] = SHADE.stone;
+  const [landRangeR, landRangeG, landRangeB] = SHADE.stoneLight.map((value, index) => value - SHADE.stone[index]);
+  const [lightX, lightY, lightZ] = keyLight;
+  const [halfX, halfY, halfZ] = waterHalfVector;
 
   return {
     setImage(image) {
-      terrain = imagePixels(image);
+      terrain = imagePyramid(image);
     },
     setRegionalImage(image) {
-      regionalTerrain = imagePixels(image);
+      regionalTerrain = imagePyramid(image);
     },
     draw(camera) {
       const scale = Math.min(1, 800 / Math.max(camera.width, camera.height));
@@ -437,64 +532,72 @@ function createSoftwareRenderer(canvas, output) {
       const { east, north, center } = basis(camera);
       const xScale = width / camera.width;
       const yScale = height / camera.height;
+      const centerX = camera.x * xScale - .5;
+      const centerY = camera.y * yScale - .5;
+      const xStep = 1 / (camera.radius * xScale);
+      const yStep = 1 / (camera.radius * yScale);
       const pixelRadius = Math.min(xScale, yScale) * camera.radius;
-      const halo = Math.min(HALO_RATIO, HALO_PIXELS / pixelRadius);
-      const haloDistance = (1 + halo) ** 2;
-      const limbWidth = 1.3 / pixelRadius;
-      const detailZoom = smoothstep((pixelRadius - DETAIL_MIN_RADIUS) / (DETAIL_FULL_RADIUS - DETAIL_MIN_RADIUS));
-      const blend = detailZoom * .82;
-      const reliefR = landR + blend * (SHADE.regionalLand[0] - landR);
-      const reliefG = landG + blend * (SHADE.regionalLand[1] - landG);
-      const reliefB = landB + blend * (SHADE.regionalLand[2] - landB);
-      const reliefLightR = litLandR + blend * (SHADE.regionalLandLight[0] - litLandR);
-      const reliefLightG = litLandG + blend * (SHADE.regionalLandLight[1] - litLandG);
-      const reliefLightB = litLandB + blend * (SHADE.regionalLandLight[2] - litLandB);
-      const drawRegional = regionalTerrain && detailZoom > 0;
+      const haloWidth = haloFraction(camera);
+      const haloDistance = (1 + Math.max(haloWidth, .55 / pixelRadius)) ** 2;
+      const opaqueDistance = Math.max(0, 1 - .75 / pixelRadius) ** 2;
+      const detailZoom = detailAmount(camera);
       const terrainEnabled = camera.terrain !== false;
       const [west, south, eastEdge, northEdge] = REGIONAL_BOUNDS;
+      const base = textureFilter(terrain, pixelRadius, 360, 180, camera.lat);
+      const regional = detailZoom > 0 && needsRegionalTexture(camera) && textureFilter(regionalTerrain,
+        pixelRadius, eastEdge - west, northEdge - south, regionCenter.lat);
       const pixels = frame.data;
       pixels.fill(0);
 
       for (let row = 0; row < height; row++) {
-        const y = (camera.y - (row + 0.5) / yScale) / camera.radius;
+        const y = (centerY - row) * yStep;
         const ySquared = y * y;
         if (ySquared > haloDistance) continue;
         const span = Math.sqrt(haloDistance - ySquared) * camera.radius;
         const left = Math.max(0, Math.ceil((camera.x - span) * xScale - .5));
         const right = Math.min(width - 1, Math.floor((camera.x + span) * xScale - .5));
         for (let column = left; column <= right; column++) {
-          const x = ((column + 0.5) / xScale - camera.x) / camera.radius;
-          const distance = x * x + ySquared;
+          const screenX = (column - centerX) * xStep;
+          const distance = screenX * screenX + ySquared;
+          const edge = distance <= opaqueDistance ? 0 : Math.sqrt(distance);
+          const normalScale = 1 / Math.max(1, edge);
+          const x = screenX * normalScale;
+          const normalY = y * normalScale;
           const i = (row * width + column) * 4;
-          const direction = -0.49 * x + 0.56 * y;
+          const direction = lightX * x + lightY * normalY;
           const skyLight = Math.max(0, direction);
           const hazeR = skyR + litSkyR * skyLight;
           const hazeG = skyG + litSkyG * skyLight;
           const hazeB = skyB + litSkyB * skyLight;
-          if (distance > 1) {
-            const intensity = Math.exp(-4.8 * (Math.sqrt(distance) - 1) / halo);
+          const coverage = edge ? 1 - smoothstep(((edge - 1) * pixelRadius + .75) / 1.3) : 1;
+          let outerAir = 0;
+          if (coverage < 1) {
+            const falloff = Math.max(0, 1 - Math.max(0, edge - 1) / haloWidth);
+            outerAir = (1 - coverage) * (.15 + .22 * skyLight) * falloff * falloff * falloff;
+          }
+          if (coverage === 0) {
             pixels[i] = hazeR;
             pixels[i + 1] = hazeG;
             pixels[i + 2] = hazeB;
-            pixels[i + 3] = 255 * .30 * intensity;
+            pixels[i + 3] = 255 * outerAir;
             continue;
           }
 
-          const z = Math.sqrt(1 - distance);
+          const z = Math.sqrt(Math.max(0, 1 - distance));
           let gray = 0;
           let land = 0;
-          if (terrain || drawRegional) {
-            const wx = east[0] * x + north[0] * y + center[0] * z;
-            const wy = north[1] * y + center[1] * z;
-            const wz = east[2] * x + north[2] * y + center[2] * z;
+          if (base || regional) {
+            const wx = east[0] * x + north[0] * normalY + center[0] * z;
+            const wy = north[1] * normalY + center[1] * z;
+            const wz = east[2] * x + north[2] * normalY + center[2] * z;
             const u = 0.5 + Math.atan2(wz, wx) / (2 * Math.PI);
             const v = 0.5 - Math.asin(Math.max(-1, Math.min(1, wy))) / Math.PI;
-            if (terrain) {
-              const sample = sampleTexture(terrain, u, v, true);
+            if (base) {
+              const sample = sampleFiltered(base, u, v, true);
               gray = sample >>> 8;
               land = sample & 255;
             }
-            if (drawRegional) {
+            if (regional) {
               const lon = (u - 0.5) * 360;
               const lat = (0.5 - v) * 180;
               const edge = Math.min(lon - west, eastEdge - lon, lat - south, northEdge - lat);
@@ -502,26 +605,41 @@ function createSoftwareRenderer(canvas, output) {
               if (blend > 0) {
                 const uLocal = (lon - west) / (eastEdge - west);
                 const vLocal = (northEdge - lat) / (northEdge - south);
-                const local = sampleTexture(regionalTerrain, uLocal, vLocal, false);
+                const local = sampleFiltered(regional, uLocal, vLocal, false);
                 gray += blend * ((local >>> 8) - gray);
                 land += blend * ((local & 255) - land);
               }
             }
           }
 
-          const illumination = Math.max(0, direction + 0.67 * z);
-          const light = 0.79 + 0.25 * illumination;
-          const facingLight = illumination * illumination;
-          const glint = facingLight * facingLight;
+          const illumination = Math.max(0, direction + lightZ * z);
+          const light = 0.69 + 0.36 * illumination;
           const shade = terrainEnabled && land > 0 ? gray / land : 206 / 255;
-          const stone = Math.max(0, Math.min(1, 0.50 + (shade - 0.77) * 2.65));
-          const rim = 0.40 * (1 - z) ** 3.1;
-          land /= 255;
-          const sea = 1 - land;
-          pixels[i] = (1 - rim) * light * (sea * (oceanR + deepR * z + glintR * glint) + land * (reliefR + reliefLightR * stone)) + rim * hazeR;
-          pixels[i + 1] = (1 - rim) * light * (sea * (oceanG + deepG * z + glintG * glint) + land * (reliefG + reliefLightG * stone)) + rim * hazeG;
-          pixels[i + 2] = (1 - rim) * light * (sea * (oceanB + deepB * z + glintB * glint) + land * (reliefB + reliefLightB * stone)) + rim * hazeB;
-          pixels[i + 3] = 255 * (1 - .70 * smoothstep((Math.sqrt(distance) - 1 + limbWidth) / limbWidth));
+          const tone = Math.min(1, Math.max(0, (shade - RELIEF_DARK) / (RELIEF_LIGHT - RELIEF_DARK)));
+          const stone = tone * (.7 + .3 * tone);
+          const grazing = 1 - z;
+          const fresnel = grazing * grazing;
+          let glint = 0;
+          if (land < 255) {
+            const facing = Math.max(0, halfX * x + halfY * normalY + halfZ * z);
+            const facing2 = facing * facing;
+            const facing4 = facing2 * facing2;
+            const facing8 = facing4 * facing4;
+            glint = facing8 * facing8;
+          }
+          const opacity = coverage + outerAir;
+          const atmosphere = fresnel * grazing * (.13 + .21 * skyLight);
+          const surface = coverage === 1 ? 1 - atmosphere : coverage * (1 - atmosphere) / opacity;
+          const air = 1 - surface;
+          const landWeight = land / 255 * surface * light;
+          const waterWeight = (1 - land / 255) * surface;
+          pixels[i] = waterWeight * (waterR + litWaterR * illumination + glintR * glint + rimR * fresnel)
+            + landWeight * (landR + landRangeR * stone) + air * hazeR;
+          pixels[i + 1] = waterWeight * (waterG + litWaterG * illumination + glintG * glint + rimG * fresnel)
+            + landWeight * (landG + landRangeG * stone) + air * hazeG;
+          pixels[i + 2] = waterWeight * (waterB + litWaterB * illumination + glintB * glint + rimB * fresnel)
+            + landWeight * (landB + landRangeB * stone) + air * hazeB;
+          pixels[i + 3] = 255 * opacity;
         }
       }
 

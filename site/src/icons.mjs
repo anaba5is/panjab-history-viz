@@ -1,5 +1,6 @@
 const paths = {
   search: '<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/>',
+  list: '<path d="M8 6h10M8 11h10M8 16h10M4 6h.01M4 11h.01M4 16h.01"/>',
   globe: '<circle cx="11" cy="11" r="7.5"/><ellipse cx="11" cy="11" rx="3.6" ry="7.5"/><path d="M4 11h14"/>',
   flag: '<path d="M5.5 19V4.5m0 .5c4-3 7 2 11-1v9c-4 3-7-2-11 1"/>',
   info: '<circle cx="11" cy="11" r="7.5"/><path d="M11 10v4.5m0-7h.01"/>',

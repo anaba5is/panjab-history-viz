@@ -4,6 +4,17 @@ const cliopatria = {
   title: 'Cliopatria v0.2.2 · historical territory reconstructions',
   url: 'https://github.com/Seshat-Global-History-Databank/cliopatria/tree/v0.2.2',
 };
+const delhiChronology = {
+  title: 'NCERT · The rulers of Delhi',
+  url: 'https://ncert.nic.in/textbook/pdf/gess103.pdf',
+};
+const delhiDynasties = [
+  ['mamluks', 'Mamluks', 1206, 1289],
+  ['khaljis', 'Khaljis', 1290, 1319],
+  ['tughlaqs', 'Tughlaqs', 1320, 1413],
+  ['sayyids', 'Sayyids', 1414, 1450],
+  ['lodis', 'Lodis', 1451, 1525],
+];
 const naturalEarth = {
   title: 'Natural Earth · administrative areas',
   url: 'https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/',
@@ -31,7 +42,7 @@ const shahi = {
 };
 const multan = {
   title: 'UNESCO History of Central Asia · Sind, Baluchistan, Multan and Kashmir',
-  url: 'https://en.unesco.org/silkroad/sites/default/files/knowledge-bank-article/vol_IVa%20silk%20road_the%20regions%20of%20sind%2C%20baluchistan%2C%20multan%20and%20kashmir.pdf',
+  url: 'https://unesdoc.unesco.org/ark:/48223/pf0000111664',
 };
 const misls = { title: 'Punjabi University · Encyclopaedia of Sikhism, Misls', url: 'https://eos.learnpunjabi.org/MISLS.html' };
 const hillStates = { title: 'Government of Himachal Pradesh · history of Bilaspur', url: 'https://hpbilaspur.nic.in/history/' };
@@ -45,7 +56,7 @@ const partition = {
 };
 const indianReorganisation = {
   title: 'India Code · Punjab Reorganisation Act, 1966',
-  url: 'https://upload.indiacode.nic.in/showfile?actid=AC_CEN_5_5_00014_196631_1517807319807&filename=196631.pdf&type=actfile',
+  url: 'https://www.indiacode.nic.in/bitstream/123456789/1645/1/196631.pdf',
 };
 const statesReorganisation = {
   title: 'India Code · States Reorganisation Act, 1956',
@@ -61,7 +72,7 @@ const westPakistanOrder = {
 };
 const ghuridLahore = {
   title: 'UNESCO History of Central Asia · The Ghurids',
-  url: 'https://en.unesco.org/silkroad/sites/default/files/knowledge-bank-article/vol_IVa%20silk%20road_the%20ghurids.pdf',
+  url: 'https://unesdoc.unesco.org/ark:/48223/pf0000111664',
 };
 const sikhTerritories = {
   title: 'University of Manchester Library · Mapping the Punjab',
@@ -188,9 +199,22 @@ const administrativeAnchors = [
     'A group of former hill states administered together after 1948. The territory expanded in 1966.', 'modern'),
 ];
 
-const history = historicalTerritoryGeometry.map(([id, name, group, from, to, label, polygons]) => ({
-  id, name, group, kind: 'polity', from, to, label, polygons, source: cliopatria,
-}));
+const history = historicalTerritoryGeometry.flatMap(([id, name, group, from, to, label, polygons]) => {
+  const record = { id, name, group, kind: 'polity', from, to, label, polygons, source: cliopatria };
+  if (!id.startsWith('delhi-sultanate-')) return [record];
+
+  // Keep the source outline and align its label to the ruling house for the selected year.
+  return delhiDynasties.flatMap(([key, dynasty, start, end]) => {
+    const first = Math.max(from, start);
+    const last = Math.min(to, end);
+    if (first > last) return [];
+    const dynastyId = `delhi-sultanate-${key}`;
+    const dated = { ...record, id: dynastyId, name: `Delhi Sultanate · ${dynasty}`, from: first, to: last };
+    if (dynastyId === id) return [dated];
+    return [{ ...dated, source: delhiChronology,
+      note: 'The ruling house follows the accession chronology. The outline retains Cliopatria’s broader Delhi Sultanate reconstruction for this interval.' }];
+  });
+});
 const modernNotes = {
   'kashmir-disputed': [disputes, 'The combined disputed area is shown without assigning sovereignty. The shape represents the modern dispute area.'],
   'west-punjab': [westPunjabCensus, 'Approximate outline of Pakistan’s Punjab before the One Unit merger, reconstructed from the later province and the historical Bahawalpur boundary.'],

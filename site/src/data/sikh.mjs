@@ -65,7 +65,7 @@ export const sikh = [
       "Babur captured Lahore in 1524 before defeating the Lodi sultan Ibrahim at Panipat in 1526. Punjab became a corridor linking the new empire’s core in northern India with Kabul and the northwest.",
       "Guru Nanak’s hymns remembered as the Babar Vani describe conquest from the vantage point of people experiencing its violence. The verses preserve a perspective quite different from a court chronicle.",
     ],
-    mapNote: "The historical snapshot spans the transition and still shows Delhi Sultanate shading near Lahore.",
+    mapNote: "Babur’s campaign reached Lahore in 1524. His victory at Panipat brought Delhi under Mughal rule in 1526.",
     sources: [mughalHistory, { title: "UNESCO · Religious Movements in Central Asia", url: "https://en.unesco.org/silkroad/sites/default/files/knowledge-bank-article/vol_V%20silk%20road_religious%20movements.pdf" }],
   },
   {
@@ -340,6 +340,26 @@ export const sikh = [
     ],
   },
   {
+    id: "bhai-mani-singh-lahore",
+    year: 1737,
+    date: "c. 1737",
+    title: "Bhai Mani Singh is executed in Lahore",
+    place: "Lahore · seat of the Mughal governor",
+    coordinates: [74.322, 31.583],
+    era: "khalsa",
+    category: "faith",
+    summary: "Sikh accounts remember a scholar and steward of Harmandir Sahib who was executed after a dispute over a gathering in Amritsar.",
+    body: [
+      "Bhai Mani Singh served Sikh institutions in Amritsar and appears in traditions about the teaching and transmission of Sikh scripture. In the decades after Banda Singh Bahadur’s death, he helped maintain the community’s shrine and assemblies.",
+      "Accounts of his death connect it with arrangements for a Divali gathering under the Lahore governor Zakariya Khan. The details and year differ across sources. Later Sikh narratives remember his death as martyrdom.",
+    ],
+    mapNote: "Lahore marks the location of his execution. His stewardship and the planned gathering were in Amritsar.",
+    sources: [
+      { title: "The Sikh Encyclopedia · Mani Singh, Bhai", url: "https://www.sikhi.io/encyclopedia/mani-singh-bhai" },
+      { title: "Punjabi University, The Encyclopaedia of Sikhism · Shahid Bilas of Bhai Mani Singh", url: "https://eos.learnpunjabi.org/SHAHID%20BILAS%20%28BHAI%20MANI%20SINGH%29%20.html" },
+    ],
+  },
+  {
     id: "chhota-ghallughara",
     year: 1746,
     date: "1746",
@@ -426,7 +446,7 @@ export const sikh = [
       "Lahina Singh, Gujjar Singh and Sobha Singh governed sections of Lahore. Sikh sovereignty was also expressed through coins bearing the names of the Gurus.",
       "The capture shows the misls’ growing ability to hold major cities. Their authority remained distributed among competing houses for another generation.",
     ],
-    mapNote: "The multi-year map snapshot still shows Durrani shading at Lahore. The city changed hands in 1765.",
+    mapNote: "Lahore changed hands in 1765. Control elsewhere in Punjab remained uneven and contested.",
     sources: [encyclopedia("The Sikh Encyclopedia · Jassa Singh Ahluvalia", "jassa-singh-ahluvalta/"), encyclopedia("The Sikh Encyclopedia · Coins of the Sikhs", "coins-of-the-sikhs/"), misls],
   },
   {
@@ -486,6 +506,26 @@ export const sikh = [
     sources: [{ title: "Punjabi University · Anglo–Sikh Treaty, Amritsar", url: "https://eos.learnpunjabi.org/ANGLO-SIKH%20TREATY%20%28AMRITSAR%2C%201809%29.html" }, ranjit],
   },
   {
+    id: "attock-indus-crossing",
+    year: 1813,
+    date: "1813",
+    title: "The Lahore kingdom secures Attock",
+    place: "Attock Fort · Indus crossing",
+    coordinates: [72.240, 33.896],
+    era: "empire",
+    category: "power",
+    summary: "Lahore acquires a strategic fort, then Diwan Muhkam Chand defeats a force sent by the Kabul court to contest its possession.",
+    body: [
+      "Attock Fort commands a major Indus crossing on routes connecting Lahore and Peshawar. After the local governor transferred the fort, troops led by Kabul’s vizier Fateh Khan challenged Lahore’s position.",
+      "Muhkam Chand’s forces prevailed in the fighting at Haidru. Control of the crossing strengthened Lahore’s position west of the Punjab plains and preceded later campaigns towards Peshawar.",
+    ],
+    mapNote: "The marker identifies Attock Fort. The battle took place nearby at Haidru.",
+    sources: [
+      { title: "Punjabi University, The Encyclopaedia of Sikhism · Muhkam Chand", url: "https://eos.learnpunjabi.org/MUHKAM%20CHAND%20DIWAN%20%281750-1814%29.html" },
+      { title: "Punjabi University, The Encyclopaedia of Sikhism · Jahandad Khan", url: "https://eos.learnpunjabi.org/JAHANDAD%20KHAN.html" },
+    ],
+  },
+  {
     id: "multan-sikh-empire",
     year: 1818,
     date: "1818",
@@ -499,7 +539,6 @@ export const sikh = [
       "Multan’s governor Muzaffar Khan died defending the city. Control of Multan brought the Lahore Durbar access to a commercial centre linking the plains to Sindh and routes west of the Indus.",
       "The kingdom took Kashmir the following year and occupied Peshawar in 1834. Its rule took different forms at different points along those expanding frontiers.",
     ],
-    mapNote: "The historical snapshot still shows Durrani shading at Multan. The city passed to the Lahore kingdom in 1818.",
     sources: [ranjit, { title: "University of the Punjab · Political and administrative history of Punjab", url: "https://pu.edu.pk/images/journal/csas/PDF/9-Asad%20Ali%20Khan.pdf" }],
   },
   {

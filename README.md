@@ -2,7 +2,7 @@
 
 A historical globe of the five rivers and the communities around them, from the stone tools of the Soan Valley to Panjab in 2026.
 
-**144 events across eight eras** · **54 stops on the Sikh history trail** · **39 illustrated entries**
+**163 events across eight eras** · **57 stops on the Sikh history trail** · **47 illustrated entries**
 
 **[Open the atlas](https://anaba5is.github.io/panjab-history-viz/)** · [Browse the map sources](https://github.com/anaba5is/panjab-history-viz/blob/main/site/assets/territory-sources.md)
 
@@ -22,7 +22,11 @@ The relief and rivers show present-day physical geography. Territory shading rec
 
 ## Browse the atlas
 
-- **Follow a date.** Pick any of the eight eras, scrub through dated stops, or play the chronology. The Events menu also holds the Sikh history trail.
+- **Read a chapter.** Choose Explore history on the event card for an illustrated introduction to its era. Browse other chapters in the guide or use Era events for the full list of dated stops.
+- **Follow a theme.** Guided journeys connect scenes across eras, from Lahore and the five rivers to Sikh community, Partition and the region’s languages. Journey controls appear in the event card alongside the regular chronology.
+- **Examine a map.** The Maps section pairs credited archival material with dated globe views. Inspect a plan or map sheet, then open the relevant place and year on the globe.
+- **Follow a date.** Pick a dated era, scrub through its events, or play the chronology. Era events opens the current era’s searchable list. In Explore events, choose Sikh trail to browse its stops or follow them on the globe.
+- **Explore the five rivers.** Use Globe to place Panjab among the continents and oceans, then switch to Punjab for the river confluences, plains, and mountain ranges.
 - **Read beside the globe.** Open an entry to bring its location into focus beside the desktop reader. On phones, the entry opens in a full-screen reader with a **Show on globe** action.
 - **Compare territories.** Enter a year in the Territory key, or choose a territory to center it at the current zoom. The key links to the sources behind that map.
 

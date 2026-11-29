@@ -115,7 +115,7 @@ export const context = [
       'Jonaraja, a Sanskrit chronicler writing at the later sultan Zayn al-Abidin’s court, continued a regional chronicle that had begun under earlier rulers. His work is one of the accounts through which the transition is known.',
     ],
     mapNote: 'Srinagar marks the valley’s principal political centre. The reach of the new dynasty changed over time.',
-    sources: [source('Jonaraja · Kingship in Kashmir, translated and edited by Walter Slaje', 'https://books.google.com/books/about/Kingship_in_Ka%C5%9Bm%C4%ABr_AD_1148_1459.html?id=31ds0QEACAAJ'), source('UNESCO · History of Civilizations of Central Asia, Kashmir under the Sultans', 'https://en.unesco.org/silkroad/sites/default/files/knowledge-bank-article/vol_IVa%20silk%20road_the%20regions%20of%20sind%2C%20baluchistan%2C%20multan%20and%20kashmir.pdf')],
+    sources: [source('Jonaraja · Kingship in Kashmir, translated and edited by Walter Slaje', 'https://books.google.com/books/about/Kingship_in_Ka%C5%9Bm%C4%ABr_AD_1148_1459.html?id=31ds0QEACAAJ'), source('UNESCO · History of Civilizations of Central Asia, Volume IV, Part I, Kashmir under the Sultans', 'https://unesdoc.unesco.org/ark:/48223/pf0000111664')],
   },
   {
     id: 'khizr-khan-sayyids', year: 1414, date: '1414',
@@ -141,7 +141,7 @@ export const context = [
       'Sultan Zayn al-Abidin brought craftspeople from Persia and Central Asia to work and teach in Kashmir. Accounts of his reign record the growth of workshops for paper, wooden objects and woven cloth.',
       'The movement of craftspeople helps explain similarities between objects made across the mountain routes. It also gives some context for the Kashmir shawls later traded through Panjab.',
     ],
-    sources: [source('UNESCO · History of Civilizations of Central Asia, Kashmir under the Sultans', 'https://en.unesco.org/silkroad/sites/default/files/knowledge-bank-article/vol_IVa%20silk%20road_the%20regions%20of%20sind%2C%20baluchistan%2C%20multan%20and%20kashmir.pdf')],
+    sources: [source('UNESCO · History of Civilizations of Central Asia, Kashmir under the Sultans', 'https://unesdoc.unesco.org/ark:/48223/pf0000111664')],
   },
   {
     id: 'first-panipat', year: 1526, date: '21 April 1526',
@@ -164,6 +164,39 @@ export const context = [
       'The fort remained useful to later rulers. Its enclosure and gateways show how builders adapted fortification to a steep landscape and to traffic along a major regional route.',
     ],
     sources: [source('UNESCO World Heritage Centre · Rohtas Fort', 'https://whc.unesco.org/en/list/586/')],
+  },
+  {
+    id: 'humayun-sirhind', year: 1555, date: 'June 1555',
+    title: 'Humayun regains the route to Delhi at Sirhind', place: 'Sirhind · eastern Punjab',
+    coordinates: [76.397, 30.644], era: 'gurus', category: 'power',
+    summary: 'After returning through Lahore, Humayun’s forces defeat Sikandar Sur and reopen the road to Delhi.',
+    body: [
+      'Sher Shah Suri had driven Humayun from his North Indian territories. When the Sur rulers split into rival factions, Humayun returned from Kabul and reoccupied Lahore. Bairam Khan led troops east towards Sirhind, where Humayun joined them.',
+      'Sikandar Sur retreated towards the hills after the battle, and Humayun proceeded to Delhi. Jauhar, an attendant travelling with the emperor, later described the campaign from inside the Mughal entourage.',
+    ],
+    sources: [source('Jauhar · Memoirs of Humayun, translated by Charles Stewart', 'https://persian.packhum.org/text/011401020/2')],
+  },
+  {
+    id: 'jahangir-kangra', year: 1620, date: '1620',
+    title: 'Jahangir takes Kangra Fort', place: 'Kangra Fort · Himalayan foothills',
+    coordinates: [76.255, 32.088], era: 'gurus', category: 'power',
+    summary: 'After a siege, a Mughal garrison takes possession of the hill stronghold above the Punjab plains.',
+    body: [
+      'Mughal armies reached the western Himalayan foothills through Punjab. Kangra’s hill position and fortifications allowed it to withstand repeated pressure before Jahangir’s forces secured the fort in 1620.',
+      'Holding Kangra Fort gave the Mughals a foothold in a region of several hill states. Local ruling houses continued to shape politics outside the garrison.',
+    ],
+    sources: [kangra, source('Jahangir · Tuzuk-i-Jahangiri, Volume II, University of Exeter edition', 'https://famineanddearth.exeter.ac.uk/displayhtml.html?id=fp_00181_en_tuzukijahangiri_vol02')],
+  },
+  {
+    id: 'mian-mir-lahore', year: 1635, date: '1635',
+    title: 'Lahore remembers the Sufi teacher Mian Mir', place: 'Dharampura · Lahore',
+    coordinates: [74.348, 31.550], era: 'gurus', category: 'faith',
+    summary: 'A Sufi teacher dies in Lahore. Mughal prince Dara Shikoh later writes about his life and circle.',
+    body: [
+      'Mian Mir lived and taught in Lahore and became associated with the Qadiri Sufi tradition. Dara Shikoh’s account preserves stories of Mian Mir and his followers, showing how a Lahore circle drew the attention of the Mughal court.',
+      'His shrine became a place of devotion for Muslims and Sikhs. Traditions about his relationship with the Sikh Gurus reflect his place in shared religious memory, and individual episodes have different levels of documentation.',
+    ],
+    sources: [source('Pakistan Department of Archaeology and Museums · Shrine of Mian Mir', 'https://doam.gov.pk/public/sites/10252'), source('Dara Shikoh · Sakinat al-Awliya', 'https://www.rarebooksocietyofindia.org/book_archive/196174216674_10157020503956675.pdf')],
   },
   {
     id: 'jahangir-shahdara', year: 1637, date: 'c. 1637',
@@ -347,6 +380,18 @@ export const context = [
     sources: [source('The Sikh Encyclopedia · Hari Singh Nalva', 'https://www.thesikhencyclopedia.com/hari-singh-nalva/'), source('Encyclopaedia Iranica · Khyber Pass', 'https://www.iranicaonline.org/articles/khyber-pass/')],
   },
   {
+    id: 'ladakh-tibet-agreement', year: 1842, date: '1842',
+    title: 'Ladakh and Tibet make peace after the Dogra campaign', place: 'Chushul · eastern Ladakh',
+    coordinates: [78.626, 33.578], era: 'empire', category: 'power',
+    summary: 'Representatives of the Jammu and Tibetan administrations agree to restore trade and observe existing frontiers.',
+    body: [
+      'Gulab Singh of Jammu, a ruler under the Lahore Durbar, had extended his authority over Ladakh. His general Zorawar Singh later led an expedition into western Tibet. Fighting continued after his death in 1841.',
+      'The surviving letters of agreement pledged a return to established arrangements for trade and frontiers. They record the settlement in the terms of the parties at the time. Later governments interpreted the frontier language in different ways.',
+    ],
+    mapNote: 'Chushul marks the traditional location associated with the settlement. The campaign ranged across Ladakh and western Tibet.',
+    sources: [source('Ladakhi Letter of Agreement, 1842 · translated text', 'https://www.tibetjustice.org/materials/treaties/treaties3.html'), source('The Historical Journal · Imperial geography in India’s northwestern Himalaya', 'https://www.cambridge.org/core/journals/historical-journal/article/moving-watersheds-borderless-maps-and-imperial-geography-in-indias-northwestern-himalaya/707484B8DF7A356F535BBCBB77DFCC3D')],
+  },
+  {
     id: 'sobraon-sutlej', year: 1846, date: '10 February 1846',
     title: 'The First Anglo-Sikh War ends at Sobraon', place: 'Sobraon · Sutlej crossing',
     coordinates: [74.794, 31.198], era: 'empire', category: 'power', sikh: true,
@@ -438,6 +483,18 @@ export const context = [
     sources: [source('Lahore Museum · Background', 'https://lahoremuseum.punjab.gov.pk/background'), source('Pakistan Department of Archaeology and Museums · Lahore Museum and National College of Arts', 'https://doam.gov.pk/public/sites/10162')],
   },
   {
+    id: 'punjab-land-alienation-act', year: 1900, date: '1900',
+    title: 'Colonial law restricts transfers of agricultural land', place: 'Lahore · Punjab Province',
+    coordinates: [74.325, 31.559], era: 'colonial', category: 'society',
+    summary: 'The Punjab Alienation of Land Act makes access to farmland depend in part on official community classifications.',
+    body: [
+      'The government restricted some permanent transfers of land by people it classified as members of agricultural tribes. Officials presented the legislation as protection against indebtedness and loss of land to creditors.',
+      'The classifications varied by district and gave colonial officials power to decide who counted as agricultural. The law affected access to land, credit and political influence across Punjab.',
+    ],
+    mapNote: 'Lahore marks the provincial capital. The legislation applied across Punjab, with classifications administered by district.',
+    sources: [source('Government of India · Alienation of Land (Punjab), Act XIII of 1900', 'https://upload.wikimedia.org/wikipedia/commons/b/ba/A_Collection_of_the_Acts_passed_by_the_Governor_General_of_India_in_Council%2C_1900.pdf'), source('Ian Talbot, University of California, Santa Barbara · Punjab Under Colonialism', 'https://www.global.ucsb.edu/punjab/sites/secure.lsit.ucsb.edu.gisp.d7_sp/files/sitefiles/journals/volume14/no1/14.1_Talbot.pdf')],
+  },
+  {
     id: 'kalka-shimla-railway', year: 1903, date: '1903',
     title: 'The Kalka–Shimla mountain railway opens', place: 'Kalka · Shivalik foothills',
     coordinates: [76.93, 30.84], era: 'colonial', category: 'society',
@@ -482,7 +539,19 @@ export const context = [
       'The Act received assent in July, appeared in the Punjab Gazette in August and came into force on 1 November. Its provisions were subsequently amended.',
     ],
     mapNote: 'The pin represents the provincial seat where the legislation was debated.',
-    sources: [source('Government of Punjab · Sikh Gurdwaras Act, 1925, and commencement notes', 'https://www.mha.gov.in/sites/default/files/Sikh_Gurrdwara_Act1925_1.pdf')],
+    sources: [source('Punjab Act VIII of 1925 · text and commencement notes', 'https://indiankanoon.org/doc/130708438/')],
+  },
+  {
+    id: 'ad-dharm-mugowal', year: 1926, date: 'June 1926',
+    title: 'The Ad Dharm movement organizes in Mugowal', place: 'Mugowal · Hoshiarpur district',
+    coordinates: [76.069, 31.346], era: 'colonial', category: 'society',
+    summary: 'Mangoo Ram and fellow organizers articulate a distinct religious and political identity in response to caste exclusion.',
+    body: [
+      'Organizers met in Mugowal and built a movement around a shared account of the history and dignity of communities subject to caste discrimination. They established the Ad Dharm Mandal and organized meetings, printed appeals and campaigns for public recognition.',
+      'The 1931 census recorded Ad Dharm as a distinct return. Organizers used that recognition to advance claims about political representation and access to public institutions.',
+    ],
+    mapNote: 'Mugowal marks the early meeting. The organization later reached communities across the eastern Punjab districts.',
+    sources: [source('Navyug Gill, Journal of Asian Studies · Limits of Conversion', 'https://www.cambridge.org/core/journals/journal-of-asian-studies/article/limits-of-conversion-caste-labor-and-the-question-of-emancipation-in-colonial-panjab/7BE9EA08A9A7DD8432B6054B51CD6407'), source('Mark Juergensmeyer · Religion as Social Vision: The Ad Dharm Movement', 'https://juergensmeyer.org/wp-content/uploads/2013/12/Ad-Dharm.PP-1.pdf')],
   },
   {
     id: 'purna-swaraj-lahore', year: 1929, date: 'December 1929',
@@ -508,6 +577,41 @@ export const context = [
     sources: [source('Provincial Assembly of the Punjab · Punjab Parliamentarian', 'https://www.pap.gov.pk/uploads/downloads/punjab_parlimentarian.pdf'), source('University of the Punjab · Journal of the Punjab University Historical Society', 'https://pu.edu.pk/images/journal/HistoryPStudies/PDF_Files/06-v34_1_2021.pdf')],
   },
   {
+    id: 'punjab-election-1946', year: 1946, date: '1946–March 1947',
+    title: 'Punjab’s last provincial election changes the balance', place: 'Punjab Legislative Assembly · Lahore',
+    coordinates: [74.327, 31.559], era: 'colonial', category: 'power',
+    summary: 'The Muslim League gains the most seats, while a coalition led by Khizr Hayat Tiwana initially forms the government.',
+    body: [
+      'The election weakened the Unionist Party and gave the Muslim League most of the province’s seats reserved for Muslim voters. The Unionists formed a ministry with Congress and Sikh representatives, keeping the League in opposition.',
+      'The ministry collapsed in March 1947 after intense political pressure. Its fall ended an attempt to hold together a government drawing on several constituencies in undivided Punjab, months before the boundary award.',
+    ],
+    sources: [source('University of the Punjab · Khizr Hayat Tiwana and the Unionist Party', 'https://pu.edu.pk/images/journal/history/PDF-FILES/21_55_2_18.pdf'), source('Lionel Carter, editor · Punjab Politics, 1944–1947: Governor’s Reports and Correspondence', 'https://books.google.com/books?id=QjBuAAAAMAAJ')],
+  },
+  {
+    id: 'walton-refugee-camp', year: 1947, date: 'Autumn–winter 1947',
+    title: 'Walton camp receives refugees arriving in Lahore', place: 'Walton · southeastern Lahore',
+    coordinates: [74.346, 31.495], era: 'modern', category: 'society',
+    summary: 'Muslims who fled across the new border arrive at a camp where volunteers and medical workers help meet urgent needs.',
+    body: [
+      'Lahore was a first stop for many people leaving eastern Punjab and other parts of India. At Walton and other camps, refugees needed food, shelter and treatment as they looked for missing relatives and onward accommodation.',
+      'Medical workers and volunteer networks helped care for arrivals, with cold and disease adding to the hardships. The camps show a longer history of migration after the first border crossings, including the work of people who received and cared for displaced families.',
+    ],
+    mapNote: 'The marker identifies the Walton area. Lahore had several camps, and the camp boundaries changed as arrivals continued.',
+    sources: [source('British Film Institute · Lahore: Refugees from India, 1947', 'https://replay.bfi.org.uk/video/cefc0c8b-2128-5977-8858-0ed58a54f439'), source('Journal of the Royal Asiatic Society · Nursing Survivors of Partition Violence in Pakistan Punjab Camps', 'https://www.cambridge.org/core/journals/journal-of-the-royal-asiatic-society/article/after-the-massacres-nursing-survivors-of-partition-violence-in-pakistan-punjab-camps/A306445A415255571B5A739D5CB31A3B')],
+  },
+  {
+    id: 'kurukshetra-refugee-camp', year: 1948, date: '1947–1949',
+    title: 'Displaced families pass through Kurukshetra', place: 'Kurukshetra · then East Punjab',
+    coordinates: [76.834, 29.963], era: 'modern', category: 'society',
+    summary: 'A large refugee camp becomes a temporary home for families arriving from Pakistan and waiting for resettlement.',
+    body: [
+      'After Partition, Kurukshetra received Hindu and Sikh refugees from western Punjab and surrounding districts. Relief and registration were only the beginning of a longer search for livelihoods and permanent housing.',
+      'In an address at the camp in April 1948, Jawaharlal Nehru discussed the work of resettlement. A 1949 note about people returning to the camp records how uneven that process was.',
+    ],
+    mapNote: 'Kurukshetra then lay in East Punjab. It is in present-day Haryana.',
+    sources: [source('Nehru Archive · Address at Kurukshetra Camp, 8 April 1948', 'https://nehruarchive.in/documents/be-self-reliant-8-april-1948-58gk6'), source('Nehru Archive · Return of Refugees to Kurukshetra, 1 February 1949', 'https://nehruarchive.in/documents/return-of-refugees-to-kurukshetra-1-february-1949-dq2n9'), source('International Committee of the Red Cross · Photograph of the camp', 'https://avarchives.icrc.org/Picture/116901')],
+  },
+  {
     id: 'chandigarh-planned-capital', year: 1951, date: 'early 1950s',
     title: 'Chandigarh is planned as a new capital', place: 'Capitol site · Shivalik foothills',
     coordinates: [76.805, 30.759], era: 'modern', category: 'society',
@@ -528,6 +632,18 @@ export const context = [
       'Publishing in Punjabi remained one way to give the language a public literary role in Pakistan. The journal connects post-Partition writers to a longer Lahore tradition of Punjabi periodicals.',
     ],
     sources: [source('LUMS Digital Archive · Punjabi Literary Journals, 1951–1975', 'https://archive.lums.edu.pk/punjabi-literary-journals/')],
+  },
+  {
+    id: 'lahore-martial-law-1953', year: 1953, date: 'March 1953',
+    title: 'Martial law follows anti-Ahmadi violence in Lahore', place: 'Lahore · Pakistan',
+    coordinates: [74.322, 31.570], era: 'modern', category: 'society',
+    summary: 'An agitation targeting Ahmadis turns violent, and Pakistan’s government imposes martial law in Lahore.',
+    body: [
+      'Religious and political organizers demanded that the government classify Ahmadis as non-Muslim and remove Ahmadis from some public posts. Violence followed in several places. In March the authorities placed Lahore under military administration.',
+      'A provincial court of inquiry investigated how politicians, religious organizations and officials had responded as the crisis grew. The resulting report brought competing ideas about religion and citizenship into the public record.',
+    ],
+    mapNote: 'The marker identifies Lahore, where martial law was declared. The campaign and violence extended beyond the city.',
+    sources: [source('Punjab Court of Inquiry · Report on the Punjab Disturbances of 1953, digitized government edition', 'https://books.google.com/books?id=WFzRAAAAMAAJ'), source('Ali Usman Qasmi · The Records of the Court of Inquiry and the Munir–Kiyani Report', 'https://www.cambridge.org/core/books/abs/ahmadis-and-the-politics-of-religious-exclusion-in-pakistan/records-of-the-court-of-inquiry-and-the-munirkiyani-report/E0A5EA5ECA391F61A065BD6DF972497A')],
   },
   {
     id: 'bhakra-dam', year: 1963, date: '1963',
@@ -561,7 +677,42 @@ export const context = [
       'The Pakistani delegation’s briefing identified the Middle East and Jerusalem as central items. It also set out other matters for discussion, including economic cooperation and the energy crisis.',
       'The gathering brought international diplomacy to Lahore and made the city a venue for discussions that extended well beyond Pakistan’s borders.',
     ],
-    sources: [source('Pakistan Ministry of Foreign Affairs · Pakistan and the OIC', 'https://mofa.gov.pk/pakistan-and-oic'), source('Provincial Assembly of Punjab · 1974 delegation brief', 'https://www.pap.gov.pk/uploads/downloads/islamic-summit-pakistan-1974.pdf')],
+    sources: [source('Second Islamic Summit Conference · Declaration of Lahore, reproduced in Iqbal Review', 'https://iqbalreview.iqbalcyberlibrary.net/app/pdf/1974/1974-04.pdf'), source('Government of Pakistan · Islamic Summit delegate handbook', 'https://www.pap.gov.pk/uploads/downloads/islamic-summit-pakistan-1974.pdf')],
+  },
+  {
+    id: 'saraiki-literary-conference', year: 1975, date: '14–16 March 1975',
+    title: 'Saraiki writers gather at a Multan conference', place: 'Multan · southern Punjab',
+    coordinates: [71.467, 30.190], era: 'modern', category: 'culture',
+    summary: 'The All Pakistan Siraiki Literary Conference gives writers and cultural organizers a shared forum in southern Punjab.',
+    body: [
+      'Writers and organizers used the name Saraiki for related speech varieties known by local names including Multani, Derewali and Riasti. Meetings in the 1960s helped prepare the ground for the 1975 conference.',
+      'The conference gave literature and language a public platform. Later organizers drew on these networks to press for recognition and, in some cases, a separate province.',
+    ],
+    sources: [source('University of the Punjab, Journal of the Punjab University Historical Society · The Siraiki Province Movement', 'https://pu.edu.pk/images/journal/HistoryPStudies/PDF_Files/13_V-30-No2-Dec17.pdf'), source('Cultural Anthropology · From Rural Pakistan to Worker-Peasant Rule', 'https://anthrosource.onlinelibrary.wiley.com/doi/full/10.14506/ca38.3.02')],
+  },
+  {
+    id: 'ajoka-theatre-lahore', year: 1984, date: '1984',
+    title: 'Ajoka stages its first plays in Lahore', place: 'Lahore · Pakistan',
+    coordinates: [74.331, 31.552], era: 'modern', category: 'culture',
+    summary: 'Madeeha Gauhar and collaborators establish a theatre group that brings social questions to Punjabi and Urdu stages.',
+    body: [
+      'Ajoka began under General Zia-ul-Haq’s military government. Its early productions adapted work by playwrights including the Indian dramatist Badal Sircar. The group used theatre to open public discussion about social inequality and women’s rights.',
+      'The company later developed exchanges with theatre groups across the border. Its tours and festivals brought audiences together through repertories and performance traditions that travelled between the two Punjabs.',
+    ],
+    mapNote: 'The marker identifies Lahore. The company’s first production took place at a private home in the cantonment.',
+    sources: [source('Madeeha Gauhar and Shahid Nadeem · Performing for Peace', 'https://www.ifri.org/sites/default/files/migrated_files/documents/atoms/files/theindiapakistanreconciliation_2.pdf'), source('Ajoka Theatre · Company history and outreach', 'https://ajoka.org.pk/about-us/')],
+  },
+  {
+    id: 'punjab-accord-1985', year: 1985, date: '24 July 1985',
+    title: 'Rajiv Gandhi and Harchand Singh Longowal sign the Punjab Accord', place: 'New Delhi · negotiations on Punjab',
+    coordinates: [77.208, 28.614], era: 'modern', category: 'power', sikh: true,
+    summary: 'A memorandum addresses Chandigarh, river waters and other unresolved issues after the violence of 1984.',
+    body: [
+      'Prime Minister Rajiv Gandhi and Akali Dal leader Harchand Singh Longowal signed a settlement in July. Its provisions covered the proposed transfer of Chandigarh, territorial claims, river water and measures concerning people affected by violence.',
+      'Longowal was killed the following month. Implementation stalled on major provisions. Later court proceedings over the Sutlej–Yamuna Link canal recorded how the unresolved river-water dispute outlasted the agreement.',
+    ],
+    mapNote: 'New Delhi represents the place of signing. The agreement dealt chiefly with Punjab, Haryana and Chandigarh.',
+    sources: [source('Parliament of India · Prime Minister’s statement on the Punjab Settlement, 24 July 1985', 'https://eparlib.sansad.in/bitstream/123456789/808924/1/pms_08_03_24-07-1985.pdf'), source('Supreme Court of India · State of Haryana v. State of Punjab, 2002', 'https://indiankanoon.org/doc/255258/')],
   },
   {
     id: 'indus-floods-2010', year: 2010, date: 'July–September 2010',
@@ -584,6 +735,6 @@ export const context = [
       'The Chandigarh complex places the assembly, secretariat and high court in a shared civic precinct. These buildings gave the new capital a place for legislative, administrative and judicial work.',
       'In 2016 the World Heritage Committee included the complex in a serial inscription across seven countries. Its decision also requested further conservation and management work for the Chandigarh site.',
     ],
-    sources: [source('UNESCO · World Heritage Committee decision 40 COM 8B.31', 'https://whc.unesco.org/en/decisions/6809/'), source('Chandigarh Administration · The Capitol Complex', 'https://chandigarh.gov.in/working')],
+    sources: [source('UNESCO · World Heritage Committee decision 40 COM 8B.31', 'https://whc.unesco.org/en/decisions/6809/'), source('District Chandigarh · Capitol Complex', 'https://chandigarhdistrict.nic.in/tourist-place/capitol-complex/')],
   },
 ];

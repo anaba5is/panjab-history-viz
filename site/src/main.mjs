@@ -1,24 +1,30 @@
 import { eras, history, isSikhEvent, defaultEventId } from './data/chronology.mjs';
 import { artwork } from './artwork.mjs';
+import { createEventIndex } from './event-index.mjs';
+import { chapters, journeys } from './data/history-guide.mjs';
+import { createHistoryGuide } from './history-guide.mjs';
 import { renderIcon } from './icons.mjs';
+import { createJourneyControls } from './journey-controls.mjs';
+import { createMapLibrary } from './map-library.mjs';
 import { createMap } from './map.mjs';
+import { createMapLibreAtlas } from './maplibre-atlas.mjs';
 import { createTimeline } from './timeline.mjs';
 
 const element = id => document.getElementById(id);
 const text = (id, value) => { element(id).textContent = value; };
 const story = element('story');
+const storyTitle = element('story-title');
 const wideStory = matchMedia('(min-width: 960px)');
 const eventIndex = element('event-index');
 const guide = element('atlas-guide');
+const historyDialog = element('history-guide');
+const historyButton = element('open-history');
 const layerControl = element('layers');
 const territoryKey = element('territories');
 const territoryList = element('territory-list');
 const yearInput = element('map-year');
 const calendarEra = element('map-era');
-const search = element('search');
 const skipLink = element('skip-link');
-const category = element('category');
-const indexEra = element('index-era');
 const layers = Object.fromEntries([...layerControl.querySelectorAll('input')].map(input => [input.name, input.checked]));
 const eventsById = new Map(history.map(event => [event.id, event]));
 const erasById = new Map(eras.map(era => [era.id, era]));
@@ -30,17 +36,65 @@ let trailEnabled = false;
 let playback = null;
 let previousSelection;
 let closeTarget;
+let renderedStory;
 let displayedArt;
 let previewArt;
-let indexOpener;
 let mapYear;
 let mapContext;
 let selectedTerritory;
-const searchableText = new Map(history.map(event => [
-  event.id,
-  normalize([event.title, event.place, event.date, event.year, event.summary, ...event.body,
-    erasById.get(event.era).title].join(' ')),
-]));
+let displayedMapYear;
+let guided;
+const journeyControls = createJourneyControls(element('guided-tour'), {
+  onStep(direction) {
+    const index = guided.events.indexOf(selected);
+    const event = guided.events[index + direction];
+    if (event) selectMapStop(event);
+  },
+  onOverview(trigger) {
+    const tab = guided.type === 'chapter' ? 'chapters' : 'journeys';
+    openHistory({ tab, id: guided.entry.id }, trigger);
+  },
+  onExit() {
+    endGuided();
+    setAtlasHash();
+    historyButton.focus({ preventScroll: true });
+  },
+});
+const eventBrowser = createEventIndex(eventIndex, {
+  eras, history, isSikhEvent, imageFor: eventThumbnail,
+  onSelect: (event, opener) => select(event, { open: true, opener }),
+  onTrailChange: setSikhTrail,
+});
+const historyGuide = createHistoryGuide(historyDialog, {
+  eras, history, chapters, journeys, artworkFor: guideArtwork, createMapLibrary,
+  onLocate(id, { snapshot = false } = {}) {
+    closeStoryForAtlas();
+    const event = eventsById.get(id);
+    if (snapshot) {
+      select(event);
+      map.focusRegion();
+      if (getComputedStyle(mapToolsToggle).display !== 'none') setCompactTools(true);
+      territoryKey.open = true;
+      territoryKey.querySelector('summary').focus({ preventScroll: true });
+    } else {
+      selectMapStop(event);
+      if (!historyDialog.open) mapSurface?.focus({ preventScroll: true });
+    }
+  },
+  onRead(id) {
+    select(eventsById.get(id), { open: true, opener: historyButton });
+  },
+  onFollow({ type, id }) {
+    const resume = guided?.type === type && guided.entry.id === id ? selected.id : undefined;
+    startGuided(type, id, resume);
+  },
+  onBrowseEra(id) {
+    setAtlasHash();
+    stopPlayback();
+    eventBrowser.open(historyButton, trailEnabled, id);
+  },
+  onRouteChange: saveGuideRoute,
+});
 
 const dock = element('chronology');
 const timeline = createTimeline(dock, eras, {
@@ -52,7 +106,7 @@ const timeline = createTimeline(dock, eras, {
   },
   onStep: step,
   onPlay: togglePlayback,
-  imageFor: eventThumbnail,
+  onBrowse: opener => openIndex(opener, selected.era),
 });
 const atlas = element('atlas');
 const eventPanel = element('event-panel');
@@ -65,22 +119,32 @@ new ResizeObserver(() => {
   atlas.style.setProperty('--dock-height', `${height}px`);
 }).observe(dock);
 
-const map = createMap(element('map'), {
+const mapOptions = {
   onSelect: id => {
     const event = eventsById.get(id);
-    if (event) select(event, { open: event.id === selected.id });
+    if (!event) return;
+    const open = event === selected;
+    const opener = open ? mapHost.querySelector(`[data-event="${id}"]`) : undefined;
+    select(event, { open, opener, preserveZoom: true });
   },
   onCameraChange: mode => {
     element('world-view').setAttribute('aria-pressed', String(mode === 'globe'));
     element('region-view').setAttribute('aria-pressed', String(mode === 'region'));
   },
+  onInteract: stopPlayback,
   onTerritorySelect: id => {
     selectTerritory(id, { reveal: true });
   },
+};
+const mapHost = element('map');
+const map = await createMapLibreAtlas(mapHost, mapOptions).catch(error => {
+  console.warn('MapLibre could not start. Using the atlas globe fallback.', error);
+  mapHost.replaceChildren();
+  return createMap(mapHost, mapOptions);
 });
+const mapSurface = map.surface ?? mapHost.querySelector('.atlas-map-svg');
 
 for (const node of document.querySelectorAll('[data-icon]')) renderIcon(node);
-for (const era of eras) indexEra.add(new Option(era.title, era.id));
 
 function eventFromURL() {
   return eventsById.get(location.hash.slice(1));
@@ -94,8 +158,11 @@ function sideReaderOpen() {
   return story.open && story.dataset.presentation === 'side';
 }
 
-function updateMap(eraEvents = activeEvents().filter(event => event.era === selected.era)) {
-  map.update({ event: selected, events: eraEvents, layers, year: mapYear ?? selected.year, followPlayback: playback !== null, followStory: sideReaderOpen() });
+function updateMap(eraEvents = activeEvents().filter(event => event.era === selected.era), { overview, preserveZoom } = {}) {
+  map.update({
+    event: selected, events: eraEvents, layers, year: mapYear ?? selected.year,
+    followPlayback: playback !== null, followStory: sideReaderOpen(), overview, preserveZoom,
+  });
   mapContext = map.getContext();
   renderTerritoryKey();
 }
@@ -123,7 +190,7 @@ function renderTerritoryDetail() {
 
   const sources = new Map();
   for (const source of [territory?.source, mapContext.source]) {
-    if (source) sources.set(source.url, source);
+    if (source && !sources.has(source.url)) sources.set(source.url, source);
   }
   element('territory-source').replaceChildren(...[...sources.values()].map(sourceLink));
   for (const button of territoryList.querySelectorAll('button')) {
@@ -136,31 +203,44 @@ function renderTerritoryKey() {
   const year = mapYear ?? selected.year;
   text('territory-title', `${mapContext.title ?? 'Territories'} · ${formatYear(year)}`);
   text('territory-note', mapContext.territories.length ? mapContext.note : 'This date has no regional territory records.');
-  element('return-to-story-date').hidden = mapYear === undefined;
+  const returnButton = element('return-to-story-date');
+  const yearLabel = `Map: ${formatYear(year)}`;
+  returnButton.hidden = mapYear === undefined;
+  returnButton.setAttribute('aria-label', `${yearLabel}. Return to story date`);
   atlas.toggleAttribute('data-year-override', mapYear !== undefined);
-  text('map-year-status', `Map: ${formatYear(year)}`);
-  calendarEra.value = year < 0 ? 'bce' : 'ce';
-  yearInput.value = Math.abs(year);
-  updateMapYearLimit();
+  text('map-year-status', yearLabel);
 
-  const entries = mapContext.territories.map(territory => {
-    const item = document.createElement('li');
-    const button = document.createElement('button');
-    button.className = 'territory-entry';
-    button.type = 'button';
-    button.value = territory.id;
-    if (!territory.polygons.length) button.dataset.marker = '';
-    const swatch = document.createElement('span');
-    swatch.className = 'swatch';
-    swatch.setAttribute('aria-hidden', 'true');
-    if (territory.color) swatch.style.setProperty('--swatch', territory.color);
-    const label = document.createElement('span');
-    label.textContent = territory.name;
-    button.append(swatch, label);
-    item.append(button);
-    return item;
-  });
-  territoryList.replaceChildren(...entries);
+  if (displayedMapYear !== year) {
+    displayedMapYear = year;
+    calendarEra.value = year < 0 ? 'bce' : 'ce';
+    yearInput.value = Math.abs(year);
+    updateMapYearLimit();
+
+    const focused = document.activeElement;
+    const focusedId = territoryList.contains(focused) ? focused.value : undefined;
+    const entries = mapContext.territories.map(territory => {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      button.className = 'territory-entry';
+      button.type = 'button';
+      button.value = territory.id;
+      if (!territory.polygons.length) button.dataset.marker = '';
+      const swatch = document.createElement('span');
+      swatch.className = 'swatch';
+      swatch.setAttribute('aria-hidden', 'true');
+      if (territory.color) swatch.style.setProperty('--swatch', territory.color);
+      const label = document.createElement('span');
+      label.textContent = territory.name;
+      button.append(swatch, label);
+      item.append(button);
+      return item;
+    });
+    territoryList.replaceChildren(...entries);
+    if (focusedId) {
+      const target = entries.find(item => item.firstElementChild.value === focusedId)?.firstElementChild ?? yearInput;
+      target.focus({ preventScroll: true });
+    }
+  }
   renderTerritoryDetail();
 }
 
@@ -193,7 +273,7 @@ function setMapYear(year) {
   updateMap();
 }
 
-function render({ announce = false } = {}) {
+function render({ announce = false, overview, preserveZoom } = {}) {
   const era = erasById.get(selected.era);
   const events = activeEvents();
   const eraEvents = events.filter(event => event.era === era.id);
@@ -213,26 +293,87 @@ function render({ announce = false } = {}) {
   }
   panelEvent = selected.id;
 
-  timeline.render({ era, events, eraEvents, selected, trailEnabled });
-  updateMap(eraEvents);
+  timeline.render({ era, events, eraEvents, selected });
+  if (guided) journeyControls.render({ entry: guided.entry, events: guided.events, event: selected });
+  updateMap(eraEvents, { overview, preserveZoom });
   if (story.open) renderStory();
   if (announce) text('announcement', `${selected.date}. ${selected.title}. ${selected.place}.`);
 }
 
-function select(event, { open = false, keepPlaying = false, save = true } = {}) {
+function select(event, { open = false, opener, keepPlaying = false, save = true, preserveZoom = false } = {}) {
   if (!event) return;
   if (!keepPlaying) stopPlayback();
-  if (trailEnabled && !isSikhEvent(event)) trailEnabled = false;
+  if (guided && !guided.events.includes(event)) endGuided();
+  if (trailEnabled && !isSikhEvent(event)) {
+    trailEnabled = false;
+    previousSelection = undefined;
+  }
   selected = event;
   mapYear = undefined;
   selectedTerritory = undefined;
-  if (save && location.hash !== '#' + event.id) {
-    const url = new URL(location.href);
-    url.hash = event.id;
-    window.history.replaceState(null, '', url);
+  if (save && !historyDialog.open) setAtlasHash();
+  render({ announce: true, preserveZoom });
+  if (open) openStory(opener);
+}
+
+function selectMapStop(event, { animate = true } = {}) {
+  select(event);
+  map.focusPlayback({ animate });
+}
+
+function setAtlasHash() {
+  const hash = guided ? `tour/${guided.type}/${guided.entry.id}/${selected.id}` : selected.id;
+  replaceHash(hash);
+}
+
+function replaceHash(hash) {
+  if (location.hash === '#' + hash) return;
+  const url = new URL(location.href);
+  url.hash = hash;
+  window.history.replaceState(null, '', url);
+}
+
+function saveGuideRoute({ tab, id }) {
+  replaceHash(id ? `history/${tab}/${id}` : `history/${tab}`);
+}
+
+function openHistory(route, trigger) {
+  stopPlayback();
+  closeStoryForAtlas();
+  historyGuide.open(route, trigger);
+  historyButton.setAttribute('aria-expanded', 'true');
+  saveGuideRoute(historyGuide.getRoute());
+}
+
+function startGuided(type, id, eventId, { focus = true } = {}) {
+  const entries = type === 'chapter' ? chapters : type === 'journey' ? journeys : [];
+  const entry = entries.find(item => item.id === id);
+  if (!entry) return false;
+  closeStoryForAtlas();
+  const events = entry.stops.map(stop => eventsById.get(stop));
+  const event = events.find(item => item.id === eventId) ?? events[0];
+  guided = { type, entry, events };
+  selectMapStop(event, { animate: focus });
+  if (focus) journeyControls.focus();
+  return true;
+}
+
+function endGuided() {
+  guided = undefined;
+  journeyControls.hide();
+}
+
+function applyAtlasHash() {
+  if (location.hash === '#chronology') return;
+  const [route, section, id, eventId] = location.hash.slice(1).split('/');
+  if (route === 'history') {
+    openHistory({ tab: section, id });
+    return;
   }
-  render({ announce: true });
-  if (open) openStory();
+  historyGuide.close();
+  if (route === 'tour' && startGuided(section, id, eventId, { focus: false })) return;
+  endGuided();
+  select(eventFromURL() ?? defaultEvent, { save: false });
 }
 
 function step(direction, keepPlaying = false) {
@@ -267,6 +408,14 @@ function togglePlayback() {
 }
 
 function renderStory() {
+  const focusWasInside = story.contains(document.activeElement);
+  const events = activeEvents();
+  const position = events.indexOf(selected);
+  element('story-prev').disabled = position === 0;
+  element('story-next').disabled = position === events.length - 1;
+  if (renderedStory === selected) return;
+  renderedStory = selected;
+
   const era = erasById.get(selected.era);
   for (const [key, value] of Object.entries({
     era: era.title, date: selected.date, title: selected.title,
@@ -287,10 +436,20 @@ function renderStory() {
   element('story-sources').replaceChildren(...sources);
   element('story-sources').parentElement.open = false;
   renderArtwork(artwork[selected.id]);
-  const events = activeEvents();
-  element('story-prev').disabled = events.indexOf(selected) === 0;
-  element('story-next').disabled = selected === events.at(-1);
   story.scrollTop = 0;
+  const focused = document.activeElement;
+  if (focusWasInside && (!story.contains(focused) || focused.disabled)) storyTitle.focus({ preventScroll: true });
+}
+
+function imageURL(art) {
+  return art.src ?? new URL(`../assets/stories/${art.file}`, import.meta.url).href;
+}
+
+function guideArtwork(id, { variant } = {}) {
+  const original = artwork[id];
+  const art = variant === 'map' ? original?.pages ?? original : original;
+  if (!art) return null;
+  return { ...art, src: imageURL(art), source: art.url };
 }
 
 function artworkImage(art, { describe = false, lazy = false } = {}) {
@@ -299,7 +458,7 @@ function artworkImage(art, { describe = false, lazy = false } = {}) {
   image.decoding = 'async';
   if (lazy) image.loading = 'lazy';
   image.addEventListener('error', () => image.remove(), { once: true });
-  image.src = art.src ?? new URL(`../assets/stories/${art.file}`, import.meta.url);
+  image.src = imageURL(art);
   return image;
 }
 
@@ -348,13 +507,26 @@ function renderArtwork(art) {
   }
 }
 
-function openStory() {
+function openStory(opener = document.activeElement) {
   stopPlayback();
-  if (story.open) return;
-  closeTarget = document.activeElement;
+  historyGuide.close();
+  if (opener && opener !== document.body && !story.contains(opener)) closeTarget = opener;
+  if (story.open) {
+    storyTitle.focus();
+    return;
+  }
   renderStory();
   showStoryDialog();
+  storyTitle.focus({ preventScroll: true });
   element('read').setAttribute('aria-expanded', 'true');
+}
+
+function closeStoryForAtlas() {
+  if (!story.open) return;
+  story.close();
+  element('read').setAttribute('aria-expanded', 'false');
+  renderedStory = undefined;
+  closeTarget = null;
 }
 
 function showStoryDialog() {
@@ -365,64 +537,44 @@ function showStoryDialog() {
   } else story.showModal();
 }
 
-wideStory.addEventListener('change', () => {
-  if (!story.open) return;
+function syncStoryPresentation() {
+  const presentation = wideStory.matches ? 'side' : 'modal';
+  if (!story.open || story.dataset.presentation === presentation || eventIndex.open || guide.open || historyDialog.open) return;
   const scroll = story.scrollTop;
   const focused = story.contains(document.activeElement) ? document.activeElement : null;
   story.close();
   showStoryDialog();
   focused?.focus({ preventScroll: true });
   story.scrollTop = scroll;
+}
+
+wideStory.addEventListener('change', syncStoryPresentation);
+eventIndex.addEventListener('close', syncStoryPresentation);
+guide.addEventListener('close', syncStoryPresentation);
+historyDialog.addEventListener('close', () => {
+  if (historyDialog.open) return;
+  historyButton.setAttribute('aria-expanded', 'false');
+  if (location.hash.startsWith('#history/')) setAtlasHash();
+  syncStoryPresentation();
 });
 
-function normalize(value) {
-  return value.normalize('NFD').replace(/\p{Mark}/gu, '').toLowerCase();
-}
-
-function renderIndex() {
-  const query = normalize(search.value).trim().split(/\s+/).filter(Boolean);
-  const matches = activeEvents().filter(event => {
-    if (indexEra.value && indexEra.value !== event.era) return false;
-    if (category.value && category.value !== event.category) return false;
-    const haystack = searchableText.get(event.id);
-    return query.every(term => haystack.includes(term));
-  });
-  text('result-count', matches.length ? `${matches.length} ${matches.length === 1 ? 'event' : 'events'}${trailEnabled ? ' on the Sikh history trail' : ''}` : 'No matching events.');
-  const entries = matches.map(event => {
-    const li = document.createElement('li');
-    const button = document.createElement('button');
-    button.className = 'index-event';
-    button.type = 'button';
-    const date = document.createElement('time');
-    const details = document.createElement('span');
-    const title = document.createElement('strong');
-    const place = document.createElement('small');
-    date.textContent = event.date;
-    title.textContent = event.title;
-    place.textContent = event.place;
-    details.append(title, place);
-    button.append(date, details);
-    const thumb = eventThumbnail(event);
-    if (thumb) button.append(thumb);
-    button.addEventListener('click', () => {
-      eventIndex.close();
-      select(event, { open: true });
-      closeTarget = indexOpener;
-    });
-    li.append(button);
-    return li;
-  });
-  element('index-list').replaceChildren(...entries);
-}
-
-function openIndex(opener) {
+function openIndex(opener, era) {
   stopPlayback();
-  indexOpener = opener;
-  indexEra.value = '';
-  search.value = '';
-  category.value = '';
-  renderIndex();
-  eventIndex.showModal();
+  historyGuide.close();
+  eventBrowser.open(opener, trailEnabled, era);
+}
+
+function setSikhTrail(enabled) {
+  if (trailEnabled === enabled) return;
+  trailEnabled = enabled;
+  if (enabled) {
+    previousSelection = selected;
+    select(isSikhEvent(selected) ? selected : sikhTrail[0]);
+  } else {
+    select(previousSelection ?? selected);
+    previousSelection = undefined;
+  }
+  text('announcement', enabled ? 'The timeline is showing the Sikh history trail.' : 'The full timeline is showing.');
 }
 
 for (const button of document.querySelectorAll('[data-close]')) {
@@ -434,15 +586,14 @@ skipLink.addEventListener('click', event => {
   dock.focus();
   dock.scrollIntoView({ block: 'nearest' });
 });
-element('read').addEventListener('click', openStory);
+element('read').addEventListener('click', event => openStory(event.currentTarget));
 element('story-prev').addEventListener('click', () => {
-  if (step(-1)) element('story-title').focus({ preventScroll: true });
+  if (step(-1)) storyTitle.focus({ preventScroll: true });
 });
 element('story-next').addEventListener('click', () => {
-  if (step(1)) element('story-title').focus({ preventScroll: true });
+  if (step(1)) storyTitle.focus({ preventScroll: true });
 });
 element('story-map').addEventListener('click', () => {
-  const mapSurface = element('map').querySelector('.atlas-map-svg');
   if (sideReaderOpen()) mapSurface?.focus({ preventScroll: true });
   else {
     closeTarget = mapSurface;
@@ -450,14 +601,17 @@ element('story-map').addEventListener('click', () => {
   }
   map.focusStory();
 });
-element('story-title').tabIndex = -1;
 element('zoom-in').addEventListener('click', () => map.zoomIn());
 element('zoom-out').addEventListener('click', () => map.zoomOut());
 element('reset-map').addEventListener('click', () => map.reset());
 element('world-view').addEventListener('click', () => map.showGlobe());
 element('region-view').addEventListener('click', () => map.focusRegion());
 element('browse').addEventListener('click', event => openIndex(event.currentTarget));
+historyButton.addEventListener('click', () => {
+  openHistory({ tab: 'chapters', id: selected.era }, historyButton);
+});
 function setCompactTools(open) {
+  if (open) stopPlayback();
   mapToolsToggle.setAttribute('aria-expanded', String(open));
   atlas.toggleAttribute('data-map-tools-open', open);
   if (!open) {
@@ -467,6 +621,9 @@ function setCompactTools(open) {
 }
 
 mapToolsToggle.addEventListener('click', () => setCompactTools(!atlas.hasAttribute('data-map-tools-open')));
+const mapTools = element('map-tools');
+mapTools.addEventListener('focusin', stopPlayback);
+mapTools.addEventListener('pointerdown', stopPlayback);
 
 function setEventExpanded(expanded) {
   eventPanel.toggleAttribute('data-expanded', expanded);
@@ -505,17 +662,8 @@ onSwipe(eventPanel.querySelector('.event-details'), 'x', direction => {
 });
 element('method').addEventListener('click', () => {
   stopPlayback();
+  historyGuide.close();
   guide.showModal();
-});
-element('trail').addEventListener('click', () => {
-  if (trailEnabled) {
-    trailEnabled = false;
-    select(previousSelection ?? selected);
-    return;
-  }
-  previousSelection = selected;
-  trailEnabled = true;
-  select(isSikhEvent(selected) ? selected : activeEvents()[0]);
 });
 layerControl.addEventListener('change', event => {
   layers[event.target.name] = event.target.checked;
@@ -545,23 +693,31 @@ element('return-to-story-date').addEventListener('click', () => {
   const target = getComputedStyle(mapToolsToggle).display === 'none' ? territoryKey.querySelector('summary') : mapToolsToggle;
   target.focus({ preventScroll: true });
 });
-search.addEventListener('input', renderIndex);
-category.addEventListener('change', renderIndex);
-indexEra.addEventListener('change', renderIndex);
 story.addEventListener('close', () => {
-  if (story.open || !closeTarget) return;
-  element('read').setAttribute('aria-expanded', 'false');
-  const target = closeTarget?.isConnected
-    ? closeTarget
-    : element('map').querySelector('.atlas-map-svg');
-  target?.focus({ preventScroll: true });
+  const read = element('read');
+  if (story.open || read.getAttribute('aria-expanded') !== 'true') return;
+  read.setAttribute('aria-expanded', 'false');
+  renderedStory = undefined;
+  const target = closeTarget;
   closeTarget = null;
+  const pinId = target?.getAttribute('data-event');
+  if (pinId) {
+    map.restorePinFocus(pinId);
+    return;
+  }
+  if (target?.isConnected) target.focus({ preventScroll: true });
+  if (document.activeElement !== target) mapSurface?.focus({ preventScroll: true });
 });
 
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopPlayback(); });
 document.addEventListener('keydown', event => {
-  if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey || guide.open || eventIndex.open) return;
+  if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey || guide.open || eventIndex.open || historyDialog.matches(':modal')) return;
   if (story.open && story.dataset.presentation === 'modal') return;
+  if (event.key === 'Escape' && story.open && story.contains(event.target)) {
+    story.close();
+    event.preventDefault();
+    return;
+  }
   const disclosure = layerControl.open ? layerControl : territoryKey.open ? territoryKey : null;
   if (event.key === 'Escape' && disclosure) {
     disclosure.open = false;
@@ -571,18 +727,21 @@ document.addEventListener('keydown', event => {
     setCompactTools(false);
     mapToolsToggle.focus();
     event.preventDefault();
+  } else if (event.key === 'Escape' && historyDialog.open) {
+    const focusedGuide = historyDialog.contains(event.target);
+    historyGuide.close();
+    if (focusedGuide) historyButton.focus({ preventScroll: true });
+    event.preventDefault();
   } else if (event.key === 'Escape' && story.open) {
     story.close();
     event.preventDefault();
   }
-  if (event.target.closest?.('input, select, button, [role="button"], #map, #story')) return;
+  if (event.target.closest?.('input, select, textarea, button, summary, a, [contenteditable], [role="button"], #map, #story, #history-guide')) return;
   if (event.key === 'ArrowLeft' && step(-1)) event.preventDefault();
   if (event.key === 'ArrowRight' && step(1)) event.preventDefault();
 });
-window.addEventListener('hashchange', () => {
-  if (location.hash === '#chronology') return;
-  select(eventFromURL() ?? defaultEvent, { save: false });
-});
+window.addEventListener('hashchange', applyAtlasHash);
 
-render();
+render({ overview: !eventFromURL() });
 timeline.setPlaying(false);
+if (location.hash.startsWith('#history/') || location.hash.startsWith('#tour/')) applyAtlasHash();

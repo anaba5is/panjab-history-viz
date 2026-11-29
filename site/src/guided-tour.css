@@ -1,0 +1,96 @@
+.guided-tour {
+  clear: both;
+  flex-shrink: 0;
+  margin: 0 1.2rem .55rem;
+  border-top: 1px solid var(--line);
+}
+
+.journey-navigation {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  padding-block: .12rem;
+}
+
+.journey-navigation button {
+  min-height: 2.75rem;
+  padding: 0;
+}
+
+.journey-navigation button:not([aria-disabled="true"]):hover { background: var(--glass-hover); }
+.journey-navigation button[aria-disabled="true"] { opacity: .4; cursor: default; }
+
+.journey-icon {
+  display: grid;
+  width: 2.75rem;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.journey-navigation .journey-overview {
+  padding-inline: .3rem;
+  border-radius: .4rem;
+  text-align: left;
+}
+
+#guided-title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 1rem/1.15 var(--serif);
+}
+
+#guided-position {
+  display: block;
+  margin-top: .12rem;
+  color: var(--muted);
+  font-size: .72rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+#guided-caption {
+  margin: .12rem .3rem .45rem;
+  color: var(--muted);
+  font-size: .83rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 740px) {
+  .guided-tour { margin: 0 .72rem .35rem; }
+}
+
+@media (min-width: 741px), (max-height: 560px) {
+  .event-panel:has(.guided-tour:not([hidden])) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: calc(100% - 2.2rem);
+    overflow: hidden;
+  }
+
+  .event-panel:has(.guided-tour:not([hidden])) .event-details {
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+
+  .event-panel:has(.guided-tour:not([hidden])) .event-preview {
+    min-height: 0;
+    height: clamp(5rem, 16vh, 9rem);
+  }
+}
+
+@media (max-height: 560px) {
+  .event-panel:has(.guided-tour:not([hidden])) {
+    max-height: calc(100% - .5rem);
+    margin-block: .25rem;
+  }
+
+  .event-panel:has(.guided-tour:not([hidden])) .event-preview { display: none; }
+  .event-panel:has(.guided-tour:not([hidden])) .event-details { padding-block: .4rem 0; }
+  .event-panel:has(.guided-tour:not([hidden])) .event-summary { display: none; }
+  .guided-tour { margin-bottom: .12rem; }
+  #guided-caption { display: none; }
+}

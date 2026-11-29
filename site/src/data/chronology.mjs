@@ -4,7 +4,7 @@ import { modern } from './modern.mjs';
 import { context } from './context.mjs';
 
 export const eras = [
-  { id: 'origins', title: 'Origins & early cities', span: 'Prehistory–c. 1200 BCE' },
+  { id: 'origins', title: 'Origins & early cities', span: 'Prehistory–c. 600 BCE' },
   { id: 'crossroads', title: 'Ancient crossroads', span: 'c. 600 BCE–1000 CE' },
   { id: 'sultanates', title: 'Sultanates', span: 'c. 1000–1468' },
   { id: 'gurus', title: 'The Gurus', span: '1469–1698' },

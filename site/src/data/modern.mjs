@@ -1,7 +1,7 @@
 const partitionMuseum = { title: "The Partition Museum · Punjab", url: "https://www.partitionmuseum.org/partition-of-india/punjab" };
 const partitionArchive = { title: "The 1947 Partition Archive · Survivor testimonies", url: "https://www.1947partitionarchive.org/archive_access/" };
 const colonialPunjab = { title: "Ian Talbot · Punjab Under Colonialism", url: "https://www.global.ucsb.edu/punjab/sites/secure.lsit.ucsb.edu.gisp.d7_sp/files/sitefiles/journals/volume14/no1/14.1_Talbot.pdf" };
-const gurdwaraAct = { title: "India Ministry of Home Affairs · Sikh Gurdwaras Act, 1925", url: "https://www.mha.gov.in/sites/default/files/2022-09/Sikh_Gurrdwara_Act1925%5B1%5D.pdf" };
+const gurdwaraAct = { title: "Punjab Act VIII of 1925 · Sikh Gurdwaras Act", url: "https://indiankanoon.org/doc/130708438/" };
 const hrwPunjab = { title: "Human Rights Watch · Protecting the Killers", url: "https://www.hrw.org/report/2007/10/17/protecting-killers/policy-impunity-punjab-india" };
 const punjabAssembly = { title: "Provincial Assembly of the Punjab · Decisions of the Chair, 1947–1999", url: "https://www.pap.gov.pk/uploads/downloads/Decisions-of-the-Chair.pdf" };
 
@@ -409,7 +409,7 @@ export const modern = [
     ],
     mapNote: "Ludhiana represents an important research centre. The changes took different forms across districts and across the border.",
     sources: [
-      { title: "Punjab Agricultural University · Institutional history", url: "https://newmodel.pau.edu/history/" },
+      { title: "Punjab Agricultural University · History and research", url: "https://pau.edu/index.php?DO=firstLink&_act=manageLink&intSubID=27" },
       { title: "Pakistan Institute of Development Economics · Agricultural change in the two Punjabs", url: "https://file.pide.org.pk/pdfpdr/1999/1155-1176.pdf" },
     ],
   },

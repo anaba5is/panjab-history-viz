@@ -1,18 +1,26 @@
 import { bounds, rivers, borders } from '../assets/map-geometry.mjs';
+import { eventScopes } from './data/event-framing.mjs';
 import { territorySnapshot } from './data/territories.mjs';
 import { doabs, landforms, panjabPlainAnchors, riverNames, settlements, worldLabels } from './data/map-labels.mjs';
 import { createGlobe, createProjector } from './globe.mjs';
-import { linePath, territoryPaths, wrapLongitude } from './globe-path.mjs';
+import { linePath, riverLabelAnchors, territoryPaths, wrapLongitude } from './globe-path.mjs';
+import {
+  measureTerritoryCaption, positionAreaCallout, positionAreaCaption, positionPointCaption, territoryCaption, visibleTerritoryBounds,
+} from './territory-labels.mjs';
 
 const namespace = 'http://www.w3.org/2000/svg';
 const radians = Math.PI / 180;
 const center = [74.6, 31.5];
 const worldCenter = [72, 23];
 const maxGlobeZoom = 28;
+const sceneMagnification = { landmark: 6.6, site: 3.75, district: 2.85, regional: 1.92, basin: 1.48 };
+const worldSceneLimit = 2.45;
 const [west, south, east, north] = bounds;
 const mainRivers = new Set(['Jhelum', 'Chenab', 'Ravi', 'Beas', 'Sutlej']);
+const trunkRivers = new Set(['Indus', 'Panjnad']);
 const mainCities = new Set(['Lahore', 'Amritsar', 'Multan']);
-const mapObstacles = '.map-tools, .event-panel, .masthead-actions, .brand, #story[data-presentation="side"][open]';
+const sideReader = '#story[data-presentation="side"][open]';
+const mapObstacles = `.map-tools, .event-panel, .masthead-actions, .brand, ${sideReader}, #history-guide[data-presentation="side"][open]`;
 
 const colorFamilies = {
   western: ['#cca193', '#ca97a1', '#c4a08d', '#bb96a3'],
@@ -48,6 +56,10 @@ export const mapSources = {
   relief: {
     title: 'Natural Earth · shaded relief',
     url: 'https://www.naturalearthdata.com/downloads/10m-raster-data/10m-shaded-relief/',
+  },
+  regionalRelief: {
+    title: 'NOAA NCEI · ETOPO 2022 15 Arc-Second Global Relief Model',
+    url: 'https://doi.org/10.25921/fd45-gt74',
   },
   geography: {
     title: 'Journal of Punjab Studies · Historical geography and ecology',
@@ -122,17 +134,17 @@ function createPin(event, active, onSelect) {
   return { node, text, location, event, active };
 }
 
-function createPlace(layer, name, anchors, className, { tier = 1, from = -Infinity, to = Infinity } = {}) {
+function createPlace(layer, name, anchors, className, options = {}) {
+  const { tier = 1, from = -Infinity, to = Infinity, minDepth = 0, point = className === 'atlas-place-name' } = options;
   const node = svgElement('g', { class: className, 'data-map-label': name });
   const text = svgElement('text', {}, name);
-  const point = className === 'atlas-place-name';
   if (point) {
     node.dataset.tier = tier;
     node.append(svgElement('circle', { r: tier === 1 ? 2.15 : 1.5 }));
   }
   node.append(text);
   layer.append(node);
-  return { name, anchors, node, point, text, tier, from, to };
+  return { name, anchors, node, point, text, tier, from, to, minDepth };
 }
 
 function graticule(stepLat, stepLon, limits) {
@@ -163,18 +175,23 @@ function makeTerritoryRecord(territory, color, onSelect) {
   shape.style.setProperty('--polity-color', color);
   shape.append(fill, casing, outline);
 
+  const caption = territoryCaption(territory);
   const label = svgElement('g', {
-    class: `atlas-polity-label${territory.polygons.length ? '' : ' atlas-polity-label--point'}`,
+    class: 'atlas-polity-label',
+    'data-label-format': caption.format,
     'data-territory-button': territory.id,
     'aria-label': territory.name,
     role: 'button',
     tabindex: '0',
   });
   label.style.setProperty('--polity-color', color);
-  const text = svgElement('text', { y: -7 }, territory.name);
-  label.append(svgElement('circle', { r: 3 }), text, svgElement('title', {}, territory.name));
+  const dot = svgElement('circle', { r: 3.25 });
+  const leader = svgElement('line', { class: 'atlas-polity-label-leader' });
+  const text = svgElement('text', { class: 'atlas-polity-label-title', 'dominant-baseline': 'central' }, caption.title);
+  const qualifier = svgElement('text', { class: 'atlas-polity-label-qualifier', 'dominant-baseline': 'central' }, caption.qualifier);
+  label.append(leader, dot, text, qualifier, svgElement('title', {}, territory.name));
   activate(label, () => onSelect(territory.id));
-  return { ...territory, color, shape, fill, casing, outline, label, text };
+  return { ...territory, color, shape, fill, casing, outline, label, dot, leader, text, qualifier, caption };
 }
 
 function uniqueColors(territories) {
@@ -212,11 +229,13 @@ function textBox(x, y, width, anchor = 'start') {
 }
 
 function rotatedTextBox(x, y, width, angle) {
-  const sine = Math.abs(Math.sin(angle * radians));
-  const cosine = Math.abs(Math.cos(angle * radians));
-  const halfWidth = width / 2 * cosine + 6 * sine;
-  const halfHeight = width / 2 * sine + 6 * cosine;
-  return { left: x - halfWidth, right: x + halfWidth, top: y - halfHeight - 4, bottom: y + halfHeight - 4 };
+  const sine = Math.sin(angle * radians);
+  const cosine = Math.cos(angle * radians);
+  const centerX = x + 4 * sine;
+  const centerY = y - 4 * cosine;
+  const halfWidth = width / 2 * Math.abs(cosine) + 6 * Math.abs(sine);
+  const halfHeight = width / 2 * Math.abs(sine) + 6 * Math.abs(cosine);
+  return { left: centerX - halfWidth, right: centerX + halfWidth, top: centerY - halfHeight, bottom: centerY + halfHeight };
 }
 
 function roomForLabel(box, occupied, view) {
@@ -233,6 +252,9 @@ function drawPins(markers, view, near) {
     const point = view.locate(marker.event.coordinates);
     const visible = pointOnScreen(point, view) && (marker.active || near)
       && !points.some(other => Math.hypot(point.x - other.x, point.y - other.y) < 17);
+    if (!visible && marker.node === document.activeElement) {
+      marker.node.ownerSVGElement?.focus({ preventScroll: true });
+    }
     shown(marker.node, visible);
     if (!visible) continue;
     moveNode(marker.node, point);
@@ -254,58 +276,130 @@ function drawPins(markers, view, near) {
   return occupied;
 }
 
-function drawTerritories(records, view, near, occupied, focused) {
-  for (const record of records) {
-    const { fill, border } = territoryPaths(record.polygons, view);
-    record.fill.setAttribute('d', fill);
-    record.casing.setAttribute('d', border);
-    record.outline.setAttribute('d', border);
+function projectTerritories(records, view, focused) {
+  const placements = records.map(record => {
+    const paths = territoryPaths(record.polygons, view);
+    record.fill.setAttribute('d', paths.fill);
+    record.casing.setAttribute('d', paths.border);
+    record.outline.setAttribute('d', paths.border);
     record.shape.classList.toggle('is-selected', record.id === focused);
-  }
+    const anchor = validCoordinates(record.anchor) ? view.locate(record.anchor) : null;
+    return { record, anchor, paths };
+  });
+  placements.sort((a, b) => Number(b.record.id === focused) - Number(a.record.id === focused)
+    || a.record.caption.priority - b.record.caption.priority
+    || Math.hypot((a.anchor?.x ?? view.x) - view.x, (a.anchor?.y ?? view.y) - view.y)
+      - Math.hypot((b.anchor?.x ?? view.x) - view.x, (b.anchor?.y ?? view.y) - view.y));
+  return placements;
+}
 
-  const ordered = records.slice().sort((a, b) =>
-    Number(b.id === focused) - Number(a.id === focused) || Number(a.polygons.length === 0) - Number(b.polygons.length === 0));
+function drawTerritoryLabels(placements, view, tier, occupied, focused, context, metricsCache, limit, labelMisls = false) {
   let count = 0;
-  for (const record of ordered) {
-    const coords = validCoordinates(record.anchor) ? record.anchor : record.polygons[0]?.[0]?.[0];
-    const point = coords ? view.locate(coords) : null;
-    if (!point || !pointOnScreen(point, view) || (!near && count >= 3)) {
-      shown(record.label, false);
-      continue;
+  const canPlace = box => roomForLabel(box, occupied, view);
+  for (const { record, anchor, paths } of placements) {
+    const { caption, label, text, qualifier, dot, leader } = record;
+    const selected = record.id === focused;
+    let position;
+    let placement;
+    const allow = selected || (tier && caption.point) || (!caption.point && count < limit);
+    if (allow) {
+      const key = JSON.stringify([caption.title, caption.qualifier, caption.format, view.compact]);
+      if (!metricsCache.has(key)) metricsCache.set(key, measureTerritoryCaption(context, caption, view.compact));
+      const metrics = metricsCache.get(key);
+      if (caption.point) {
+        if (anchor && pointOnScreen(anchor, view)) {
+          const showName = selected || (count < limit && (record.kind !== 'misl' || labelMisls || tier >= 3));
+          position = positionPointCaption(anchor, metrics, canPlace, showName, labelMisls);
+          placement = 'point';
+        }
+      } else {
+        const bounds = visibleTerritoryBounds(paths.bounds, view);
+        let path;
+        const contains = (x, y) => {
+          path ??= new Path2D(paths.fill);
+          return context.isPointInPath(path, x, y, 'evenodd');
+        };
+        if (bounds.length) position = positionAreaCaption(anchor, bounds, metrics, canPlace, contains);
+        placement = 'area';
+        const callout = selected || tier >= 2 || (tier && caption.priority < 2);
+        if (!position && callout && bounds.length) {
+          position = positionAreaCallout(anchor, bounds, metrics, canPlace, contains);
+          placement = 'callout';
+        }
+      }
+      if (position) {
+        const { align, box, dot: dotBox } = position;
+        const revealToLeft = position.x + metrics.width + 12 > view.width - 8;
+        const textAnchor = align ?? (revealToLeft ? 'end' : 'start');
+        const x = box ? 0 : revealToLeft ? -10 : 10;
+        label.dataset.labelPlacement = placement;
+        label.toggleAttribute('data-name-hidden', !box);
+        text.style.fontSize = `${metrics.size}px`;
+        text.style.letterSpacing = `${metrics.tracking}px`;
+        qualifier.style.fontSize = `${metrics.qualifierSize}px`;
+        text.setAttribute('text-anchor', textAnchor);
+        qualifier.setAttribute('text-anchor', textAnchor);
+        text.setAttribute('x', x);
+        qualifier.setAttribute('x', x);
+        text.setAttribute('y', caption.qualifier ? -(metrics.qualifierSize + 3) / 2 : 0);
+        qualifier.setAttribute('y', (metrics.size + 3) / 2);
+        if (dotBox) {
+          const dx = position.anchor.x - position.x;
+          const dy = position.anchor.y - position.y;
+          dot.setAttribute('cx', dx);
+          dot.setAttribute('cy', dy);
+          leader.setAttribute('x1', dx);
+          leader.setAttribute('y1', dy);
+          leader.setAttribute('x2', Math.sign(dx) * 2);
+          leader.setAttribute('y2', Math.sign(dy) * (metrics.height / 2 + 1));
+          occupied.push(dotBox);
+        }
+        shown(dot, Boolean(dotBox));
+        shown(leader, placement === 'callout' || (labelMisls && Boolean(box)));
+        if (box) occupied.push(box);
+        shown(qualifier, Boolean(caption.qualifier));
+        moveNode(label, position);
+        count += Number(Boolean(box));
+      }
     }
-    const width = record.name.length * (view.compact ? 5.9 : 6.4) + 8;
-    const options = [[0, -10, 'middle'], [8, 3, 'start'], [-8, 3, 'end'], [0, 17, 'middle']];
-    const position = options.find(([x, y, anchor]) =>
-      roomForLabel(textBox(point.x + x, point.y + y, width, anchor), occupied, view));
-    const visible = Boolean(position);
-    shown(record.label, visible);
-    if (!visible) continue;
-    const [x, y, anchor] = position;
-    record.text.setAttribute('x', x);
-    record.text.setAttribute('y', y);
-    record.text.setAttribute('text-anchor', anchor);
-    moveNode(record.label, point);
-    occupied.push(textBox(point.x + x, point.y + y, width, anchor));
-    count++;
+    label.classList.toggle('is-selected', selected);
+    if (!position && label === document.activeElement) label.ownerSVGElement?.focus({ preventScroll: true });
+    shown(label, Boolean(position));
   }
+  return count;
 }
 
 const townLabelPositions = [[-7, 3, 'end'], [7, 3, 'start'], [0, -7, 'middle'], [0, 14, 'middle'], [10, 20, 'start']];
-const riverLabelPositions = [[0, -4, 'middle'], [-4, 3, 'middle'], [4, -8, 'middle']];
+const riverLabelPositions = [[0, -5, 'middle'], [0, 12, 'middle'], [7, -7, 'middle']];
 const areaLabelPositions = [[0, -3, 'middle']];
+
+function labelAngle(fallback, tangent, view) {
+  if (!tangent) return fallback;
+  const [start, end] = tangent.map(view.locate);
+  if (!start.visible || !end.visible) return fallback;
+  const angle = Math.atan2(end.y - start.y, end.x - start.x) / radians;
+  return clamp((angle + 270) % 180 - 90, -72, 72);
+}
 
 function drawPlaceLabels(records, view, occupied, tier, year, activeName) {
   for (const record of records) {
     let placement;
     if (record.tier <= tier && record.from <= year && year <= record.to && record.name !== activeName) {
       const majorCaption = record.node.classList.contains('atlas-panjab-name');
-      const width = record.name.length * (majorCaption ? 7.5 : view.compact ? 5.4 : 5.95) + 2;
-      const positions = record.point ? townLabelPositions
-        : record.node.classList.contains('atlas-river-name') ? riverLabelPositions : areaLabelPositions;
-      for (const [lon, lat, angle = 0] of record.anchors) {
+      const worldCaption = record.node.classList.contains('atlas-world-name');
+      const widthPerLetter = majorCaption ? 7.5 : worldCaption ? 6.8 : view.compact ? 5.4 : 5.95;
+      const width = record.name.length * widthPerLetter + 2;
+      const river = record.node.classList.contains('atlas-river-name');
+      const positions = record.point ? townLabelPositions : river ? riverLabelPositions : areaLabelPositions;
+      for (const [lon, lat, fallback = 0, tangent] of record.anchors) {
         const point = view.locate([lon, lat]);
-        if (!pointOnScreen(point, view)) continue;
-        for (const [x, y, anchor] of positions) {
+        if (!pointOnScreen(point, view) || point.depth < record.minDepth) continue;
+        const angle = labelAngle(fallback, tangent, view);
+        const sine = Math.sin(angle * radians);
+        const cosine = Math.cos(angle * radians);
+        for (const [dx, dy, anchor] of positions) {
+          const x = river ? dx * cosine - dy * sine : dx;
+          const y = river ? dx * sine + dy * cosine : dy;
           const box = angle ? rotatedTextBox(point.x + x, point.y + y, width, angle)
             : textBox(point.x + x, point.y + y, width, anchor);
           if (!roomForLabel(box, occupied, view)) continue;
@@ -328,7 +422,15 @@ function drawPlaceLabels(records, view, occupied, tier, year, activeName) {
   }
 }
 
-export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}, onTerritorySelect } = {}) {
+export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}, onInteract = () => {}, onTerritorySelect } = {}) {
+  const labelCanvas = document.createElement('canvas');
+  labelCanvas.width = labelCanvas.height = 1;
+  const labelContext = labelCanvas.getContext('2d');
+  const labelMetrics = new Map();
+  document.fonts?.addEventListener('loadingdone', () => {
+    labelMetrics.clear();
+    queueDraw();
+  });
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const canvas = document.createElement('canvas');
   canvas.className = 'atlas-globe-surface';
@@ -344,6 +446,10 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
   const politics = svgElement('g', { class: 'atlas-polities', 'aria-hidden': 'true' });
   const politicalNames = svgElement('g', { class: 'atlas-political-names', 'aria-label': 'Historical territories' });
   const water = svgElement('g', { class: 'atlas-rivers', 'aria-hidden': 'true' });
+  const riverCasings = svgElement('g');
+  const riverStrokes = svgElement('g');
+  const riverCaptions = svgElement('g');
+  water.append(riverCasings, riverStrokes, riverCaptions);
   const boundary = svgElement('path', { class: 'atlas-boundary', 'aria-hidden': 'true' });
   const names = svgElement('g', { class: 'atlas-place-labels', 'aria-hidden': 'true' });
   const pins = svgElement('g', { class: 'atlas-pins', 'aria-label': 'Events on this map' });
@@ -355,21 +461,32 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
   scale.append(scaleLine, scaleText);
 
   const riverLines = rivers.map(({ name, lines }) => {
-    const node = svgElement('path', { class: mainRivers.has(name) ? 'atlas-river atlas-river--major' : 'atlas-river' });
-    water.append(node);
-    return { node, lines };
+    const order = mainRivers.has(name) ? 'panjab' : trunkRivers.has(name) ? 'trunk' : 'tributary';
+    const node = svgElement('path', { class: `atlas-river atlas-river--${order}`, 'data-river': name });
+    const casing = order === 'tributary' ? null : svgElement('path', { class: 'atlas-river-casing' });
+    if (casing) riverCasings.append(casing);
+    riverStrokes.append(node);
+    return { node, casing, lines, tier: order === 'tributary' ? 2 : 1 };
   });
-  const waterLabels = riverNames.map(([name, tier, anchors]) => createPlace(water, name, anchors, 'atlas-river-name', { tier }));
-  const panjabName = createPlace(names, 'Panjab', panjabPlainAnchors, 'atlas-panjab-name');
+  const linesByName = new Map(rivers.map(({ name, lines }) => [name, lines]));
+  const waterLabels = riverNames.map(([name, tier, anchors]) =>
+    createPlace(riverCaptions, name, riverLabelAnchors(anchors, linesByName.get(name) ?? []), 'atlas-river-name', { tier }));
+  const isPrimaryWater = ({ name }) => mainRivers.has(name) || trunkRivers.has(name);
+  const primaryWater = waterLabels.filter(isPrimaryWater);
+  const otherWater = waterLabels.filter(record => !isPrimaryWater(record));
+  const panjabName = createPlace(names, 'Panjab', panjabPlainAnchors, 'atlas-panjab-name', { minDepth: .14 });
+  const panjabOverview = createPlace(names, 'Panjab', [[73.6, 30.85]], 'atlas-world-reference', { minDepth: .2, point: true });
   const regionalNames = landforms.map(([name, lon, lat, angle, tier]) =>
     createPlace(names, name, [[lon, lat, angle]], 'atlas-region-name', { tier }));
   const doabNames = doabs.map(([name, lon, lat, angle]) =>
     createPlace(names, name, [[lon, lat, angle]], 'atlas-doab-name', { tier: 3, from: 1600 }));
-  const worldNames = worldLabels.map(([name, lon, lat, angle]) => createPlace(names, name, [[lon, lat, angle]], 'atlas-region-name'));
+  const worldNames = worldLabels.map(([name, kind, anchors]) =>
+    createPlace(names, name, anchors, `atlas-world-name atlas-world-name--${kind}`, { minDepth: .24 }));
   const townNames = settlements.map(([name, lon, lat, tier, from, to]) =>
     createPlace(names, name, [[lon, lat]], 'atlas-place-name', { tier, from, to }));
   const featuredNames = townNames.filter(record => mainCities.has(record.name));
-  const detailNames = [...regionalNames, ...townNames.filter(record => !mainCities.has(record.name))];
+  const regionalLandmarks = regionalNames.filter(record => record.tier === 1);
+  const detailNames = [...regionalNames.filter(record => record.tier > 1), ...townNames.filter(record => !mainCities.has(record.name))];
 
   map.append(grid, politics, water, boundary, names, politicalNames, pins);
   host.classList.add('atlas-map-host');
@@ -392,6 +509,7 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
   let renderFrame = 0;
   let animation = 0;
   let flightTarget;
+  let pendingPinFocus;
   let latestSurface = '';
   let suppressClick = 0;
   const pointers = new Map();
@@ -404,18 +522,26 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
     const x = parseFloat(style.getPropertyValue('--atlas-globe-x')) || (compact ? .50 : .63);
     const y = parseFloat(style.getPropertyValue('--atlas-globe-y')) || (compact ? .36 : .44);
     const globeRadius = Math.max(1, Math.min(width * (compact ? .43 : .32), height * (compact ? .33 : .365)));
-    const regionRadius = Math.max(globeRadius, compact ? Math.min(width * 1.74, height * 1.34) : Math.min(width * .63, height * 1.05));
+    // Change regional framing with the viewport proportions so crossing the
+    // narrow controls breakpoint doesn't abruptly pull away from the rivers.
+    const portrait = clamp((height / Math.max(1, width) - .9) / .8, 0, 1);
+    const regionRadius = Math.max(globeRadius, Math.min(width * (.63 + 1.11 * portrait), height * (1.05 + .29 * portrait)));
     const overlays = host.parentElement?.querySelectorAll(mapObstacles) ?? [];
     const obstacles = [];
+    let eventPanelTop = height;
+    let headerBottom = 0;
     for (const overlay of overlays) {
       const box = overlay.getBoundingClientRect();
       if (box.width && box.height && getComputedStyle(overlay).visibility !== 'hidden') {
         obstacles.push({ left: box.left - left, top: box.top - top, right: box.right - left, bottom: box.bottom - top });
+        if (overlay.matches('.event-panel')) eventPanelTop = box.top - top;
+        if (overlay.matches('.brand, .masthead-actions')) headerBottom = Math.max(headerBottom, box.bottom - top);
       }
     }
-    const reader = host.parentElement.querySelector('#story[data-presentation="side"][open]')?.getBoundingClientRect();
+    const reader = host.parentElement.querySelector(sideReader)?.getBoundingClientRect();
     const mapX = reader ? (reader.right - left + width) / 2 : width * x;
-    const mapY = reader ? (reader.top - top + height - dockHeight) / 2 : height * y;
+    const portraitY = Math.max(headerBottom + 24, Math.min(height * y, eventPanelTop - 64));
+    const mapY = reader ? (reader.top - top + height - dockHeight) / 2 : compact ? portraitY : height * y;
     return {
       width, height, compact, x: mapX, y: mapY, globeRadius, regionRadius, obstacles,
       labelLeft: 8,
@@ -461,26 +587,59 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
 
     shown(grid, layers.grid);
     if (layers.grid) {
-      grid.setAttribute('d', (near ? regionalGrid : worldGrid).map(line => linePath(line, view)).join(''));
+      const gridLines = near && isRegional([view.lon, view.lat]) ? regionalGrid : worldGrid;
+      grid.setAttribute('d', gridLines.map(line => linePath(line, view)).join(''));
     }
     const occupied = drawPins(markers, view, near);
+    if (pendingPinFocus && !animation) {
+      const target = markers.find(marker => marker.event.id === pendingPinFocus)?.node;
+      pendingPinFocus = undefined;
+      if (document.activeElement === map && target && target.style.display !== 'none') {
+        target.focus({ preventScroll: true });
+      }
+    }
     const labelYear = mapYear ?? activeEvent?.year ?? 1699;
     const activeName = activeEvent ? eventLocation(activeEvent) : undefined;
     shown(politics, layers.history);
     shown(politicalNames, layers.history);
     shown(names, layers.places);
+    const territoryLabels = layers.history ? projectTerritories(records, view, focusedTerritory) : [];
+    const visibleMisls = tier ? territoryLabels.filter(placement => placement.record.kind === 'misl'
+      && placement.anchor && pointOnScreen(placement.anchor, view)) : [];
     if (layers.places) {
       drawPlaceLabels([panjabName], view, occupied, tier, labelYear);
-      drawPlaceLabels(featuredNames, view, occupied, tier, labelYear, activeName);
+      drawPlaceLabels([panjabOverview], view, occupied, near ? 0 : 1, labelYear);
+      if (!visibleMisls.length) drawPlaceLabels(featuredNames, view, occupied, tier, labelYear, activeName);
       drawPlaceLabels(worldNames, view, occupied, near ? 0 : 1, labelYear);
     }
+    const priorityLabel = ({ record }) => record.caption.priority < 2 || record.id === focusedTerritory;
+    const labelLimit = tier ? view.compact ? 13 : 18 : 3;
+    let politicalCount = drawTerritoryLabels(territoryLabels.filter(priorityLabel), view, tier,
+      occupied, focusedTerritory, labelContext, labelMetrics, labelLimit);
+    const earlyMisls = new Set(visibleMisls.filter(placement => !priorityLabel(placement)).slice(0, 5));
+    politicalCount += drawTerritoryLabels([...earlyMisls], view, tier, occupied, focusedTerritory,
+      labelContext, labelMetrics, Math.min(2, labelLimit - politicalCount), true);
+    if (layers.places && visibleMisls.length) drawPlaceLabels(featuredNames, view, occupied, tier, labelYear, activeName);
     shown(water, layers.rivers && near);
     if (layers.rivers && near) {
-      for (const { node, lines } of riverLines) node.setAttribute('d', lines.map(line => linePath(line, view)).join(''));
-      drawPlaceLabels(waterLabels, view, occupied, tier, labelYear);
+      for (const river of riverLines) {
+        const visible = river.tier <= tier;
+        shown(river.node, visible);
+        if (river.casing) shown(river.casing, visible);
+        if (!visible) continue;
+        const path = river.lines.map(line => linePath(line, view)).join('');
+        river.node.setAttribute('d', path);
+        river.casing?.setAttribute('d', path);
+      }
+      drawPlaceLabels(primaryWater, view, occupied, tier, labelYear);
     }
-    if (layers.places) drawPlaceLabels(doabNames, view, occupied, tier, labelYear);
-    if (layers.history) drawTerritories(records, view, near, occupied, focusedTerritory);
+    drawTerritoryLabels(territoryLabels.filter(placement => !priorityLabel(placement) && !earlyMisls.has(placement)), view, tier,
+      occupied, focusedTerritory, labelContext, labelMetrics, labelLimit - politicalCount);
+    if (layers.places) {
+      drawPlaceLabels(regionalLandmarks, view, occupied, tier, labelYear);
+      drawPlaceLabels(doabNames, view, occupied, tier, labelYear);
+    }
+    if (layers.rivers && near) drawPlaceLabels(otherWater, view, occupied, tier, labelYear);
     if (layers.places) drawPlaceLabels(detailNames, view, occupied, tier, labelYear, activeName);
     const showBoundary = layers.borders && mapYear >= 1947;
     shown(boundary, showBoundary);
@@ -549,12 +708,14 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
   }
 
   function showGlobe() {
+    onInteract();
     focusedTerritory = undefined;
     setMode('globe');
     fly(preset('globe'));
   }
 
   function focusRegion() {
+    onInteract();
     focusedTerritory = undefined;
     setMode('region');
     fly(preset('region'));
@@ -563,42 +724,47 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
   function focusLocation(coordinates) {
     if (!validCoordinates(coordinates)) return;
     const [lon, lat] = coordinates;
-    const zoom = Math.max(camera.zoom, flightTarget?.zoom ?? camera.zoom);
-    if (mode === 'playback' || mode === 'story' || (mode === 'region' && !isRegional(coordinates))) setMode('custom');
+    const zoom = flightTarget?.zoom ?? camera.zoom;
+    if (mode === 'event' || mode === 'playback' || mode === 'story' || (mode === 'region' && !isRegional(coordinates))) setMode('custom');
     fly({ lon, lat, zoom });
   }
 
-  function focusEvent() {
-    focusedTerritory = undefined;
-    focusLocation(activeEvent?.coordinates);
-  }
-
-  function playbackPreset() {
+  function eventPreset(factor = 1) {
     const view = viewFor();
     const coordinates = validCoordinates(activeEvent?.coordinates) ? activeEvent.coordinates : center;
     const [lon, lat] = coordinates;
-    const magnification = !isRegional(coordinates) ? 1.85 : view.compact ? 2.4 : 2.65;
-    return { lon, lat, zoom: view.regionRadius * magnification / view.globeRadius };
+    const scope = eventScopes.get(activeEvent?.id) ?? 'site';
+    const requested = sceneMagnification[scope] * factor;
+    // Keep distant scenes legible at the resolution of the global relief.
+    const magnification = isRegional(coordinates) ? requested : Math.min(requested, worldSceneLimit);
+    const zoom = view.regionRadius * magnification / view.globeRadius;
+    return { lon, lat, zoom: clamp(zoom, 1, maxGlobeZoom) };
+  }
+
+  function focusEvent({ animate = true } = {}) {
+    focusedTerritory = undefined;
+    setMode('event');
+    fly(eventPreset(), { animate });
   }
 
   function focusPlayback({ animate = true } = {}) {
     focusedTerritory = undefined;
     setMode('playback');
-    fly(playbackPreset(), { animate });
+    fly(eventPreset(), { animate });
   }
 
-  function storyPreset() {
-    const target = playbackPreset();
-    target.zoom = Math.max(target.zoom * 1.18, camera.zoom, flightTarget?.zoom ?? 1);
+  function storyPreset(preserveZoom = false) {
+    const target = eventPreset(1.12);
+    if (preserveZoom) target.zoom = Math.max(target.zoom, flightTarget?.zoom ?? camera.zoom);
     return target;
   }
 
-  function focusStory() {
+  function focusStory({ preserveZoom = true } = {}) {
     if (!validCoordinates(activeEvent?.coordinates)) return;
     layout = measure();
     focusedTerritory = undefined;
     setMode('story');
-    fly(storyPreset());
+    fly(storyPreset(preserveZoom));
   }
 
   function focusTerritory(id) {
@@ -637,7 +803,10 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
     if (previousFocus) markers.find(marker => marker.event.id === previousFocus)?.node.focus({ preventScroll: true });
   }
 
-  function update({ event, events: nextEvents = events, layers: overrides = layers, year = event?.year, followPlayback = false, followStory = false } = {}) {
+  function update({
+    event, events: nextEvents = events, layers: overrides = layers, year = event?.year,
+    followPlayback = false, followStory = false, overview = false, preserveZoom = false,
+  } = {}) {
     const first = !activeEvent;
     const eventChanged = event?.id !== activeEvent?.id;
     const neighborsChanged = nextEvents.length !== events.length || nextEvents.some((item, index) => item !== events[index]);
@@ -655,18 +824,18 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
     }
     if (eventChanged) {
       focusedTerritory = undefined;
-      if (followStory) focusStory();
+      const keepZoom = preserveZoom && mode === 'custom';
+      if (followStory) focusStory({ preserveZoom: keepZoom });
       else if (followPlayback) focusPlayback({ animate: !first });
-      else if (first) {
-        if (validCoordinates(event?.coordinates) && !isRegional(event.coordinates)) setMode('globe');
-        fly(preset(mode), { animate: false });
-      }
-      else focusEvent();
+      else if (first && overview) fly(preset('region'), { animate: false });
+      else if (keepZoom) focusLocation(activeEvent?.coordinates);
+      else focusEvent({ animate: !first });
     } else queueDraw();
   }
 
   function zoomBy(factor, animate = true) {
-    const origin = flightTarget ?? camera;
+    onInteract();
+    const origin = animate ? (flightTarget ?? camera) : camera;
     const zoom = clamp(origin.zoom * factor, 1, maxGlobeZoom);
     if (zoom === origin.zoom) return;
     setMode('custom');
@@ -677,6 +846,7 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
     if (key.target !== map) return;
     const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
     if (Object.hasOwn(directions, key.key)) {
+      onInteract();
       const { width, height, radius } = viewFor();
       const maxStep = Math.min(width, height) * .18 / (radius * radians);
       const amount = Math.min(11 / Math.sqrt(camera.zoom), maxStep);
@@ -709,6 +879,8 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
 
   map.addEventListener('pointerdown', event => {
     if (event.button !== 0 || pointers.size === 2) return;
+    if (!pointers.size) suppressClick = 0;
+    onInteract();
     const { clientX: x, clientY: y, pointerId } = event;
     const onFeature = event.target.closest('[data-event], [data-territory-button]');
     // A feature click can carry a pending zoom-in into its camera move.
@@ -772,16 +944,18 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
     const previousGlobeRadius = layout?.globeRadius;
     layout = measure();
     const scaleChanged = layout.regionRadius !== previousRadius || layout.globeRadius !== previousGlobeRadius;
-    if ((mode === 'region' || mode === 'playback' || mode === 'story') && scaleChanged) {
+    if (mode === 'region' && scaleChanged) {
+      const zoom = layout.regionRadius / layout.globeRadius;
+      if (flightTarget) fly({ ...flightTarget, zoom });
+      else camera.zoom = zoom;
+    } else if ((mode === 'event' || mode === 'playback' || mode === 'story') && scaleChanged) {
       freezeCamera();
-      if (mode === 'playback') camera = playbackPreset();
-      else if (mode === 'story') camera = storyPreset();
-      else camera.zoom = layout.regionRadius / layout.globeRadius;
+      camera = mode === 'story' ? storyPreset() : eventPreset();
     }
     queueDraw();
   });
   resize.observe(host);
-  for (const overlay of host.parentElement.querySelectorAll('.map-tools, .event-panel, .chronology, #story')) resize.observe(overlay);
+  for (const overlay of host.parentElement.querySelectorAll('.masthead, .map-tools, .event-panel, .chronology, #story, #history-guide')) resize.observe(overlay);
   map.dataset.mode = mode;
   queueDraw();
 
@@ -795,6 +969,11 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
     focusEvent,
     focusStory,
     focusPlayback,
+    restorePinFocus(id) {
+      pendingPinFocus = id;
+      map.focus({ preventScroll: true });
+      queueDraw();
+    },
     focusTerritory,
     getContext() {
       return {

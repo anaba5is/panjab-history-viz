@@ -154,6 +154,20 @@ export const early = [
     ],
   },
   {
+    id: 'sunet-painted-grey-ware', year: -900, date: 'c. 1000–600 BCE',
+    title: 'Painted Grey Ware at Sunet', place: 'Sunet mound · near Ludhiana',
+    coordinates: [75.806, 30.884], era: 'origins', category: 'culture',
+    summary: 'A settlement mound preserves pottery from the centuries between the late Indus horizon and the early historic period.',
+    body: [
+      'At Sunet, archaeologists recorded fine, grey painted pottery in the same occupation layer as Bara, black-slipped and red wares. The excavated sequence places this layer after a period marked by sturdy red ceramics.',
+      'The mix of wares shows several ceramic traditions in use at one site. The date follows the excavators’ estimates for the layer and represents a period of occupation.',
+    ],
+    sources: [
+      { title: 'Archaeological Survey of India · Excavations at Sunet, Indian Archaeology 1983–84: A Review, p. 59', url: 'https://assets.ctfassets.net/l47hkrce4wip/7fQVZOij2TMrWnU7avPtU3/5119725e6cc5921b10127009e061c329/005_Indian_Archaeology_A_Review_1983-84.pdf#page=75' },
+      { title: 'Census of India · Ludhiana District Handbook, 1961', url: 'https://censusindia.gov.in/nada/index.php/catalog/29505/download/32686/22086_1961_LUD.pdf' },
+    ],
+  },
+  {
     id: 'bhir-mound', year: -600, date: 'c. sixth century BCE',
     title: 'Early Taxila at Bhir Mound', place: 'Bhir Mound • Taxila',
     coordinates: [72.819, 33.744], era: 'crossroads', category: 'culture',
@@ -193,6 +207,18 @@ export const early = [
       arrian,
       { title: 'Livius, The Hydaspes Campaign', url: 'https://www.livius.org/articles/battle/hydaspes/' },
     ],
+  },
+  {
+    id: 'hyphasis-beas', year: -326, date: '326 BCE',
+    title: 'Alexander’s soldiers turn back at the Beas', place: 'Hyphasis (Beas) · Punjab',
+    coordinates: [75.310, 31.508], era: 'crossroads', category: 'power',
+    summary: 'The army reaches the Beas but resists another eastward campaign. Alexander turns towards the Indus.',
+    body: [
+      'In Arrian’s account, Alexander wanted to continue east after crossing the Punjab rivers. His officers conveyed the soldiers’ resistance, and the army eventually retraced part of its route before moving downriver.',
+      'Arrian wrote centuries after the expedition. His account gives Greek names to places and recounts speeches, which preserve a later interpretation of the decision. The Beas marked the limit of this campaign.',
+    ],
+    mapNote: 'The marker identifies a representative point on the Beas. The army’s encampment has no securely established location.',
+    sources: [arrian],
   },
   {
     id: 'ashoka-taxila', year: -250, date: 'third century BCE',
@@ -240,6 +266,21 @@ export const early = [
     sources: [
       { title: 'Archaeological Survey of India, Ancient Site and Buddhist Stupa (Sanghol)', url: 'https://ignca.gov.in/Asi_data/84884.pdf' },
       { title: 'National Monuments Authority, Site Plan and Heritage Assessment of Sanghol', url: 'https://nma.gov.in/showfile.php?lang=1&level=2&lid=1659&ls_id=1367&nma_type=0' },
+    ],
+  },
+  {
+    id: 'khura-toramana', year: 500, date: 'around 500 CE',
+    title: 'An inscription records a monastery at Khura', place: 'Khura · Salt Range',
+    coordinates: [72.221, 32.527], era: 'crossroads', category: 'faith',
+    summary: 'A Sanskrit inscription records a donation to Buddhist teachers during the reign of Toramana.',
+    body: [
+      'The damaged inscription names a local donor and records his gift of a monastery for teachers of the Mahishasaka Buddhist school. Its dedicatory formula names Toramana, a ruler associated with the Alchon Huns.',
+      'The stone gives an unusually local record of patronage in the Salt Range. The surviving text ties the dedication to Toramana’s reign, with the exact year uncertain.',
+    ],
+    mapNote: 'The marker identifies the modern village associated with the inscription’s findspot.',
+    sources: [
+      { title: 'Siddham Asian Inscription Database · Khura Inscription of Toramana', url: 'https://siddham.network/inscription/in00101/' },
+      { title: 'Khura inscription · Sanskrit text and translation', url: 'https://indike.org/pramana/inp.epigraphy.northwest.alcon-hun.kura-inscription-of-toramana-shaha' },
     ],
   },
   {
@@ -392,6 +433,21 @@ export const early = [
     sources: [
       { title: 'Gerhard Böwering, Farid al-Din Masud, Encyclopaedia Iranica', url: 'https://www.iranicaonline.org/articles/ganj-e-sakar-farid-al-din-masud/' },
       { title: 'Punjab Auqaf & Religious Affairs Department, Baba Farid’s shrine', url: 'https://auqaf.punjab.gov.pk/shrine-baba-farid' },
+    ],
+  },
+  {
+    id: 'dipalpur-tughluq', year: 1320, date: '1320',
+    title: 'A frontier governor founds the Tughluq dynasty', place: 'Dipalpur · Bari Doab',
+    coordinates: [73.654, 30.669], era: 'sultanates', category: 'power',
+    summary: 'Ghazi Malik, governor of Dipalpur, takes Delhi and becomes Sultan Ghiyas al-Din Tughluq.',
+    body: [
+      'As Khalji rule unravelled in Delhi, Ghazi Malik moved against the new ruler Khusrau Khan from his base in Punjab. His victory in 1320 brought him to the throne as Ghiyas al-Din Tughluq.',
+      'Dipalpur was one of the northwestern posts through which the sultanate defended approaches to its capital. The governor’s rise shows how frontier soldiers and officials could reshape the politics of Delhi.',
+    ],
+    mapNote: 'Dipalpur marks Ghazi Malik’s provincial base. The succession took place in Delhi later that year.',
+    sources: [
+      { title: 'UNESCO · History of Civilizations of Central Asia, Volume IV, Part I, The Delhi Sultanate', url: 'https://unesdoc.unesco.org/ark:/48223/pf0000111664' },
+      sultanate,
     ],
   },
   {
