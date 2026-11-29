@@ -277,6 +277,7 @@ export const sikh = [
     category: "faith",
     featured: true,
     summary: "At Anandpur, Guru Gobind Singh initiates the Panj Piare and receives initiation from them in turn.",
+    compactSummary: "Guru Gobind Singh initiates the Panj Piare and is initiated by them.",
     body: [
       "Sikh tradition recounts that five people stepped forward at Guru Gobind Singh’s call at Vaisakhi. Drawn from different regions and social backgrounds, the Panj Piare became the first initiates of the Khalsa.",
       "The shared initiation of amrit and the Khalsa discipline gave the community a collective form. In receiving initiation from the five, the Guru expressed the authority of the community he had called into being.",
@@ -442,6 +443,7 @@ export const sikh = [
     era: "khalsa",
     category: "power",
     summary: "After Durrani’s forces withdraw, three Sikh chiefs take possession of Lahore and divide its administration.",
+    compactSummary: "Three Sikh chiefs take and divide Lahore after Durrani’s withdrawal.",
     body: [
       "Lahina Singh, Gujjar Singh and Sobha Singh governed sections of Lahore. Sikh sovereignty was also expressed through coins bearing the names of the Gurus.",
       "The capture shows the misls’ growing ability to hold major cities. Their authority remained distributed among competing houses for another generation.",
@@ -482,6 +484,7 @@ export const sikh = [
     category: "power",
     featured: true,
     summary: "Ranjit Singh enters Lahore in 1799 and assumes the title of maharaja in 1801.",
+    compactSummary: "Ranjit Singh enters Lahore in 1799 and becomes maharaja in 1801.",
     body: [
       "Ranjit Singh came from the Sukerchakia misl. Rani Sada Kaur, who led the Kanhaiya misl, supported his rise. The capture of Lahore gave him a political centre from which to negotiate with, absorb or defeat other ruling houses in Punjab.",
       "The Lahore Durbar drew on Sikh, Muslim and Hindu administrators and soldiers, along with recruits from abroad. Outside the capital, patronage reached Muslim, Hindu and Sikh institutions. Ranjit Singh’s support for the gilding of Harmandir Sahib helped give the shrine its present appearance.",

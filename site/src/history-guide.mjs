@@ -30,19 +30,20 @@ function guideImage(art, { alt = art.alt ?? '', lazy = false, mobileCrop = false
   return image;
 }
 
-function guideFigure(art, className) {
+function guideFigure(art, className, credit = art.credit) {
   const figure = node('figure', `guide-figure ${className}`);
   const image = guideImage(art, { mobileCrop: true });
   figure.append(image);
   image.addEventListener('error', () => { figure.hidden = true; }, { once: true });
-  if (art.credit) {
-    const caption = node('figcaption', '', art.credit);
+  if (credit) {
+    const caption = node('figcaption', '', credit);
     const url = art.source?.url ?? art.source ?? art.url;
     if (url) {
-      const link = node('a', '', art.credit);
+      const link = node('a', '', credit);
       link.href = url;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
+      if (credit !== art.credit) link.title = art.credit;
       caption.replaceChildren(link);
     }
     if (art.licenseUrl) {
@@ -122,7 +123,7 @@ export function createHistoryGuide(dialog, {
     intro.append(copy);
     if (chaptersPage) {
       const art = artworkFor('canal-colonies');
-      if (art?.src) intro.append(guideFigure(art, 'guide-frontispiece'));
+      if (art?.src) intro.append(guideFigure(art, 'guide-frontispiece', 'Imperial Gazetteer of India, 1909'));
     }
     return intro;
   }

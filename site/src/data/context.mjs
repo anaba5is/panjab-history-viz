@@ -435,7 +435,7 @@ export const context = [
       'The Sind Railway Company built the line under a government guarantee. Its first section in Punjab, between Amritsar and Lahore, opened in 1862.',
       'The link preceded the longer network that connected the region’s markets and administrative centres. The route later crossed the international boundary created by Partition.',
     ],
-    mapNote: 'The pin marks Amritsar, the eastern end of the first section.',
+    mapNote: 'The pin marks Amritsar, the eastern end of the first section. A dashed line shows the connection schematically.',
     sources: [source('Amritsar District Gazetteer · Communications and railways', 'https://ignca.gov.in/Asi_data/3224.pdf')],
   },
   {

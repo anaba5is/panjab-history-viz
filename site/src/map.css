@@ -134,6 +134,42 @@
   font-family: var(--sans);
 }
 
+@media (min-width: 900px) and (min-height: 650px) {
+  .atlas[data-river-opening] .maplibregl-canvas-container::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(128 114 94 / .42), rgb(128 114 94 / .28) 28%, transparent 62%);
+    content: "";
+    pointer-events: none;
+  }
+}
+
+@media (min-width: 1200px) {
+  .atlas-maplibre[data-mode="event"]:is([data-scene="ranjit-singh-lahore"], [data-scene="punjab-annexed"]) .maplibregl-canvas-container::after,
+  .atlas-maplibre[data-mode="playback"][data-scene="hujwiri-lahore"] .maplibregl-canvas-container::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(128 114 94 / .34), rgb(128 114 94 / .22) 25%, transparent 56%);
+    content: "";
+    pointer-events: none;
+  }
+  .atlas-maplibre[data-mode="playback"][data-scene="hujwiri-lahore"] .maplibregl-canvas-container::after {
+    background: linear-gradient(0deg, rgb(173 154 124 / .54), transparent 42%),
+      linear-gradient(270deg, rgb(173 154 124 / .24), transparent 23%);
+  }
+}
+
+@media (max-width: 1199px) and (min-height: 561px) {
+  .atlas-maplibre[data-mode="playback"][data-scene="hujwiri-lahore"] .maplibregl-canvas-container::after {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at calc(var(--atlas-globe-x) * 100%) calc(var(--atlas-globe-y) * 100%),
+      transparent 27%, rgb(173 154 124 / .4) 100%);
+    content: "";
+    pointer-events: none;
+  }
+}
+
 .atlas-maplibre .maplibregl-ctrl-bottom-right {
   bottom: calc(var(--dock-height, 6rem) + .4rem);
   right: var(--gutter);
@@ -169,7 +205,26 @@
 .atlas-ml-pin[aria-current="true"] .atlas-ml-pin-dot {
   width: 11px;
   height: 11px;
-  background: #a2392a;
+  background: var(--accent);
+  box-shadow: none;
+}
+.atlas-ml-pin[aria-current="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: atlas-pin-pulse 1.75s ease-out both;
+}
+@keyframes atlas-pin-pulse {
+  from { opacity: .8; transform: scale(.55); }
+  to { opacity: 0; transform: scale(1.45); }
+}
+.atlas-maplibre[data-scene="khalsa-founded"][data-mode="event"]
+  .atlas-ml-pin[aria-current="true"]::after { animation-duration: 2.4s; }
+@media (prefers-reduced-motion: reduce) {
+  .atlas-ml-pin::after { animation: none !important; opacity: 0; }
 }
 
 .atlas-ml-pin-label {
@@ -184,4 +239,92 @@
   text-shadow: 0 0 3px #f6ecd7, 0 0 3px #f6ecd7, 0 1px #f6ecd7;
   text-align: left;
   pointer-events: none;
+}
+
+.atlas-label-plane {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.atlas-label-plane [data-map-caption] {
+  position: absolute;
+  display: block;
+  width: max-content;
+  white-space: nowrap;
+  color: #2e3732;
+  font: 500 11px/1.18 var(--sans);
+  text-shadow: 0 0 3px #f2e9ce, 0 1px 2px #f2e9ce;
+}
+.atlas-label-plane [data-label-kind="major"] {
+  font: 500 20px/1.04 var(--serif);
+  font-variant-caps: small-caps;
+  letter-spacing: .055em;
+}
+.atlas-label-plane [data-label-kind="area"] { font: 500 15px/1.08 var(--serif); }
+.atlas-maplibre:is([data-scene="misls-take-lahore"], [data-scene="ranjit-singh-lahore"]) .atlas-label-plane [data-label-kind="area"] { font-size: 13px; }
+@media (max-width: 740px), (max-height: 500px) {
+  .atlas-maplibre[data-scene="ranjit-singh-lahore"] .atlas-label-plane [data-label-source="territory"] {
+    -webkit-text-stroke: 2.5px #ebd7b5;
+    paint-order: stroke fill;
+  }
+}
+.atlas-maplibre[data-scene="hujwiri-lahore"] .atlas-label-plane [data-label-source="territory"] {
+  color: #5a5041;
+  font-size: 12px;
+}
+.atlas-label-plane [data-label-kind="range"] {
+  font: italic 500 13px/1.1 var(--serif);
+  letter-spacing: .065em;
+  color: #685c47;
+}
+.atlas-label-plane [data-label-kind="river"] {
+  font: italic 500 13px/1.1 var(--serif);
+  color: #294f5b;
+}
+.atlas-maplibre[data-scene="partition-punjab"] .atlas-label-plane [data-label-kind="town"] {
+  font-weight: 650;
+}
+.atlas-label-plane [data-label-kind="active"] {
+  font-size: 13px;
+  color: #79410f;
+}
+.atlas-label-plane .atlas-label-dot {
+  display: block;
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px;
+  border-radius: 50%;
+  background: #615c49;
+  border: 1px solid #f2e8d1;
+}
+.atlas-label-plane [data-label-kind="active"] .atlas-label-dot {
+  width: 9px;
+  height: 9px;
+  margin: -4.5px;
+  background: #dfb36d;
+}
+.atlas-maplibre[data-scene="amritsar-lahore-railway"] [data-label-kind="active"] .atlas-label-dot {
+  width: 11px;
+  height: 11px;
+  margin: -5.5px;
+  background: var(--accent);
+}
+.atlas-label-plane button.atlas-label-dot {
+  pointer-events: auto;
+  box-sizing: content-box;
+  padding: 0;
+}
+.atlas-label-plane button.atlas-label-dot::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+}
+.atlas-label-plane button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.atlas-label-plane .atlas-ml-pin {
+  position: absolute;
+  margin: -15px;
+  pointer-events: auto;
 }

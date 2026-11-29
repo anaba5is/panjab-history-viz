@@ -383,6 +383,7 @@ export const modern = [
     category: "power",
     sikh: true,
     summary: "After the Punjabi Suba movement, India redraws Punjab and creates Haryana. Chandigarh becomes a union territory.",
+    compactSummary: "Punjab is redrawn, creating Haryana and the Chandigarh union territory.",
     body: [
       "The Punjabi Suba campaign, led substantially by the Akali Dal, sought a state organized on linguistic lines. The Punjab Reorganisation Act created Haryana, assigned specified hill areas to Himachal Pradesh and set out the new boundaries of Punjab.",
       "Chandigarh became a union territory and the shared capital of Punjab and Haryana. The reorganization left disputes about the city and the division of river water unresolved.",

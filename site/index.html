@@ -37,11 +37,22 @@
         <div class="event-meta"><span class="event-date" id="event-date"></span><span id="event-era"></span></div>
         <h1 id="event-title"></h1>
         <p class="event-place" id="event-place"></p>
+        <p class="event-map-key" id="empire-extent" hidden title="Approximate extent for the mapped year">
+          <span class="swatch" aria-hidden="true"></span><span id="empire-extent-name"></span>
+        </p>
         <p class="event-summary" id="event-summary"></p>
         <div class="event-actions">
           <button type="button" class="primary-button" id="read" aria-haspopup="dialog" aria-controls="story" aria-expanded="false"><span id="read-label">Read the story</span></button>
           <button type="button" class="primary-button" id="open-history" aria-haspopup="dialog" aria-controls="history-guide" aria-expanded="false">Explore history</button>
         </div>
+        <aside class="partition-note" id="partition-note" hidden>
+          <p>The award placed Lahore in West Punjab, Pakistan, and Amritsar in East Punjab, India.</p>
+          <div class="partition-actions">
+            <a href="https://en.wikisource.org/wiki/Radcliffe_Award/Report_of_the_Punjab_Boundary_Commission" target="_blank" rel="noopener noreferrer" aria-label="Approximate 1947 award excerpt">1947 award excerpt</a>
+            <button type="button" hidden>Skip line animation</button>
+          </div>
+        </aside>
+        <button type="button" class="map-comparison" id="compare-reorganisation" hidden>Show 1961 map</button>
       </div>
       <section class="guided-tour" id="guided-tour" hidden></section>
     </section>
@@ -98,7 +109,17 @@
       </div>
     </section>
     <p class="sr-only" id="announcement" role="status"></p>
-    <dialog id="story" class="story glass" aria-labelledby="story-title">
+    <section class="river-opening" id="river-opening" aria-labelledby="river-opening-title" hidden>
+      <h2 id="river-opening-title">The five rivers</h2>
+      <p id="river-opening-caption" aria-live="off">Jhelum</p>
+      <button type="button" id="skip-river-opening">Skip opening</button>
+    </section>
+    <div class="era-moment" id="era-moment" hidden>
+      <button type="button" id="skip-era-moment" aria-label="Skip era title">
+        <span id="era-moment-title"></span>
+      </button>
+    </div>
+    <dialog id="story" class="story" aria-labelledby="story-title">
       <button class="dialog-close story-close" type="button" data-close data-icon="close" aria-label="Close story"></button>
       <div class="story-layout">
         <figure class="story-figure" id="story-figure" hidden>
@@ -152,7 +173,8 @@
       <p>Drag to rotate, and scroll or pinch to zoom. Focus the globe to rotate with the arrow keys. Events open at a scale suited to the location, region or river basin they describe. Globe restores the world view, and Punjab brings the region into focus. Choose an area in the territory key to center it, or enter a year to explore changes between stories.</p>
       <h3>Reading the geography</h3>
       <p>The terrain and rivers show present-day geography. A pin may mark a documented site, an associated modern location, or a representative point. Shading shows approximate historical extents. A point can locate a community or seat of power where the geographic extent is uncertain. The territory key explains the evidence and timing for each snapshot. The optional modern border layer is available from 1947 onward. <a href="https://github.com/anaba5is/panjab-history-viz/blob/main/site/assets/territory-sources.md" target="_blank" rel="noopener noreferrer">Territory sources and methods</a></p>
-      <p>Regional hillshade uses NOAA elevation data. Natural Earth supplies the world relief and shorelines. <a href="https://doi.org/10.25921/fd45-gt74" target="_blank" rel="noopener noreferrer">NOAA ETOPO 2022</a> · <a href="https://www.naturalearthdata.com/downloads/10m-raster-data/10m-shaded-relief/" target="_blank" rel="noopener noreferrer">Natural Earth shaded relief</a></p>
+      <h3>Map credits</h3>
+      <p>Regional hillshade uses NOAA elevation data. Natural Earth supplies the world relief and shorelines. The interactive globe is drawn with MapLibre GL JS. <a href="https://doi.org/10.25921/fd45-gt74" target="_blank" rel="noopener noreferrer">NOAA ETOPO 2022</a> · <a href="https://www.naturalearthdata.com/downloads/10m-raster-data/10m-shaded-relief/" target="_blank" rel="noopener noreferrer">Natural Earth shaded relief</a> · <a href="https://github.com/maplibre/maplibre-gl-js/blob/v6.20.0/LICENSE.txt" target="_blank" rel="noopener noreferrer">MapLibre license</a></p>
       <h3>Reading the timeline</h3>
       <p>Choose an era or play through the chronology. Era events opens the dated index for the current era. Stops within each era are evenly spaced. In Explore events, search by place, name or year, or choose Sikh trail to follow it on the globe.</p>
       <p>Choose Explore history on an event card to find the illustrated chapter, thematic journeys and archival maps. Follow on the map adds journey stops to the event card.</p>

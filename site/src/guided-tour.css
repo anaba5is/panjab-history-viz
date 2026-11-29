@@ -1,8 +1,15 @@
+.event-panel:has(.guided-tour[data-journey]:not([hidden])) .event-summary { display: none; }
+
 .guided-tour {
   clear: both;
   flex-shrink: 0;
   margin: 0 1.2rem .55rem;
   border-top: 1px solid var(--line);
+}
+
+.guided-tour[data-journey] {
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
 }
 
 .journey-navigation {
@@ -19,6 +26,25 @@
 
 .journey-navigation button:not([aria-disabled="true"]):hover { background: var(--glass-hover); }
 .journey-navigation button[aria-disabled="true"] { opacity: .4; cursor: default; }
+.guided-tour[data-journey] #guided-next:not([aria-disabled="true"]) { color: var(--accent); }
+.journey-step-label { display: none; }
+.guided-tour[data-journey] .journey-step-label {
+  display: block;
+  font-size: .75rem;
+  font-weight: 600;
+}
+.guided-tour[data-journey] :is(#guided-previous, #guided-next) svg { display: none; }
+
+@media (max-width: 740px), (max-height: 560px) {
+  .atlas:has(.guided-tour[data-journey]:not([hidden])) .chronology:not(:focus-within) .transport {
+    opacity: .58;
+  }
+}
+@media (max-width: 740px) and (hover: hover), (max-height: 560px) and (hover: hover) {
+  .atlas:has(.guided-tour[data-journey]:not([hidden])) .chronology:hover .transport {
+    opacity: 1;
+  }
+}
 
 .journey-icon {
   display: grid;
@@ -28,6 +54,7 @@
 }
 
 .journey-navigation .journey-overview {
+  grid-column: 1 / -1;
   padding-inline: .3rem;
   border-radius: .4rem;
   text-align: left;
@@ -35,17 +62,15 @@
 
 #guided-title {
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   font: 400 1rem/1.15 var(--serif);
 }
 
 #guided-position {
   display: block;
-  margin-top: .12rem;
+  justify-self: start;
   color: var(--muted);
-  font-size: .72rem;
+  font-size: .76rem;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
@@ -93,4 +118,183 @@
   .event-panel:has(.guided-tour:not([hidden])) .event-summary { display: none; }
   .guided-tour { margin-bottom: .12rem; }
   #guided-caption { display: none; }
+  .guided-tour[data-journey] #guided-caption {
+    display: block;
+    font-size: .76rem;
+    line-height: 1.25;
+  }
+}
+
+@media (min-width: 741px) and (max-height: 560px) {
+  .event-panel:has(.guided-tour[data-journey]:not([hidden])) {
+    width: min(22rem, 44vw);
+    max-height: 100%;
+    margin-block: .12rem;
+  }
+  .event-panel:has(.guided-tour[data-journey]:not([hidden])) .event-place { display: none; }
+  .event-panel:has(.guided-tour[data-journey]:not([hidden])) .event-details {
+    flex-shrink: 0;
+    overflow: visible;
+    padding-block: .28rem .05rem;
+  }
+  .event-panel:has(.guided-tour[data-journey]:not([hidden])) h1 { margin-block: .32rem .22rem; }
+  .guided-tour[data-journey] #guided-caption { margin: .06rem .3rem .22rem; }
+  .guided-tour[data-journey] .journey-navigation { padding-block: .08rem; }
+  .event-panel:is([data-scene="harappa-city"], [data-scene="kartarpur-community"], [data-scene="farid-pakpattan"]):has(.guided-tour[data-journey]:not([hidden])):not([data-journey-bookend]) {
+    display: grid;
+    width: min(23.1rem, 45vw);
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "journey journey"
+      "details art";
+  }
+  .event-panel:is([data-scene="harappa-city"], [data-scene="kartarpur-community"], [data-scene="farid-pakpattan"]):has(.guided-tour[data-journey]:not([hidden])):not([data-journey-bookend]) .event-preview {
+    display: block;
+    grid-area: art;
+    align-self: start;
+    float: none;
+    margin: .42rem .68rem .34rem .15rem;
+    width: 6.5rem;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border-radius: .3rem;
+    mask-image: none;
+  }
+  .event-panel:has(.guided-tour[data-journey]:not([hidden])) .guided-tour { grid-area: journey; }
+  .event-panel:has(.guided-tour[data-journey]:not([hidden])) .event-details { grid-area: details; min-width: 0; }
+  .event-panel[data-scene="harappa-city"]:has(.guided-tour[data-journey="water"]:not([hidden])):not([data-journey-bookend]) .event-preview {
+    width: 7.15rem;
+    aspect-ratio: 2;
+  }
+  .event-panel[data-scene="harappa-city"]:has(.guided-tour[data-journey="water"]:not([hidden])) h1 { font-size: 1.28rem; }
+  .event-panel[data-scene="farid-pakpattan"]:has(.guided-tour[data-journey="punjabi-words"]:not([hidden])):not([data-journey-bookend]) .event-preview {
+    width: 7.5rem;
+  }
+
+  .guided-tour[data-journey] { margin-inline: .92rem; }
+
+  .guided-tour[data-journey] .journey-navigation {
+    grid-template-columns: minmax(0, 1fr) repeat(3, 2.75rem);
+  }
+
+  .guided-tour[data-journey] .journey-overview {
+    grid-area: 1 / 1;
+    align-self: stretch;
+    padding-bottom: 1.2rem;
+  }
+
+  .guided-tour[data-journey] #guided-position {
+    grid-area: 1 / 1;
+    align-self: end;
+    margin: 0 0 .16rem .3rem;
+    pointer-events: none;
+  }
+
+  .guided-tour[data-journey] #guided-caption { margin-block-end: 0; }
+
+  .guided-tour:is([data-journey="water"], [data-journey="lahore"], [data-journey="punjabi-words"]) {
+    margin-inline: .55rem;
+    padding-block-start: .42rem;
+  }
+
+  .guided-tour:is([data-journey="water"], [data-journey="lahore"], [data-journey="punjabi-words"]) #guided-title {
+    font-size: .92rem;
+    text-wrap: balance;
+  }
+
+  .guided-tour:is([data-journey="water"], [data-journey="lahore"], [data-journey="punjabi-words"]) #guided-caption {
+    margin-block-end: .32rem;
+  }
+}
+
+
+.event-panel[data-journey-bookend] :is(.event-details, .event-preview, .event-handle) { display: none; }
+.event-panel[data-journey-bookend] .guided-tour { border: 0; }
+.journey-bookend { padding-top: .86rem; }
+.journey-bookend p {
+  margin: .37rem 0 .38rem;
+  color: var(--muted);
+  font-size: .88rem;
+  line-height: 1.35;
+}
+.journey-bookend button { min-height: 44px; }
+
+
+@media (max-width: 740px) and (min-height: 470px) {
+  .event-panel:has(.guided-tour[data-journey]:not([hidden])):not([data-journey-bookend]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "journey journey"
+      "details art";
+  }
+  .event-panel:has(.guided-tour[data-journey]:not([hidden])) .event-handle { display: none; }
+  .guided-tour[data-journey] {
+    grid-area: journey;
+    margin: .12rem .72rem 0;
+    border-top: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .guided-tour[data-journey] .journey-navigation {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+  }
+  .guided-tour[data-journey] .journey-overview {
+    grid-area: 1 / 1;
+    padding-block: .16rem 1.02rem;
+  }
+  .guided-tour[data-journey="water"] { margin-inline: .5rem; }
+  .guided-tour[data-journey="water"] .journey-overview { padding-inline: .15rem; }
+  .guided-tour[data-journey="water"] #guided-title { font-size: .9rem; }
+  .guided-tour[data-journey] #guided-position {
+    grid-area: 1 / 1;
+    align-self: end;
+    margin: 0 0 .14rem .3rem;
+    pointer-events: none;
+  }
+  .guided-tour[data-journey] #guided-previous { grid-area: 1 / 2; }
+  .guided-tour[data-journey] #guided-next { grid-area: 1 / 3; }
+  .guided-tour[data-journey] #guided-exit { grid-area: 1 / 4; }
+  .guided-tour[data-journey] #guided-caption { margin-block: .12rem .38rem; font-size: .77rem; line-height: 1.26; }
+  .event-panel:has(.guided-tour[data-journey]:not([hidden])) .event-preview {
+    grid-area: art;
+    float: none;
+    align-self: start;
+    margin: .6rem .65rem .3rem .2rem;
+  }
+  .event-panel[data-scene="farid-pakpattan"]:has(.guided-tour[data-journey]:not([hidden])) .event-preview {
+    width: min(8rem, 34vw);
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+  .event-panel[data-scene="farid-pakpattan"]:has(.guided-tour[data-journey]:not([hidden])) .event-preview img {
+    object-fit: contain;
+  }
+  .event-panel:has(.guided-tour[data-journey]:not([hidden])) .event-details {
+    grid-area: details;
+    min-width: 0;
+    padding-block: .6rem .15rem;
+  }
+  .event-panel[data-journey-bookend] .guided-tour { border: 0; }
+}
+
+.event-panel[data-scene="farid-pakpattan"]:has(.guided-tour[data-journey="punjabi-words"]:not([hidden])) .event-preview img {
+  filter: saturate(.9) contrast(1.12);
+}
+
+@media (min-width: 741px) and (min-height: 561px) {
+  .event-panel[data-scene="farid-pakpattan"]:has(.guided-tour[data-journey="punjabi-words"]:not([hidden])) .event-preview {
+    height: clamp(8.6rem, 18vh, 10rem);
+    mask-image: linear-gradient(black 88%, transparent);
+  }
+
+  .event-panel[data-scene="farid-pakpattan"]:has(.guided-tour[data-journey="punjabi-words"]:not([hidden])) .event-preview img {
+    object-position: 50% 64%;
+  }
+}
+
+@media (max-width: 740px), (max-height: 560px) {
+  .event-panel[data-scene="farid-pakpattan"]:has(.guided-tour[data-journey="punjabi-words"]:not([hidden])) .event-preview img {
+    scale: 1.24;
+    transform-origin: 51% 60%;
+  }
 }

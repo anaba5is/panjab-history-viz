@@ -24,6 +24,7 @@ const territoryKey = element('territories');
 const territoryList = element('territory-list');
 const yearInput = element('map-year');
 const calendarEra = element('map-era');
+const reorganisationControl = element('compare-reorganisation');
 const skipLink = element('skip-link');
 const layers = Object.fromEntries([...layerControl.querySelectorAll('input')].map(input => [input.name, input.checked]));
 const eventsById = new Map(history.map(event => [event.id, event]));
@@ -37,6 +38,7 @@ let playback = null;
 let previousSelection;
 let closeTarget;
 let renderedStory;
+const artRequests = new WeakMap();
 let displayedArt;
 let previewArt;
 let mapYear;
@@ -49,6 +51,11 @@ const journeyControls = createJourneyControls(element('guided-tour'), {
     const index = guided.events.indexOf(selected);
     const event = guided.events[index + direction];
     if (event) selectMapStop(event);
+    else if (direction > 0 && guided.type === 'journey') finishJourney();
+  },
+  onContinue() {
+    if (guided.phase === 'ending') leaveJourneyEnding();
+    else beginJourney();
   },
   onOverview(trigger) {
     const tab = guided.type === 'chapter' ? 'chapters' : 'journeys';
@@ -68,6 +75,7 @@ const eventBrowser = createEventIndex(eventIndex, {
 const historyGuide = createHistoryGuide(historyDialog, {
   eras, history, chapters, journeys, artworkFor: guideArtwork, createMapLibrary,
   onLocate(id, { snapshot = false } = {}) {
+    atlas.dataset.guideLocation = '';
     closeStoryForAtlas();
     const event = eventsById.get(id);
     if (snapshot) {
@@ -110,8 +118,20 @@ const timeline = createTimeline(dock, eras, {
 });
 const atlas = element('atlas');
 const eventPanel = element('event-panel');
+const shortEventCard = matchMedia('(max-height: 500px)');
 const eventHandle = element('event-handle');
 const mapToolsToggle = element('toggle-map-tools');
+const eraMoment = element('era-moment');
+let eraMomentTimer;
+function dismissEraMoment() {
+  clearTimeout(eraMomentTimer);
+  if (eraMoment.contains(document.activeElement)) dock.focus({ preventScroll: true });
+  eraMoment.hidden = true;
+}
+element('skip-era-moment').addEventListener('click', dismissEraMoment);
+eraMoment.addEventListener('keydown', event => {
+  if (event.key === 'Escape') dismissEraMoment();
+});
 let panelEvent;
 let panelTransition;
 new ResizeObserver(() => {
@@ -124,7 +144,9 @@ const mapOptions = {
     const event = eventsById.get(id);
     if (!event) return;
     const open = event === selected;
-    const opener = open ? mapHost.querySelector(`[data-event="${id}"]`) : undefined;
+    const opener = open
+      ? mapHost.querySelector(`[data-event="${id}"][aria-current="true"]`) ?? mapHost.querySelector(`[data-event="${id}"]`)
+      : undefined;
     select(event, { open, opener, preserveZoom: true });
   },
   onCameraChange: mode => {
@@ -132,6 +154,7 @@ const mapOptions = {
     element('region-view').setAttribute('aria-pressed', String(mode === 'region'));
   },
   onInteract: stopPlayback,
+  onAnnounce: message => text('announcement', message),
   onTerritorySelect: id => {
     selectTerritory(id, { reveal: true });
   },
@@ -158,10 +181,10 @@ function sideReaderOpen() {
   return story.open && story.dataset.presentation === 'side';
 }
 
-function updateMap(eraEvents = activeEvents().filter(event => event.era === selected.era), { overview, preserveZoom } = {}) {
+function updateMap(eraEvents = activeEvents().filter(event => event.era === selected.era), { overview, preserveZoom, cinematic } = {}) {
   map.update({
     event: selected, events: eraEvents, layers, year: mapYear ?? selected.year,
-    followPlayback: playback !== null, followStory: sideReaderOpen(), overview, preserveZoom,
+    followPlayback: playback !== null, followStory: sideReaderOpen(), overview, introduce: overview && !location.hash, preserveZoom, cinematic,
   });
   mapContext = map.getContext();
   renderTerritoryKey();
@@ -203,12 +226,22 @@ function renderTerritoryKey() {
   const year = mapYear ?? selected.year;
   text('territory-title', `${mapContext.title ?? 'Territories'} · ${formatYear(year)}`);
   text('territory-note', mapContext.territories.length ? mapContext.note : 'This date has no regional territory records.');
+  const empire = selected.era === 'empire' && layers.history
+    && mapContext.territories.find(territory => territory.id === 'sikh-empire');
+  const empireKey = element('empire-extent');
+  empireKey.hidden = !empire;
+  if (empire) {
+    empireKey.style.setProperty('--swatch', empire.color);
+    text('empire-extent-name', empire.name + ' extent');
+  }
   const returnButton = element('return-to-story-date');
   const yearLabel = `Map: ${formatYear(year)}`;
   returnButton.hidden = mapYear === undefined;
   returnButton.setAttribute('aria-label', `${yearLabel}. Return to story date`);
   atlas.toggleAttribute('data-year-override', mapYear !== undefined);
   text('map-year-status', yearLabel);
+  reorganisationControl.hidden = selected.id !== 'punjabi-suba';
+  if (!reorganisationControl.hidden) reorganisationControl.textContent = year === 1961 ? 'Show 1966 map' : 'Show 1961 map';
 
   if (displayedMapYear !== year) {
     displayedMapYear = year;
@@ -271,17 +304,25 @@ function setMapYear(year) {
   mapYear = year === selected.year ? undefined : year;
   selectedTerritory = undefined;
   updateMap();
+  text('announcement', `Map year ${formatYear(year)}. ${selected.title}.`);
 }
 
-function render({ announce = false, overview, preserveZoom } = {}) {
+function renderEventSummary() {
+  const summary = shortEventCard.matches ? selected.compactSummary ?? selected.summary : selected.summary;
+  text('event-summary', summary);
+}
+shortEventCard.addEventListener('change', renderEventSummary);
+
+function render({ announce = false, overview, preserveZoom, cinematic } = {}) {
   const era = erasById.get(selected.era);
+  eventPanel.dataset.scene = selected.id;
   const events = activeEvents();
   const eraEvents = events.filter(event => event.era === era.id);
   text('event-era', era.title);
   text('event-date', selected.date);
   text('event-title', selected.title);
   text('event-place', selected.place);
-  text('event-summary', selected.summary);
+  renderEventSummary();
   text('read-label', selected.featured ? 'Read the story' : 'Read the entry');
   renderPreview(artwork[selected.id]);
   if (panelEvent && panelEvent !== selected.id && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -294,16 +335,18 @@ function render({ announce = false, overview, preserveZoom } = {}) {
   panelEvent = selected.id;
 
   timeline.render({ era, events, eraEvents, selected });
-  if (guided) journeyControls.render({ entry: guided.entry, events: guided.events, event: selected });
-  updateMap(eraEvents, { overview, preserveZoom });
+  if (guided) journeyControls.render({ ...guided, event: selected });
+  updateMap(eraEvents, { overview, preserveZoom, cinematic });
   if (story.open) renderStory();
-  if (announce) text('announcement', `${selected.date}. ${selected.title}. ${selected.place}.`);
+  if (announce) text('announcement', `${era.title}. ${selected.date}. ${selected.title}. ${selected.place}.`);
 }
 
 function select(event, { open = false, opener, keepPlaying = false, save = true, preserveZoom = false } = {}) {
   if (!event) return;
+  const changingEra = selected.era !== event.era;
   if (!keepPlaying) stopPlayback();
-  if (guided && !guided.events.includes(event)) endGuided();
+  if (guided?.phase === 'ending' || (guided && !guided.events.includes(event))) endGuided();
+  if (guided?.phase === 'opening' && event !== selected) guided.phase = undefined;
   if (trailEnabled && !isSikhEvent(event)) {
     trailEnabled = false;
     previousSelection = undefined;
@@ -312,13 +355,19 @@ function select(event, { open = false, opener, keepPlaying = false, save = true,
   mapYear = undefined;
   selectedTerritory = undefined;
   if (save && !historyDialog.open) setAtlasHash();
-  render({ announce: true, preserveZoom });
+  render({ announce: true, preserveZoom, cinematic: changingEra && !guided ? 'era' : undefined });
+  if (changingEra && !guided && !open && event.id !== 'partition-punjab' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    clearTimeout(eraMomentTimer);
+    text('era-moment-title', erasById.get(event.era).title);
+    eraMoment.hidden = false;
+    eraMomentTimer = setTimeout(dismissEraMoment, 1500);
+  }
   if (open) openStory(opener);
 }
 
 function selectMapStop(event, { animate = true } = {}) {
   select(event);
-  map.focusPlayback({ animate });
+  map.focusPlayback({ animate, cinematic: true });
 }
 
 function setAtlasHash() {
@@ -334,6 +383,7 @@ function replaceHash(hash) {
 }
 
 function saveGuideRoute({ tab, id }) {
+  atlas.removeAttribute('data-guide-location');
   replaceHash(id ? `history/${tab}/${id}` : `history/${tab}`);
 }
 
@@ -352,16 +402,53 @@ function startGuided(type, id, eventId, { focus = true } = {}) {
   closeStoryForAtlas();
   const events = entry.stops.map(stop => eventsById.get(stop));
   const event = events.find(item => item.id === eventId) ?? events[0];
+  const phase = type === 'journey' && !eventId ? 'opening' : undefined;
   guided = { type, entry, events };
   selectMapStop(event, { animate: focus });
+  if (phase === 'opening') {
+    guided.phase = phase;
+    journeyControls.render({ ...guided, event: selected });
+    text('announcement', `${entry.title}. ${events.length} stops. ${entry.span}.`);
+  }
   if (focus) journeyControls.focus();
   return true;
 }
 
+function beginJourney() {
+  guided.phase = undefined;
+  journeyControls.render({ ...guided, event: selected });
+  journeyControls.focusNext();
+  text('announcement', `First stop. ${erasById.get(selected.era).title}. ${selected.title}. ${selected.place}.`);
+}
+
+function finishJourney() {
+  stopPlayback();
+  guided.phase = 'ending';
+  journeyControls.render({ ...guided, event: selected });
+  map.showJourneyRoute(guided.events);
+  journeyControls.focus();
+  text('announcement', `${guided.entry.title} complete. The map joins all ${guided.events.length} stops in reading order.`);
+}
+
+function leaveJourneyEnding() {
+  endGuided();
+  setAtlasHash();
+  historyButton.focus({ preventScroll: true });
+}
+
 function endGuided() {
+  if (guided?.phase === 'ending') map.clearJourneyRoute();
   guided = undefined;
   journeyControls.hide();
 }
+
+element('guided-tour').addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  if (guided?.phase === 'opening') beginJourney();
+  else if (guided?.phase === 'ending') leaveJourneyEnding();
+  else return;
+  event.preventDefault();
+});
 
 function applyAtlasHash() {
   if (location.hash === '#chronology') return;
@@ -389,6 +476,7 @@ function stopPlayback() {
   window.clearInterval(playback);
   playback = null;
   timeline.setPlaying(false);
+  atlas.removeAttribute('data-playing');
 }
 
 function togglePlayback() {
@@ -405,6 +493,7 @@ function togglePlayback() {
   else if (sideReaderOpen()) map.focusStory();
   else map.focusPlayback();
   timeline.setPlaying(true);
+  atlas.dataset.playing = '';
 }
 
 function renderStory() {
@@ -470,9 +559,55 @@ function eventThumbnail(event) {
   return image;
 }
 
-function setArtPosition(container, art) {
-  container.style.setProperty('--art-position', art.position ?? 'center');
-  container.style.setProperty('--art-mobile-position', art.mobilePosition ?? art.position ?? 'center');
+function swapArtwork(surface, art, { describe = false, onReady, onFailure } = {}) {
+  const request = {};
+  artRequests.set(surface, request);
+  if (!art) {
+    surface.replaceChildren();
+    surface.removeAttribute('data-art-state');
+    surface.removeAttribute('aria-busy');
+    return;
+  }
+
+  const loaded = surface.querySelector('img');
+  if (!loaded) surface.style.setProperty('--art-placeholder', art.placeholder);
+  surface.dataset.artState = 'loading';
+  if (describe) surface.setAttribute('aria-busy', 'true');
+  const image = artworkImage(art, { describe });
+  image.style.setProperty('--art-position', art.position ?? 'center');
+  image.style.setProperty('--art-mobile-position', art.mobilePosition ?? art.position ?? 'center');
+  image.style.setProperty('--art-fit', art.previewFit ?? 'cover');
+  image.decode().then(() => {
+    if (artRequests.get(surface) !== request) return;
+    const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let outgoing;
+    if (animate && loaded) {
+      const style = getComputedStyle(loaded);
+      outgoing = document.createElement('span');
+      outgoing.className = 'art-outgoing';
+      outgoing.setAttribute('aria-hidden', 'true');
+      outgoing.style.backgroundImage = `url(${JSON.stringify(loaded.currentSrc || loaded.src)})`;
+      outgoing.style.backgroundSize = style.objectFit;
+      outgoing.style.backgroundPosition = style.objectPosition;
+      outgoing.style.filter = style.filter;
+      outgoing.style.transform = style.transform;
+    }
+    surface.replaceChildren(...(outgoing ? [outgoing, image] : [image]));
+    surface.style.setProperty('--art-placeholder', art.placeholder);
+    surface.dataset.artState = 'ready';
+    surface.removeAttribute('aria-busy');
+    onReady?.();
+    if (animate) {
+      const fade = image.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
+      if (outgoing) fade.finished.then(() => outgoing.remove(), () => outgoing.remove());
+    }
+  }, () => {
+    if (artRequests.get(surface) !== request) return;
+    surface.replaceChildren();
+    surface.removeAttribute('data-art-state');
+    surface.removeAttribute('aria-busy');
+    onFailure?.();
+  });
 }
 
 function renderPreview(art) {
@@ -480,12 +615,16 @@ function renderPreview(art) {
   previewArt = art;
   const preview = element('event-preview');
   preview.hidden = !art;
-  preview.replaceChildren();
-  if (!art) return;
-  const image = artworkImage(art);
-  image.addEventListener('error', () => { if (art === previewArt) preview.hidden = true; }, { once: true });
-  setArtPosition(preview, art);
-  preview.append(image);
+  swapArtwork(preview, art, {
+    onReady() {
+      if (!art.previewCredit) return;
+      const credit = document.createElement('span');
+      credit.className = 'event-art-credit';
+      credit.textContent = art.previewCredit;
+      preview.append(credit);
+    },
+    onFailure() { preview.hidden = true; },
+  });
 }
 
 function renderArtwork(art) {
@@ -494,17 +633,19 @@ function renderArtwork(art) {
   const scene = element('story-scene');
   const figure = element('story-figure');
   const credit = element('image-credit');
-  scene.replaceChildren();
-  credit.replaceChildren();
   figure.hidden = !art;
-  if (!art) return;
-  const image = artworkImage(art, { describe: true });
-  image.addEventListener('error', () => { if (art === displayedArt) figure.hidden = true; }, { once: true });
-  scene.append(image);
-  credit.append(sourceLink({ title: art.credit, url: art.url }));
-  if (art.licenseUrl) {
-    credit.append(' · ', sourceLink({ title: 'License', url: art.licenseUrl }));
-  }
+  if (!art) credit.replaceChildren();
+  swapArtwork(scene, art, {
+    describe: true,
+    onReady() {
+      credit.replaceChildren(sourceLink({ title: art.credit, url: art.url }));
+      if (art.licenseUrl) credit.append(' · ', sourceLink({ title: 'License', url: art.licenseUrl }));
+    },
+    onFailure() {
+      credit.replaceChildren();
+      figure.hidden = true;
+    },
+  });
 }
 
 function openStory(opener = document.activeElement) {
@@ -583,6 +724,7 @@ for (const button of document.querySelectorAll('[data-close]')) {
 
 skipLink.addEventListener('click', event => {
   event.preventDefault();
+  map.skipOpening?.();
   dock.focus();
   dock.scrollIntoView({ block: 'nearest' });
 });
@@ -688,6 +830,14 @@ element('map-year-form').addEventListener('submit', event => {
   stopPlayback();
   setMapYear(yearInput.valueAsNumber * (calendarEra.value === 'bce' ? -1 : 1));
 });
+reorganisationControl.addEventListener('click', () => {
+  stopPlayback();
+  const year = mapYear === 1961 ? 1966 : 1961;
+  setMapYear(year);
+  text('announcement', year === 1961
+    ? '1961 map. Punjab before reorganisation.'
+    : '1966 map. Punjab, Haryana and Himachal Pradesh. Chandigarh is the shared capital of Punjab and Haryana.');
+});
 element('return-to-story-date').addEventListener('click', () => {
   setMapYear(selected.year);
   const target = getComputedStyle(mapToolsToggle).display === 'none' ? territoryKey.querySelector('summary') : mapToolsToggle;
@@ -735,6 +885,8 @@ document.addEventListener('keydown', event => {
   } else if (event.key === 'Escape' && story.open) {
     story.close();
     event.preventDefault();
+  } else if (event.key === 'Escape' && map.skipMotion?.()) {
+    event.preventDefault();
   }
   if (event.target.closest?.('input, select, textarea, button, summary, a, [contenteditable], [role="button"], #map, #story, #history-guide')) return;
   if (event.key === 'ArrowLeft' && step(-1)) event.preventDefault();
@@ -742,6 +894,6 @@ document.addEventListener('keydown', event => {
 });
 window.addEventListener('hashchange', applyAtlasHash);
 
-render({ overview: !eventFromURL() });
+render({ overview: !eventFromURL(), announce: Boolean(eventFromURL()) });
 timeline.setPlaying(false);
 if (location.hash.startsWith('#history/') || location.hash.startsWith('#tour/')) applyAtlasHash();

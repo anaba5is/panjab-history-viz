@@ -1,5 +1,7 @@
 import { historicalTerritoryGeometry, modernTerritoryGeometry, referenceTerritoryGeometry } from '../../assets/territory-geometry.mjs';
 
+import { preReorganisationPunjab } from './pre-reorganisation-punjab.mjs';
+
 const cliopatria = {
   title: 'Cliopatria v0.2.2 · historical territory reconstructions',
   url: 'https://github.com/Seshat-Global-History-Databank/cliopatria/tree/v0.2.2',
@@ -57,6 +59,10 @@ const partition = {
 const indianReorganisation = {
   title: 'India Code · Punjab Reorganisation Act, 1966',
   url: 'https://www.indiacode.nic.in/bitstream/123456789/1645/1/196631.pdf',
+};
+const punjabCensus = {
+  title: 'Census of India 1961 · Punjab Census Atlas, Map 2',
+  url: 'https://censusindia.gov.in/nada/index.php/catalog/28171',
 };
 const statesReorganisation = {
   title: 'India Code · States Reorganisation Act, 1956',
@@ -199,6 +205,12 @@ const administrativeAnchors = [
     'A group of former hill states administered together after 1948. The territory expanded in 1966.', 'modern'),
 ];
 
+const censusPunjab = {
+  id: 'punjab-before-1966', name: 'Punjab · India', kind: 'province', group: 'modern',
+  from: 1961, to: 1961, label: [75.7, 30], polygons: preReorganisationPunjab, source: punjabCensus,
+  note: 'Generalized exterior of the undivided state traced from the 1961 census map. Small enclaves are omitted.',
+};
+
 const history = historicalTerritoryGeometry.flatMap(([id, name, group, from, to, label, polygons]) => {
   const record = { id, name, group, kind: 'polity', from, to, label, polygons, source: cliopatria };
   if (!id.startsWith('delhi-sultanate-')) return [record];
@@ -253,7 +265,7 @@ const traced = referenceTerritoryGeometry.map(([year, id, label, polygons]) => {
   const [name, group, from, to, kind, note] = traceRanges[year][id];
   return { id, name, group, from, to, kind, note, label, polygons, source: gazetteers[year] };
 });
-const territories = [...history, ...archaeological, ...politicalAnchors, ...mislCenters, ...administrativeAnchors, ...administrative, ...traced];
+const territories = [...history, ...archaeological, ...politicalAnchors, ...mislCenters, ...administrativeAnchors, ...administrative, ...traced, censusPunjab];
 const changes = [...new Set(territories.flatMap(territory => [territory.from, territory.to + 1]))].sort((a, b) => a - b);
 const localTerritories = new Set(['sikh-empire', 'sikh-confederacy', 'khalsa-under-banda-singh-bahadur', 'mughal-empire',
   'durrani-empire', 'punjab-province', 'punjab-india', 'punjab-pakistan', 'west-punjab', 'british-raj', 'british-east-india-company']);
@@ -281,6 +293,10 @@ export function territorySnapshot(year) {
   if (year < -600) {
     return { title: 'Archaeological landscapes', window, territories: activeTerritories, source: harappa,
       note: 'The map marks attested sites. Their occupation dates are approximate. Present-day rivers provide geographic context.' };
+  }
+  if (year === 1961) {
+    return { title: 'Countries and provinces', window, territories: activeTerritories, source: punjabCensus,
+      note: 'The Punjab outline follows the 1961 census. Other territories follow the atlas’s dated regional reconstructions.' };
   }
   if (year >= 1947) {
     return { title: 'Countries and provinces', window, territories: activeTerritories, source: naturalEarth,

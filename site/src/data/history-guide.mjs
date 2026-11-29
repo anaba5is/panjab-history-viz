@@ -127,7 +127,7 @@ export const journeys = [
       'wazir-khan-mosque': 'Look inside the Walled City. The mosque stands on the historic approach from Delhi Gate toward Lahore Fort.',
       'misls-take-lahore': 'Keep Lahore in view and look around it at the territories in 1765.',
       'ranjit-singh-lahore': 'Return to the fort as Lahore becomes the centre of Ranjit Singh’s kingdom.',
-      'amritsar-lahore-railway': 'Look east to Amritsar. Its railway to Lahore opened in 1862.',
+      'amritsar-lahore-railway': 'The dashed line shows the 1862 railway link schematically.',
       'partition-punjab': 'Find Attari–Wagah between the two cities. This stop marks one crossing of the boundary drawn in 1947.',
       'lahore-declaration': 'Return to Lahore, the destination of the inaugural bus journey from Delhi.',
     },
@@ -164,7 +164,7 @@ export const journeys = [
     cover: 'partition-punjab',
     stops: ['amritsar-lahore-railway', 'partition-punjab', 'walton-refugee-camp', 'kurukshetra-refugee-camp', 'lahore-declaration', 'kartarpur-corridor'],
     captions: {
-      'amritsar-lahore-railway': 'Read the distance between Amritsar and Lahore before the international border was drawn.',
+      'amritsar-lahore-railway': 'The dashed line shows the 1862 railway link schematically.',
       'partition-punjab': 'Attari–Wagah marks the divide between the two cities. Displacement extended far beyond this crossing.',
       'walton-refugee-camp': 'Look southeast of central Lahore, where Walton received some of the people arriving from India.',
       'kurukshetra-refugee-camp': 'Move into the former East Punjab. Families arriving from Pakistan found temporary shelter at Kurukshetra.',

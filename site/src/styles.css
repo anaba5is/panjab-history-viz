@@ -35,12 +35,12 @@
   --bg: #151514;
   --ink: #e5e1da;
   --muted: #b9b4ad;
-  --accent: #c5b8aa;
+  --accent: #e9a957;
   --solid: #252524;
   --line: rgb(229 225 218 / .15);
-  --glass-bg: rgb(25 34 30 / .76);
-  --glass-hover: rgb(228 231 222 / .10);
-  --glass-blur: blur(22px) saturate(86%);
+  --glass-bg: rgb(26 24 21 / .78);
+  --glass-hover: rgb(244 242 238 / .10);
+  --glass-blur: blur(26px) saturate(85%);
   --sans: "Public Sans", system-ui, sans-serif;
   --serif: Newsreader, Georgia, serif;
   font: 100%/1.5 var(--sans);
@@ -123,13 +123,55 @@ a { color: inherit; text-underline-offset: .22em; }
   border-radius: .92rem;
 }
 .event-handle { display: none; }
+#event-preview,
+#story-scene { position: relative; isolation: isolate; }
+.art-outgoing {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+#event-preview img, #story-scene img { position: relative; z-index: 1; }
 .event-preview {
+  background: var(--art-placeholder, #55483c);
   height: clamp(7.6rem, 22vh, 13rem);
   overflow: hidden;
   border-radius: .87rem .87rem 0 0;
   mask-image: linear-gradient(black 76%, transparent);
 }
-.event-preview img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--art-position, center); filter: saturate(.86); }
+.event-art-credit {
+  position: absolute;
+  z-index: 2;
+  bottom: 23%;
+  left: .42rem;
+  padding: .12rem .26rem;
+  border-radius: .16rem;
+  color: #f4ece0;
+  background: rgb(28 24 20 / .84);
+  font-size: .72rem;
+  line-height: 1.12;
+  pointer-events: none;
+}
+.event-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: var(--art-fit, cover);
+  object-position: var(--art-position, center);
+  filter: saturate(.86);
+  transform-origin: var(--art-position, center);
+  transition: transform 230ms ease-out;
+}
+.atlas[data-playing] .event-preview img {
+  animation: atlas-art-drift 3.6s linear both;
+}
+@keyframes atlas-art-drift {
+  from { transform: scale(1); }
+  to { transform: scale(1.065); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas[data-playing] .event-preview img { animation: none; transition: none; }
+}
 .event-details { padding: .92rem 1.2rem .58rem; overflow-wrap: break-word; }
 .event-preview:not([hidden]) + .event-details { padding-top: .52rem; }
 .event-meta { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: .65rem; row-gap: .18rem; color: var(--muted); font-size: .78rem; line-height: 1.3; }
@@ -141,6 +183,14 @@ a { color: inherit; text-underline-offset: .22em; }
   text-wrap: pretty;
 }
 .event-place { margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.35; }
+.event-map-key {
+  display: flex;
+  align-items: center;
+  gap: .34rem;
+  margin: .24rem 0 0;
+  color: var(--muted);
+  font-size: .76rem;
+}
 .event-summary { margin: .56rem 0 .24rem; color: #d4d0c9; font-size: .86rem; line-height: 1.54; }
 .event-actions { display: flex; flex-wrap: wrap; column-gap: 1.05rem; }
 .event-actions #open-history { color: var(--muted); }
@@ -201,6 +251,14 @@ a { color: inherit; text-underline-offset: .22em; }
 .territory-entry { display: flex; align-items: baseline; gap: .52rem; width: 100%; min-height: 1.95rem; padding: .3rem .38rem; border-radius: .25rem; text-align: left; font-size: .85rem; }
 .swatch { flex: none; width: .61rem; height: .61rem; border: 1px solid var(--swatch, var(--muted)); border-radius: .12rem; background: color-mix(in srgb, var(--swatch, var(--muted)) 44%, transparent); }
 .territory-entry[data-marker] .swatch { border-radius: 50%; background: transparent; }
+.map-comparison {
+  min-height: 44px;
+  padding: 0;
+  color: var(--accent);
+  font-size: .8rem;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
 .map-year-status { position: absolute; right: var(--gutter); bottom: calc(var(--dock-height, 5rem) + .65rem); display: flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: .15rem .4rem; color: var(--accent); background: var(--solid); border-radius: .42rem; font-size: .8rem; font-variant-numeric: tabular-nums; }
 .map-year-status svg { width: .9rem; height: .9rem; order: 2; }
 
@@ -244,7 +302,7 @@ kbd { padding: .05rem .28rem; border: 1px solid var(--line); border-radius: .25r
   .map-tools { display: none; top: max(4.05rem, calc(env(safe-area-inset-top) + 3.4rem)); }
   .atlas[data-map-tools-open] .map-tools { display: grid; }
   .event-panel { align-self: end; justify-self: stretch; width: auto; margin: 0 var(--gutter) .5rem; border-radius: .8rem; }
-  .event-handle { position: relative; display: block; width: 100%; height: 1.65rem; padding: 0; touch-action: none; }
+  .event-handle { position: relative; display: block; width: 100%; height: 2.75rem; padding: 0; touch-action: none; }
   .event-handle::before { position: absolute; top: .55rem; left: 50%; width: 1.9rem; height: 2px; border-radius: 2px; background: #c3b8ab; content: ""; transform: translateX(-50%); }
   .event-preview { float: right; width: clamp(5rem, 26vw, 6.5rem); height: 4.7rem; margin: 0 .65rem 0 .4rem; border-radius: .32rem; mask-image: none; }
   .event-preview img { object-position: var(--art-mobile-position, var(--art-position, center)); }
@@ -271,6 +329,7 @@ kbd { padding: .05rem .28rem; border: 1px solid var(--line); border-radius: .25r
   .event-summary { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: .5rem 0 .15rem; }
 }
 @media (max-width: 740px) and (max-height: 460px) {
+  .event-panel[data-expanded] { max-height: 48svh; overflow-y: auto; }
   .atlas { --atlas-globe-x: .66; --atlas-globe-y: .45; }
   .event-panel { justify-self: start; width: min(15rem, 47vw); }
   .event-preview { display: none; }
@@ -282,4 +341,177 @@ kbd { padding: .05rem .28rem; border: 1px solid var(--line); border-radius: .25r
 }
 @media (prefers-reduced-transparency: reduce) {
   .glass { background: var(--solid); backdrop-filter: none; }
+}
+.era-moment {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, #121110b8, #12111032 55%, transparent 75%);
+}
+.era-moment button {
+  pointer-events: auto;
+  min-height: 44px;
+  font: 400 clamp(1.7rem, 4.5vw, 4rem)/1.1 var(--serif);
+  text-shadow: 0 1px 8px #151514;
+}
+@media (prefers-reduced-motion: reduce) { .era-moment { display: none; } }
+
+.atlas[data-river-opening] .masthead-actions { display: none; }
+.atlas[data-river-opening] :is(.event-panel, .map-tools, .chronology) {
+  visibility: hidden;
+}
+.river-opening {
+  position: absolute;
+  z-index: 2;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--gutter));
+  top: 41%;
+  left: var(--gutter);
+  transform: translateY(-50%);
+  padding: .75rem 1rem;
+  border-radius: .8rem;
+  background: #201c17e8;
+}
+.river-opening h2 { margin: 0; font: 400 clamp(1.3rem, 4vw, 3rem)/1.1 var(--serif); }
+.river-opening p { margin: .35rem 0 0; color: var(--accent); }
+.river-opening button { min-width: 44px; min-height: 44px; padding: 0; text-decoration: underline; text-underline-offset: .2em; }
+.atlas[data-river-phase="5"] #river-opening-caption { animation: opening-fade .46s ease both; }
+@keyframes opening-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (min-width: 741px) {
+  .river-opening { left: 71%; top: 34%; transform: translate(-50%, -100%); }
+}
+@media (min-width: 741px) and (max-height: 500px) {
+  .river-opening { left: calc(71vw - 7.5rem); top: 42%; transform: translate(-100%, -50%); }
+}
+@media (min-width: 900px) and (min-height: 650px) {
+  .atlas { --atlas-opening-x: .67; }
+  .river-opening { left: calc(var(--atlas-opening-x) * 100%); }
+}
+@media (min-width: 1240px) and (min-height: 650px) {
+  .atlas { --atlas-opening-x: .68; }
+  .river-opening { top: 35%; }
+}
+@media (max-width: 740px) and (min-height: 470px) {
+  .river-opening { left: 54%; top: 58%; transform: translateX(-50%); }
+}
+@media (max-width: 740px) and (min-height: 700px) {
+  .river-opening { top: 51.5%; }
+}
+@media (prefers-reduced-motion: reduce) { #river-opening-caption { animation: none !important; } }
+
+.partition-note {
+  margin: .15rem 0 0;
+  border-top: 1px solid var(--line);
+  padding: .4rem 0 0;
+  color: #f6eee6;
+  font-size: .79rem;
+}
+.partition-note p { margin: 0 0 .28rem; }
+.partition-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0 .56rem; }
+.event-panel:has(.partition-note:not([hidden])) :is(.event-place, .event-summary) { display: none; }
+.partition-note a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: #f0c7a5;
+}
+.partition-note button { display: block; min-width: 44px; min-height: 44px; padding: 0; text-decoration: underline; }
+@media (min-width: 741px) and (max-width: 1199px) and (min-height: 561px) {
+  .event-panel[data-scene="harappa-city"] .event-preview {
+    height: auto;
+    aspect-ratio: 2.3;
+    mask-image: linear-gradient(black 92%, transparent);
+  }
+}
+
+@media (max-width: 740px) and (min-height: 470px) {
+  .event-panel[data-scene="khalsa-founded"] .event-preview {
+    width: min(8.4rem, 35vw);
+    height: auto;
+    aspect-ratio: 1.55;
+  }
+  .event-panel[data-scene="khalsa-founded"] .event-preview img { object-fit: contain; }
+}
+
+@media (max-height: 500px) {
+  .event-panel:is([data-scene="khalsa-founded"], [data-scene="harappa-city"], [data-scene="misls-take-lahore"], [data-scene="ranjit-singh-lahore"], [data-scene="punjab-annexed"], [data-scene="partition-punjab"]) .event-preview {
+    display: block;
+    float: right;
+    width: clamp(4.85rem, 13vw, 6.35rem);
+    height: auto;
+    aspect-ratio: 1.55;
+    margin: .75rem .65rem .25rem .35rem;
+    border-radius: .35rem;
+    mask-image: none;
+  }
+  .event-panel[data-scene="khalsa-founded"] .event-preview { width: min(8.75rem, 17vw); }
+  .event-panel:is([data-scene="khalsa-founded"], [data-scene="ranjit-singh-lahore"]) .event-preview img { object-fit: contain; }
+  .event-panel[data-scene="harappa-city"] .event-preview { width: min(8rem, 17vw); aspect-ratio: 2.3; }
+  .event-panel[data-scene="punjab-annexed"] .event-preview { aspect-ratio: 1.12; }
+  .event-panel:is([data-scene="khalsa-founded"], [data-scene="harappa-city"], [data-scene="misls-take-lahore"], [data-scene="ranjit-singh-lahore"], [data-scene="punjab-annexed"]) .event-summary { -webkit-line-clamp: unset; }
+}
+
+@media (max-width: 740px), (max-height: 500px) {
+  .event-panel[data-scene="ranjit-singh-lahore"] .event-preview[data-art-state="ready"] img {
+    scale: 1.52;
+    transform-origin: 50% 49%;
+  }
+
+  .event-panel[data-scene="khalsa-founded"] .event-preview:has(.event-art-credit) {
+    height: auto;
+    aspect-ratio: auto;
+  }
+
+  .event-panel[data-scene="khalsa-founded"] .event-preview:has(.event-art-credit) img {
+    height: auto;
+    aspect-ratio: 1.55;
+  }
+
+  .event-art-credit {
+    position: relative;
+    display: block;
+    inset: auto;
+    border-radius: 0;
+    background: #332a23;
+    font-size: .68rem;
+    text-align: center;
+  }
+}
+
+
+@media (min-width: 741px) and (max-height: 500px) {
+  .event-panel:is([data-scene="khalsa-founded"], [data-scene="harappa-city"], [data-scene="misls-take-lahore"]) { width: min(19.4rem, 37vw); }
+  .event-panel[data-scene="harappa-city"] .event-preview[data-art-state="ready"] img { scale: 1.12; }
+  .event-panel[data-scene="misls-take-lahore"] .event-preview { width: min(7rem, 14vw); }
+  .event-panel[data-scene="misls-take-lahore"] .event-preview[data-art-state="ready"] img {
+    scale: 1.34;
+    transform-origin: 50% 46%;
+  }
+  .event-panel[data-scene="ranjit-singh-lahore"] { width: min(20.75rem, 40vw); }
+  .event-panel[data-scene="ranjit-singh-lahore"] h1 { font-size: 1.22rem; }
+  .event-panel[data-scene="ranjit-singh-lahore"] .event-preview {
+    width: min(7.15rem, 14vw);
+    aspect-ratio: 1.4;
+    margin: .65rem .55rem .21rem .28rem;
+  }
+  .event-panel[data-scene="punjab-annexed"] {
+    width: min(19.25rem, 37vw);
+    translate: 0 -.65rem;
+  }
+  .event-panel[data-scene="punjab-annexed"] h1 {
+    margin-block: .34rem .24rem;
+    font-size: clamp(1.2rem, 2.6vw, 1.36rem);
+  }
+  .event-panel[data-scene="punjab-annexed"] .event-summary {
+    margin-top: .35rem;
+    line-height: 1.44;
+  }
+  .event-panel:has(.partition-note:not([hidden])) {
+    width: min(18.8rem, 36vw);
+    translate: 0 -8px;
+  }
 }

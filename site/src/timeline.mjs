@@ -1,5 +1,10 @@
 import { renderIcon } from './icons.mjs';
 
+const eraNames = {
+  origins: 'Origins', crossroads: 'Crossroads', sultanates: 'Sultanates', gurus: 'Gurus',
+  khalsa: 'Khalsa', empire: 'Sikh Empire', colonial: 'British rule', modern: 'Partition',
+};
+
 export function createTimeline(dock, eras, { onSelect, onSelectEra, onStep, onPlay, onBrowse }) {
   const segments = dock.querySelector('#eras');
   const scroll = segments.parentElement;
@@ -21,7 +26,8 @@ export function createTimeline(dock, eras, { onSelect, onSelectEra, onStep, onPl
     button.dataset.era = era.id;
     button.setAttribute('aria-label', era.title);
     button.setAttribute('aria-description', era.span);
-    for (const label of [era.title, era.span]) {
+    button.title = `${era.title} · ${era.span}`;
+    for (const label of [eraNames[era.id] ?? era.title, era.span]) {
       const span = document.createElement('span');
       span.textContent = label;
       button.append(span);
@@ -49,16 +55,28 @@ export function createTimeline(dock, eras, { onSelect, onSelectEra, onStep, onPl
   play.addEventListener('click', onPlay);
   browse.addEventListener('click', event => onBrowse(event.currentTarget));
 
+  function maskPartialLabels() {
+    const viewport = scroll.getBoundingClientRect();
+    const clipped = scroll.scrollWidth > scroll.clientWidth + 1;
+    scroll.toggleAttribute('data-scrollable', clipped);
+    for (const button of segments.children) {
+      const text = button.firstElementChild.getBoundingClientRect();
+      button.toggleAttribute('data-partial', clipped && (text.left < viewport.left + 5 || text.right > viewport.right - 5));
+    }
+  }
+
   function revealCurrentEra() {
     const current = segments.querySelector('[aria-current]');
     if (!current || !scroll.clientWidth) return;
     const viewport = scroll.getBoundingClientRect();
     const cell = current.getBoundingClientRect();
-    if (cell.left < viewport.left || cell.right > viewport.right) {
+    if (scroll.scrollWidth > scroll.clientWidth + 1) {
       scroll.scrollLeft += cell.left - viewport.left - (viewport.width - cell.width) / 2;
     }
+    maskPartialLabels();
   }
 
+  scroll.addEventListener('scroll', maskPartialLabels, { passive: true });
   const eraResize = new ResizeObserver(revealCurrentEra);
   eraResize.observe(scroll);
   eraResize.observe(segments);

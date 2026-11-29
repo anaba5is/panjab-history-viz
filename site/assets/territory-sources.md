@@ -30,3 +30,17 @@ uv run scripts/territory-build.py \
   --admin1 ne_10m_admin_1_states_provinces.geojson \
   --disputed ne_10m_admin_0_disputed_areas.geojson
 ```
+
+### Punjab Award excerpt
+
+The Partition scene draws a generalized local excerpt from the solid awarded line on the Geographical Section, General Staff plate in FO 371/63529. It runs from the Ravi section toward Ferozepur. The dashed proposal on the plate is excluded. The trace uses seven city control points and an affine alignment with a control-point RMS of 0.050° in decimal degrees. The source is a printed map and the trace is illustrative at regional scale. Annexure A describes the legal boundary. [Punjab Boundary Commission report](https://en.wikisource.org/wiki/Radcliffe_Award/Report_of_the_Punjab_Boundary_Commission) · [Archival plate](https://commons.wikimedia.org/wiki/File:Partition_map_of_Punjab,_showing_the_India_and_Pakistan_border_boundaries,_Geographical_Section,_General_Staff,_1947_(with_markups_including_irrigation_information).jpg)
+
+A feathered tint on each side follows this local trace. Its edges fade into the relief. The territory key separately identifies the dated state and province records.
+
+### Empire comparisons
+
+The comparison uses one map frame for the Lahore kingdom and annexation records. Its review dates use existing snapshots for 1799, the 1822–1827 interval, and the 1836–1839 interval. The 1849 snapshot carries no Sikh Empire polygon. Crossfades compare those sourced shapes and do not interpolate new political boundaries. [Cliopatria v0.2.2](https://github.com/Seshat-Global-History-Databank/cliopatria/tree/v0.2.2)
+
+### Punjab reorganisation comparison
+
+The 1961 map shows the generalized exterior of undivided Indian Punjab traced from Map 2, “Administrative Divisions”, in the Census of India 1961 Punjab Census Atlas (printed page 4, PDF page 22). Small enclaves are omitted. The trace uses the 1460-pixel-wide rendered page and separate bilinear fits to printed longitude and latitude ticks. Tick RMS is 0.004° and 0.009°, respectively. The 1966 view applies the Act’s dates to generalized successor boundaries. The Act created Haryana and the union territory of Chandigarh, transferred specified parts of Punjab to the existing Himachal Pradesh, and defined the remaining Punjab. Chandigarh is the shared capital of Punjab and Haryana. [Census atlas](https://censusindia.gov.in/nada/index.php/catalog/28171) · [Punjab Reorganisation Act, sections 3–6](https://upload.indiacode.nic.in/showfile?actid=AC_CEN_5_5_00014_196631_1517807319807&filename=196631.pdf&type=actfile) · [Chandigarh Administration](https://chandigarh.gov.in/about-us/home.html)

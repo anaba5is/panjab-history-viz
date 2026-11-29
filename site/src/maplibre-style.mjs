@@ -1,5 +1,5 @@
 import { landforms, riverNames, settlements, worldLabels } from './data/map-labels.mjs';
-import { territoryCaption } from './territory-labels.mjs';
+import { eraGrade } from './era-grade.mjs';
 
 const WORLD = [-180, -90, 180, 90];
 const REGIONAL = [59, 21, 93, 42];
@@ -8,24 +8,48 @@ const TILE_SIZE = 256;
 const PROTOCOL = 'panjabrelief';
 const EMPTY = { type: 'FeatureCollection', features: [] };
 export const terrainStyle = { source: 'terrain', exaggeration: 1.24 };
-const water = [99, 136, 143];
-const shadow = [114, 106, 85];
-const light = [213, 201, 173];
-const labelHalo = '#e1d7c0';
-const reliefInk = '#2e3732';
+const water = [37, 58, 65];
+const shadow = [96, 79, 58];
+const light = [222, 204, 173];
 const reliefRiverNames = new Set(['Indus', 'Jhelum', 'Chenab', 'Ravi', 'Beas', 'Sutlej', 'Panjnad']);
 const reliefTerritoryColors = {
   western: '#a46c54', eastern: '#5c8675', sikh: '#b18a51', colonial: '#788bab',
   modern: '#6b9388', context: '#817997', cultural: '#90966e',
 };
-const serif = ['Atlas Newsreader'];
-const sans = ['Atlas Public Sans'];
+const reorganisationColors = {
+  'punjab-before-1966': '#6b8574', 'punjab-india': '#648475', haryana: '#aa764a',
+  'himachal-pradesh': '#756c9a', chandigarh: '#9b5c38',
+};
 const primaryRivers = ['in', ['get', 'name'], ['literal', [...reliefRiverNames]]];
+const fiveRivers = ['in', ['get', 'name'], ['literal', ['Jhelum', 'Chenab', 'Ravi', 'Beas', 'Sutlej']]];
 const boundaryFilter = disputed => ['all', ['==', ['geometry-type'], 'Polygon'],
   [disputed ? '==' : '!=', ['get', 'kind'], 'disputed']];
+const empire = ['==', ['get', 'id'], 'sikh-empire'];
+const supporting = ['==', ['get', 'emphasis'], 'supporting'];
+export const empirePaint = { fill: .35, line: .92 };
+export const territoryPaint = {
+  fill: (empireOpacity = empirePaint.fill) => ['case', ['==', ['get', 'emphasis'], 'context'], 0,
+    supporting, .125,
+    empire, empireOpacity, ['==', ['get', 'kind'], 'disputed'], .10, .19],
+  line: (empireOpacity = empirePaint.line) => ['case', ['==', ['get', 'emphasis'], 'context'], .24,
+    supporting, .78,
+    empire, empireOpacity, .76],
+};
 const terrainCredit = '<a href="https://doi.org/10.25921/fd45-gt74">NOAA NCEI ETOPO 2022</a>';
 const reliefCredit = '<a href="https://www.naturalearthdata.com/">Natural Earth</a> · ' + terrainCredit;
 let inputs;
+
+export const eraTiles = era => [`${PROTOCOL}://era/{z}/{x}/{y}?era=${era}`];
+
+export function eraSky(era) {
+  const { color, amount } = eraGrade(era);
+  const mix = base => `rgb(${base.map((value, channel) => Math.round(value + (color[channel] - value) * amount)).join(',')})`;
+  return {
+    'sky-color': mix([17, 20, 22]),
+    'horizon-color': mix([119, 140, 147]),
+    'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, .35, 5, 0],
+  };
+}
 
 function loadImage(url) {
   const image = new Image();
@@ -93,10 +117,11 @@ function drawMercator(context, image, bounds, z, x, y) {
   }
 }
 
-function registerTiles(maplibre, worldImage, regionalImage, elevation) {
+function registerTiles(maplibre, worldImage, regionalImage) {
   const global = colorRelief(worldImage);
   const regional = colorRelief(regionalImage, { feather: true });
   let flat;
+  let elevation;
   maplibre.addProtocol(PROTOCOL, async (request, abort) => {
     abort.signal.throwIfAborted();
     const url = new URL(request.url);
@@ -105,11 +130,22 @@ function registerTiles(maplibre, worldImage, regionalImage, elevation) {
     const context = canvas.getContext('2d');
     const dem = url.hostname === 'dem';
     if (dem) {
+      elevation ??= loadImage(new URL('../assets/maplibre/panjab-dem.png', import.meta.url)).catch(error => {
+        elevation = undefined;
+        throw error;
+      });
+      const heightMap = await elevation;
+      abort.signal.throwIfAborted();
       context.imageSmoothingEnabled = false;
       // Terrarium's RGB encoding for an elevation of zero metres.
       context.fillStyle = 'rgb(128 0 0)';
       context.fillRect(0, 0, TILE_SIZE, TILE_SIZE);
-      drawMercator(context, elevation, ETOPO, z, x, y);
+      drawMercator(context, heightMap, ETOPO, z, x, y);
+    } else if (url.hostname === 'era') {
+      drawMercator(context, worldImage, WORLD, z, x, y);
+      context.globalCompositeOperation = 'source-in';
+      context.fillStyle = `rgb(${eraGrade(url.searchParams.get('era')).color.join(',')})`;
+      context.fillRect(0, 0, TILE_SIZE, TILE_SIZE);
     } else if (url.hostname === 'flat') {
       flat ??= colorRelief(worldImage, { shaded: false });
       drawMercator(context, flat, WORLD, z, x, y);
@@ -128,8 +164,7 @@ export function loadEngine() {
     import(new URL('../assets/maplibre/maplibre-gl.mjs', import.meta.url).href),
     loadImage(new URL('../assets/globe-relief.webp', import.meta.url)),
     loadImage(new URL('../assets/globe-detail.webp', import.meta.url)),
-    loadImage(new URL('../assets/maplibre/panjab-dem.png', import.meta.url)),
-  ]).then(async ([module, world, regional, elevation]) => {
+  ]).then(async ([module, world, regional]) => {
     const maplibre = module.default ?? module;
     const worker = new URL('../assets/maplibre/maplibre-gl-worker.mjs', import.meta.url);
     if (worker.protocol === 'data:') {
@@ -138,7 +173,7 @@ export function loadEngine() {
     } else {
       maplibre.setWorkerUrl(worker.href);
     }
-    registerTiles(maplibre, world, regional, elevation);
+    registerTiles(maplibre, world, regional);
     return maplibre;
   }).catch(error => {
     inputs = undefined;
@@ -151,14 +186,7 @@ export function basemapStyle() {
   return {
     version: 8,
     projection: { type: 'globe' },
-    'font-faces': {
-      [serif[0]]: fontFaces(new URL('../assets/newsreader-latin.woff2', import.meta.url), new URL('../assets/newsreader-latin-ext.woff2', import.meta.url)),
-      [sans[0]]: fontFaces(new URL('../assets/public-sans-latin.woff2', import.meta.url), new URL('../assets/public-sans-latin-ext.woff2', import.meta.url)),
-    },
-    sky: {
-      'sky-color': '#172725', 'horizon-color': '#9eb6b5',
-      'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, .48, 5, 0],
-    },
+    sky: eraSky('khalsa'),
     sources: {
       relief: {
         type: 'raster',
@@ -168,6 +196,7 @@ export function basemapStyle() {
         attribution: reliefCredit,
       },
       flat: { type: 'raster', tiles: [`${PROTOCOL}://flat/{z}/{x}/{y}`], tileSize: TILE_SIZE, maxzoom: 5 },
+      'era-land': { type: 'raster', tiles: eraTiles('khalsa'), tileSize: TILE_SIZE, maxzoom: 5 },
       terrain: {
         type: 'raster-dem',
         encoding: 'terrarium',
@@ -177,9 +206,13 @@ export function basemapStyle() {
         attribution: terrainCredit,
       },
       territories: { type: 'geojson', data: EMPTY },
-      labels: { type: 'geojson', data: EMPTY },
+      'previous-empire': { type: 'geojson', data: EMPTY },
       rivers: { type: 'geojson', data: EMPTY },
-      reference: { type: 'geojson', data: EMPTY },
+      'opening-water': { type: 'geojson', data: EMPTY },
+      'journey-route': { type: 'geojson', data: EMPTY },
+      'railway-link': { type: 'geojson', data: EMPTY },
+      'partition-award': { type: 'geojson', data: EMPTY },
+      'partition-shade': { type: 'geojson', data: EMPTY },
       grid: { type: 'geojson', data: coordinateGrid() },
       borders: { type: 'geojson', data: EMPTY },
     },
@@ -187,19 +220,31 @@ export function basemapStyle() {
       { id: 'ocean', type: 'background', paint: { 'background-color': `rgb(${water.join(',')})` } },
       { id: 'relief', type: 'raster', source: 'relief', paint: { 'raster-fade-duration': 0 } },
       { id: 'flat', type: 'raster', source: 'flat', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0 } },
+      { id: 'era-land', type: 'raster', source: 'era-land', layout: { visibility: 'none' },
+        paint: { 'raster-opacity': eraGrade('khalsa').amount, 'raster-fade-duration': 0,
+          'raster-opacity-transition': { duration: 0 } } },
       {
         id: 'grid', type: 'line', source: 'grid', layout: { visibility: 'none' },
         paint: { 'line-color': '#536568', 'line-opacity': .28, 'line-width': .8 },
       },
       {
+        id: 'previous-empire-fill', type: 'fill', source: 'previous-empire',
+        paint: { 'fill-color': ['get', 'wash'], 'fill-opacity': 0 },
+      },
+      {
+        id: 'previous-empire-line', type: 'line', source: 'previous-empire',
+        paint: { 'line-color': ['get', 'wash'], 'line-width': 1, 'line-opacity': 0 },
+      },
+      {
         id: 'territories-fill', type: 'fill', source: 'territories',
         filter: ['==', ['geometry-type'], 'Polygon'],
-        paint: { 'fill-color': ['get', 'wash'], 'fill-opacity': ['case', ['==', ['get', 'kind'], 'disputed'], .11, .19] },
+        paint: { 'fill-color': ['get', 'wash'], 'fill-opacity': territoryPaint.fill() },
       },
       {
         id: 'territories-line', type: 'line', source: 'territories',
         filter: boundaryFilter(false),
-        paint: { 'line-color': ['get', 'wash'], 'line-width': 1.05, 'line-opacity': .76 },
+        paint: { 'line-color': ['get', 'wash'], 'line-width': ['case', supporting, 1.25, empire, 1, .7],
+          'line-opacity': territoryPaint.line() },
       },
       {
         id: 'territories-disputed', type: 'line', source: 'territories', filter: boundaryFilter(true),
@@ -211,85 +256,67 @@ export function basemapStyle() {
         paint: { 'line-color': ['get', 'wash'], 'line-width': 2.4, 'line-opacity': .95 },
       },
       {
-        id: 'territories-point', type: 'circle', source: 'territories', minzoom: 4.25,
+        id: 'partition-tints', type: 'fill', source: 'partition-shade',
+        paint: { 'fill-color': ['get', 'color'], 'fill-opacity': .061, 'fill-antialias': false },
+      },
+      {
+        id: 'journey-route', type: 'line', source: 'journey-route',
+        filter: ['==', ['geometry-type'], 'LineString'],
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#865628', 'line-width': 2.2, 'line-opacity': .91 },
+      },
+      {
+        id: 'journey-stops', type: 'circle', source: 'journey-route',
         filter: ['==', ['geometry-type'], 'Point'],
-        paint: {
-          'circle-radius': 2.6, 'circle-color': ['get', 'wash'],
-          'circle-stroke-width': 1.15, 'circle-stroke-color': labelHalo,
-        },
+        paint: { 'circle-color': '#865628', 'circle-radius': 4.2,
+          'circle-stroke-color': '#f3e5c6', 'circle-stroke-width': 1.4 },
       },
       {
         id: 'borders', type: 'line', source: 'borders', layout: { visibility: 'none' },
         paint: { 'line-color': '#4d4940', 'line-width': 1.45, 'line-dasharray': [2, 2] },
       },
-      { ...referenceLayer('world', { font: serif, size: 12, color: '#364c50', spacing: .06, zoom: 0 }), maxzoom: 3.4 },
       {
-        id: 'rivers', type: 'line', source: 'rivers', minzoom: 3.5,
+        id: 'river-glow', type: 'line', source: 'rivers', minzoom: 3.1, filter: fiveRivers,
+        paint: { 'line-color': '#b7ded8', 'line-width': 4.1, 'line-opacity': .28, 'line-blur': 1.65 },
+      },
+      {
+        id: 'rivers', type: 'line', source: 'rivers', minzoom: 3.1,
         layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: {
-          'line-color': '#4b7680', 'line-opacity': ['case', primaryRivers, .87, .36],
-          'line-width': ['case', primaryRivers, 1.35, .65],
+          'line-color': ['case', fiveRivers, '#356b76', '#4b7680'], 'line-opacity': ['case', primaryRivers, .92, .34],
+          'line-width': ['case', fiveRivers, 1.75, primaryRivers, 1.15, .65],
         },
       },
-      referenceLayer('landform', { font: serif, size: 13, color: '#625747', spacing: .06, zoom: 4.25 }),
-      referenceLayer('river', { font: serif, size: 14, color: '#245a6b', spacing: .025, zoom: 4.25 }),
       {
-        id: 'town-dots', type: 'circle', source: 'reference', minzoom: 4.8,
-        filter: ['==', ['get', 'type'], 'town'],
-        paint: { 'circle-color': reliefInk, 'circle-radius': 1.55, 'circle-stroke-color': labelHalo, 'circle-stroke-width': .7 },
-      },
-      referenceLayer('town', { font: sans, size: 11, color: reliefInk, zoom: 4.8 }),
-      {
-        id: 'territory-point-names', type: 'symbol', source: 'labels', minzoom: 5.5,
-        filter: ['==', ['get', 'point'], true],
-        layout: {
-          'text-field': ['get', 'label'], 'text-font': sans, 'text-size': 10,
-          'text-variable-anchor': ['left', 'right', 'top'], 'text-radial-offset': .45, 'text-padding': 4,
-        },
-        paint: ink(reliefInk),
+        id: 'river-focus', type: 'line', source: 'rivers', minzoom: 3.1,
+        filter: ['==', ['get', 'name'], ''],
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#2f6571', 'line-width': 2.85, 'line-opacity': .94 },
       },
       {
-        id: 'territory-names', type: 'symbol', source: 'labels',
-        filter: ['==', ['get', 'point'], false],
-        layout: {
-          'text-field': ['format', ['get', 'label'], {}, ['get', 'suffix'], { 'font-scale': .61 }],
-          'text-font': serif,
-          'text-size': ['interpolate', ['linear'], ['zoom'], 1, 12, 5.5, ['get', 'size']],
-          'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right'],
-          'text-radial-offset': .7,
-          'text-max-width': 12, 'text-padding': 5, 'symbol-sort-key': ['get', 'priority'],
-        },
-        paint: ink(reliefInk, 1.1),
+        id: 'railway-link', type: 'line', source: 'railway-link', minzoom: 5.3,
+        paint: { 'line-color': '#865631', 'line-width': 2.2, 'line-opacity': .88, 'line-dasharray': [1.4, 1] },
+      },
+      {
+        id: 'opening-water-glow', type: 'line', source: 'opening-water',
+        paint: { 'line-color': '#cbe9df', 'line-width': 7, 'line-blur': 3, 'line-opacity': .74 },
+      },
+      {
+        id: 'opening-water-line', type: 'line', source: 'opening-water',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#376f7c', 'line-width': 3 },
+      },
+      {
+        id: 'partition-award-casing', type: 'line', source: 'partition-award',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#f0dfbf', 'line-width': 5.2, 'line-opacity': .82 },
+      },
+      {
+        id: 'partition-award-line', type: 'line', source: 'partition-award',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#743832', 'line-width': 2.3, 'line-opacity': .9 },
       },
     ],
-  };
-}
-
-function fontFaces(latin, extended) {
-  return [
-    { url: latin.href, 'unicode-range': ['U+0000-00FF', 'U+2000-206F', 'U+2212-2215'] },
-    { url: extended.href, 'unicode-range': ['U+0100-02FF', 'U+0304-0308', 'U+1D00-1EFF'] },
-  ];
-}
-
-function ink(color, width = 1.2) {
-  return { 'text-color': color, 'text-halo-color': labelHalo, 'text-halo-width': width };
-}
-
-function referenceLayer(type, { font, size, color, spacing = 0, zoom }) {
-  return {
-    id: `name-${type}`, type: 'symbol', source: 'reference', minzoom: zoom,
-    filter: ['==', ['get', 'type'], type],
-    layout: {
-      'text-field': ['get', 'name'], 'text-font': font, 'text-size': size,
-      'text-letter-spacing': spacing, 'text-rotate': ['get', 'angle'],
-      'text-anchor': type === 'town' ? 'left' : 'center',
-      'text-offset': type === 'town' ? [.36, 0] : [0, 0],
-      ...(type === 'river' ? { 'text-variable-anchor': ['center', 'top', 'bottom'], 'text-radial-offset': .5 } : {}),
-      'symbol-sort-key': ['get', 'tier'],
-      'text-padding': 4,
-    },
-    paint: ink(color),
   };
 }
 
@@ -317,27 +344,20 @@ export function reliefTerritories(records) {
       type: 'Feature',
       geometry: record.polygons.length ? { type: 'MultiPolygon', coordinates: record.polygons }
         : { type: 'Point', coordinates: record.label },
-      properties: { id: record.id, kind: record.kind, wash: record.color },
+      properties: { id: record.id, kind: record.kind, wash: record.color, emphasis: record.emphasis },
     })),
   };
 }
 
-export function labelFeatures(records) {
-  return pointsCollection(records.map(record => {
-    const caption = territoryCaption(record);
-    return point(record.label, {
-      id: record.id, label: caption.title, suffix: caption.qualifier ? '\n' + caption.qualifier : '',
-      size: caption.priority < 2 ? 20 : 16, priority: caption.priority, point: caption.point,
-    });
-  }));
-}
-
-export function referenceFeatures({ center, year }) {
+export function referenceFeatures({ center, year, eventId }) {
   const [centerLon, centerLat] = center;
   const towns = settlements
     .filter(([, lon, lat, , from, to = Infinity]) => year >= from && year <= to
       && Math.hypot(lon - centerLon, lat - centerLat) > .2)
-    .map(([name, lon, lat, tier]) => point([lon, lat], { name, tier, angle: 0, type: 'town' }));
+    .map(([name, lon, lat, tier]) => {
+      const pairedCity = eventId === 'partition-punjab' && (name === 'Lahore' || name === 'Amritsar');
+      return point([lon, lat], { name, tier: pairedCity ? 0 : tier, angle: 0, type: 'town' });
+    });
   const waterways = riverNames
     .filter(([name]) => reliefRiverNames.has(name))
     .map(([name, tier, anchors]) => {
@@ -353,4 +373,8 @@ export function referenceFeatures({ center, year }) {
   ]);
 }
 
-export const colorForTerritory = ({ group }) => reliefTerritoryColors[group] ?? reliefTerritoryColors.context;
+export function colorForTerritory({ id, group }) {
+  if (id === 'sikh-empire') return '#966133';
+  if (id === 'east-punjab') return '#a47d65';
+  return reorganisationColors[id] ?? reliefTerritoryColors[group] ?? reliefTerritoryColors.context;
+}

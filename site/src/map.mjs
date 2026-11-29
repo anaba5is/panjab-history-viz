@@ -2,6 +2,7 @@ import { bounds, rivers, borders } from '../assets/map-geometry.mjs';
 import { eventScopes } from './data/event-framing.mjs';
 import { territorySnapshot } from './data/territories.mjs';
 import { doabs, landforms, panjabPlainAnchors, riverNames, settlements, worldLabels } from './data/map-labels.mjs';
+import { journeyBounds } from './journey-route.mjs';
 import { createGlobe, createProjector } from './globe.mjs';
 import { linePath, riverLabelAnchors, territoryPaths, wrapLongitude } from './globe-path.mjs';
 import {
@@ -453,6 +454,10 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
   const boundary = svgElement('path', { class: 'atlas-boundary', 'aria-hidden': 'true' });
   const names = svgElement('g', { class: 'atlas-place-labels', 'aria-hidden': 'true' });
   const pins = svgElement('g', { class: 'atlas-pins', 'aria-label': 'Events on this map' });
+  const journey = svgElement('g', { 'aria-hidden': 'true' });
+  const journeyLine = svgElement('path', { fill: 'none', stroke: '#e4b876', 'stroke-width': 2.2 });
+  const journeyStops = svgElement('g', { fill: '#e4b876', stroke: '#503820', 'stroke-width': 1.4 });
+  journey.append(journeyLine, journeyStops);
   const scale = document.createElement('div');
   scale.className = 'atlas-map-scale';
   scale.setAttribute('aria-hidden', 'true');
@@ -488,13 +493,14 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
   const regionalLandmarks = regionalNames.filter(record => record.tier === 1);
   const detailNames = [...regionalNames.filter(record => record.tier > 1), ...townNames.filter(record => !mainCities.has(record.name))];
 
-  map.append(grid, politics, water, boundary, names, politicalNames, pins);
+  map.append(grid, politics, water, boundary, names, politicalNames, pins, journey);
   host.classList.add('atlas-map-host');
   host.append(canvas, map, scale);
   const surface = createGlobe(canvas);
   void surface.ready.then(ready => { canvas.dataset.terrain = ready ? 'ready' : 'unavailable'; });
 
   let activeEvent;
+  let route = [];
   let events = [];
   let layers = { ...mapDefaults };
   let markers = [];
@@ -575,10 +581,10 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
     const viewBox = `0 0 ${view.width} ${view.height}`;
     if (map.getAttribute('viewBox') !== viewBox) map.setAttribute('viewBox', viewBox);
     map.dataset.camera = roundedCamera(view);
-    const surfaceKey = [view.lon, view.lat, view.radius, view.width, view.height, view.x, view.y, layers.terrain, devicePixelRatio].join('/');
+    const surfaceKey = [view.lon, view.lat, view.radius, view.width, view.height, view.x, view.y, layers.terrain, activeEvent?.era, devicePixelRatio].join('/');
     if (latestSurface !== surfaceKey) {
       latestSurface = surfaceKey;
-      surface.draw({ ...view, terrain: layers.terrain });
+      surface.draw({ ...view, terrain: layers.terrain, era: activeEvent?.era });
     }
     const near = camera.zoom >= 1.7;
     const tier = !near ? 0 : view.radius >= (view.compact ? 1120 : 1440) ? 3
@@ -645,7 +651,21 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
     shown(boundary, showBoundary);
     if (showBoundary) boundary.setAttribute('d', borders.map(line => linePath(line, view)).join(''));
 
-    shown(scale, near);
+    shown(journey, Boolean(route.length));
+    shown(pins, !route.length);
+    shown(riverCaptions, !route.length);
+    if (route.length) {
+      for (const layer of [politics, politicalNames, names]) shown(layer, false);
+      journeyLine.setAttribute('d', linePath(route.map(stop => stop.coordinates), view));
+      for (const [index, stop] of route.entries()) {
+        const point = view.locate(stop.coordinates);
+        const circle = journeyStops.children[index];
+        circle.setAttribute('cx', point.x);
+        circle.setAttribute('cy', point.y);
+        shown(circle, pointOnScreen(point, view));
+      }
+    }
+    shown(scale, near && !route.length);
     if (near) {
       const kilometers = [5, 10, 25, 50, 100, 200, 300, 500, 1000].findLast(value => value * view.radius / 6371 < 90) ?? 5;
       scaleLine.style.width = `${kilometers * view.radius / 6371}px`;
@@ -751,6 +771,33 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
     focusedTerritory = undefined;
     setMode('playback');
     fly(eventPreset(), { animate });
+  }
+
+  function frameJourney(animate) {
+    const [[west, south], [east, north]] = journeyBounds(route);
+    const lon = (west + east) / 2;
+    const lat = (south + north) / 2;
+    const width = Math.min(layout.x, layout.width - layout.x) * 1.35;
+    const height = Math.min(layout.y, layout.labelBottom - layout.y) * 1.35;
+    const spanX = Math.max(.65, (east - west) * Math.cos(lat * radians)) * radians;
+    const spanY = Math.max(.45, north - south) * radians;
+    const radius = Math.min(width / spanX, height / spanY);
+    setMode('journey');
+    fly({ lon, lat, zoom: clamp(radius / layout.globeRadius, 1, maxGlobeZoom) }, { animate });
+  }
+
+  function showJourneyRoute(stops) {
+    route = stops;
+    journeyStops.replaceChildren(...stops.map(() => svgElement('circle', { r: 4 })));
+    layout = measure();
+    frameJourney(true);
+  }
+
+  function clearJourneyRoute() {
+    route = [];
+    journeyStops.replaceChildren();
+    layout = measure();
+    focusEvent({ animate: false });
   }
 
   function storyPreset(preserveZoom = false) {
@@ -948,6 +995,8 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
       const zoom = layout.regionRadius / layout.globeRadius;
       if (flightTarget) fly({ ...flightTarget, zoom });
       else camera.zoom = zoom;
+    } else if (mode === 'journey' && route.length && scaleChanged) {
+      frameJourney(false);
     } else if ((mode === 'event' || mode === 'playback' || mode === 'story') && scaleChanged) {
       freezeCamera();
       camera = mode === 'story' ? storyPreset() : eventPreset();
@@ -969,6 +1018,8 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
     focusEvent,
     focusStory,
     focusPlayback,
+    showJourneyRoute,
+    clearJourneyRoute,
     restorePinFocus(id) {
       pendingPinFocus = id;
       map.focus({ preventScroll: true });

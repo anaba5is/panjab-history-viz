@@ -1,4 +1,6 @@
 // The orthographic surface renderer is adapted from the Anabasis Visualizer.
+import { eraGrade } from './era-grade.mjs';
+
 const RADIANS = Math.PI / 180;
 // Both textures use Natural Earth shorelines. The regional crop adds slopes
 // derived from the ETOPO 2022 15 arc-second elevation model.
@@ -132,6 +134,7 @@ uniform vec2 radius;
 uniform vec3 east;
 uniform vec3 north;
 uniform vec3 center;
+uniform vec4 eraTint;
 
 const float PI = 3.141592653589793;
 const vec3 atmosphere = ${shaderColor(SHADE.air)};
@@ -163,7 +166,7 @@ void main() {
   uv.x += floor(centerU - uv.x + 0.5);
 #endif
   float skyLight = max(0.0, dot(point, incidentLight.xy));
-  vec3 sky = atmosphere + skyLight * atmosphereLight;
+  vec3 sky = mix(atmosphere + skyLight * atmosphereLight, eraTint.rgb, eraTint.a);
   float edgePixels = (edge - 1.0) * min(radius.x, radius.y);
   float coverage = 1.0 - smoothstep(-0.75, 0.55, edgePixels);
   float airFalloff = max(0.0, 1.0 - max(0.0, edge - 1.0) / haloWidth);
@@ -203,6 +206,7 @@ void main() {
   landTone *= 0.7 + 0.3 * landTone;
   vec3 stone = mix(${shaderColor(SHADE.stone)}, ${shaderColor(SHADE.stoneLight)}, landTone)
     * (0.69 + 0.36 * illumination);
+  stone = mix(stone, eraTint.rgb, eraTint.a);
   float grazing = 1.0 - z;
   float fresnel = grazing * grazing;
   float glint = pow(max(0.0, dot(normal, halfVector)), 16.0);
@@ -291,7 +295,7 @@ function createWebGLRenderer(canvas) {
   gl.clearColor(0, 0, 0, 0);
 
   const uniforms = Object.fromEntries(
-    ['height', 'origin', 'radius', 'east', 'north', 'center', 'regionalLoaded', 'terrainEnabled', 'regionalBounds', 'detailZoom', 'haloWidth', 'centerU']
+    ['height', 'origin', 'radius', 'east', 'north', 'center', 'regionalLoaded', 'terrainEnabled', 'regionalBounds', 'detailZoom', 'haloWidth', 'centerU', 'eraTint']
       .map(name => [name, gl.getUniformLocation(program, name)]),
   );
   const buffer = gl.createBuffer();
@@ -363,6 +367,8 @@ function createWebGLRenderer(canvas) {
         canvas.style.clipPath = clip;
       }
       const { east, north, center } = basis(camera);
+      const { color: [red, green, blue], amount } = eraGrade(camera.era);
+      gl.uniform4f(uniforms.eraTint, red / 255, green / 255, blue / 255, amount);
       gl.viewport(0, 0, width, height);
       gl.uniform1f(uniforms.height, height);
       gl.uniform2f(uniforms.origin, x, y);
@@ -523,6 +529,9 @@ function createSoftwareRenderer(canvas, output) {
       regionalTerrain = imagePyramid(image);
     },
     draw(camera) {
+      const { color, amount } = eraGrade(camera.era);
+      const keep = 1 - amount;
+      const [tintR, tintG, tintB] = color.map(channel => channel * amount);
       const scale = Math.min(1, 800 / Math.max(camera.width, camera.height));
       const width = Math.max(1, Math.round(camera.width * scale));
       const height = Math.max(1, Math.round(camera.height * scale));
@@ -566,9 +575,9 @@ function createSoftwareRenderer(canvas, output) {
           const i = (row * width + column) * 4;
           const direction = lightX * x + lightY * normalY;
           const skyLight = Math.max(0, direction);
-          const hazeR = skyR + litSkyR * skyLight;
-          const hazeG = skyG + litSkyG * skyLight;
-          const hazeB = skyB + litSkyB * skyLight;
+          const hazeR = (skyR + litSkyR * skyLight) * keep + tintR;
+          const hazeG = (skyG + litSkyG * skyLight) * keep + tintG;
+          const hazeB = (skyB + litSkyB * skyLight) * keep + tintB;
           const coverage = edge ? 1 - smoothstep(((edge - 1) * pixelRadius + .75) / 1.3) : 1;
           let outerAir = 0;
           if (coverage < 1) {
@@ -631,14 +640,15 @@ function createSoftwareRenderer(canvas, output) {
           const atmosphere = fresnel * grazing * (.13 + .21 * skyLight);
           const surface = coverage === 1 ? 1 - atmosphere : coverage * (1 - atmosphere) / opacity;
           const air = 1 - surface;
-          const landWeight = land / 255 * surface * light;
+          const landWeight = land / 255 * surface;
+          const shadedLight = light * keep;
           const waterWeight = (1 - land / 255) * surface;
           pixels[i] = waterWeight * (waterR + litWaterR * illumination + glintR * glint + rimR * fresnel)
-            + landWeight * (landR + landRangeR * stone) + air * hazeR;
+            + landWeight * ((landR + landRangeR * stone) * shadedLight + tintR) + air * hazeR;
           pixels[i + 1] = waterWeight * (waterG + litWaterG * illumination + glintG * glint + rimG * fresnel)
-            + landWeight * (landG + landRangeG * stone) + air * hazeG;
+            + landWeight * ((landG + landRangeG * stone) * shadedLight + tintG) + air * hazeG;
           pixels[i + 2] = waterWeight * (waterB + litWaterB * illumination + glintB * glint + rimB * fresnel)
-            + landWeight * (landB + landRangeB * stone) + air * hazeB;
+            + landWeight * ((landB + landRangeB * stone) * shadedLight + tintB) + air * hazeB;
           pixels[i + 3] = 255 * opacity;
         }
       }
