@@ -113,7 +113,27 @@ a { color: inherit; text-underline-offset: .22em; }
 }
 .header-button:hover, .map-tools summary:hover, .zoom-tools button:hover { background: var(--glass-hover); }
 .header-button[aria-pressed="true"], .header-button[aria-expanded="true"], .map-disclosure[open] > summary { color: var(--accent); background: var(--glass-hover); }
-.compact-tools { display: none; }
+.compact-tools, .wide-tool, .tool-label { display: none; }
+@media (min-width: 741px) and (min-height: 501px) {
+  .masthead-actions .header-button:has(.tool-label) {
+    display: inline-flex;
+    gap: .38rem;
+    justify-content: center;
+    width: auto;
+    padding-inline: .72rem;
+    border-radius: 999px;
+  }
+  .tool-label { display: inline; font-size: .73rem; font-weight: 650; white-space: nowrap; }
+  .map-disclosure > summary:has(.tool-label) {
+    width: 3.65rem;
+    margin-inline: auto;
+    align-content: center;
+    gap: .1rem;
+    border-radius: .8rem;
+  }
+  .map-disclosure .tool-label { font-size: .61rem; }
+  .zoom-tools button { margin-inline: auto; }
+}
 
 .event-panel {
   align-self: center;
@@ -245,6 +265,7 @@ a { color: inherit; text-underline-offset: .22em; }
 .key-reference a + a::before { content: " · "; }
 .map-year-form { display: grid; grid-template-columns: minmax(3.6rem, 1fr) minmax(3.9rem, 5rem) auto auto; align-items: center; gap: .3rem; margin-bottom: .45rem; padding-bottom: .45rem; border-bottom: 1px solid var(--line); }
 .map-year-form label { min-height: 0; font-size: .79rem; }
+.map-popover .territory-scope { min-height: 2.75rem; padding-inline: .38rem; }
 .map-year-form :is(input, select, button) { min-width: 0; height: 2.2rem; padding: .26rem .4rem; border: 1px solid var(--line); border-radius: .32rem; background: #30302e; color: inherit; font-size: .8rem; }
 .map-year-form button:hover, .territory-entry:hover, .territory-entry[aria-current="true"] { background: var(--glass-hover); }
 #territory-list { margin: 0; padding: 0; list-style: none; }
@@ -365,19 +386,53 @@ kbd { padding: .05rem .28rem; border: 1px solid var(--line); border-radius: .25r
 }
 .river-opening {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
+  isolation: isolate;
   width: max-content;
   max-width: calc(100vw - 2 * var(--gutter));
   top: 41%;
   left: var(--gutter);
   transform: translateY(-50%);
-  padding: .75rem 1rem;
-  border-radius: .8rem;
-  background: #201c17e8;
+  padding: .5rem .85rem;
+  color: #202422;
+  text-align: center;
 }
-.river-opening h2 { margin: 0; font: 400 clamp(1.3rem, 4vw, 3rem)/1.1 var(--serif); }
-.river-opening p { margin: .35rem 0 0; color: var(--accent); }
-.river-opening button { min-width: 44px; min-height: 44px; padding: 0; text-decoration: underline; text-underline-offset: .2em; }
+.river-opening::before {
+  position: absolute;
+  z-index: -1;
+  inset: -1.55rem -2.75rem;
+  background: radial-gradient(ellipse, rgb(246 230 200 / .96) 22%, rgb(246 230 200 / .78) 48%, transparent 74%);
+  pointer-events: none;
+  content: "";
+}
+.river-opening h2 {
+  margin: 0;
+  font: 400 clamp(1.85rem, 4.2vw, 3.18rem)/1.04 var(--serif);
+  letter-spacing: -.038em;
+}
+.river-opening p {
+  min-height: 1.1rem;
+  margin: .1rem 0 .58rem;
+  color: #3c534c;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.river-opening button {
+  min-height: 44px;
+  padding: .4rem 1.08rem;
+  border: 1px solid #48665b;
+  border-radius: 999px;
+  color: #fff5e4;
+  background: #253e35;
+  box-shadow: inset 0 1px 0 #ffffff24, 0 3px 8px #1e34284d;
+  font-size: .79rem;
+  font-weight: 700;
+}
+.river-opening button:hover { background: #355449; }
+.river-opening button:active { box-shadow: inset 0 1px 5px #0005; }
+.river-opening button:focus-visible { outline-color: #253e35; }
 .atlas[data-river-phase="5"] #river-opening-caption { animation: opening-fade .46s ease both; }
 @keyframes opening-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (min-width: 741px) {
@@ -419,6 +474,7 @@ kbd { padding: .05rem .28rem; border: 1px solid var(--line); border-radius: .25r
   min-height: 44px;
   color: #f0c7a5;
 }
+.partition-note :is(a, button):focus:not(:focus-visible) { outline: none; }
 .partition-note button { display: block; min-width: 44px; min-height: 44px; padding: 0; text-decoration: underline; }
 @media (min-width: 741px) and (max-width: 1199px) and (min-height: 561px) {
   .event-panel[data-scene="harappa-city"] .event-preview {

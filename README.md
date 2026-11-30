@@ -28,5 +28,5 @@ The relief and rivers show present-day physical geography. Territory shading rec
 - **Follow a date.** Pick a dated era, scrub through its events, or play the chronology. Era events opens the current era’s searchable list. In Explore events, choose Sikh trail to browse its stops or follow them on the globe.
 - **Explore the five rivers.** Use Globe to place Panjab among the continents and oceans, then switch to Punjab for the river confluences, plains, and mountain ranges.
 - **Read beside the globe.** Open an entry to bring its location into focus beside the desktop reader. On phones, the entry opens in a full-screen reader with a **Show on globe** action.
-- **Compare territories.** Enter a year in the Territory key, or choose a territory to center it at the current zoom. The key links to the sources behind that map.
+- **Compare territories.** Open Territory and turn on **All dated territories** to show the borders available for the current map year. Entering a year turns this on automatically. Choose a territory to center it at the current zoom. The key links to the sources behind that map.
 

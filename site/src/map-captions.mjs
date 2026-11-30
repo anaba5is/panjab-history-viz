@@ -1,7 +1,9 @@
 import { labelKey, mapLabelBudget, placeMapLabels } from './map-label-layout.mjs';
-import { territoryCaption } from './territory-labels.mjs';
+import { positionAreaCallout, positionAreaCaption, territoryCaption } from './territory-labels.mjs';
 
 const waterways = new Set(['Jhelum', 'Chenab', 'Ravi', 'Beas', 'Sutlej']);
+const coreProvinces = new Set(['punjab-india', 'punjab-pakistan', 'punjab-before-1966', 'west-punjab',
+  'haryana', 'himachal-pradesh', 'chandigarh']);
 const shortOpeningAnchors = { Ravi: [74.552, 31.829], Sutlej: [78.931, 31.671] };
 const localContext = {
   'harappa-city': { rivers: ['Ravi'], townBudget: 1 },
@@ -15,7 +17,7 @@ const localContext = {
   'punjab-annexed': { rivers: ['Ravi', 'Sutlej'], townBudget: 0, includeTerritories: true },
   'ranjit-singh-lahore': { rivers: ['Ravi', 'Sutlej'], townBudget: 0, includeTerritories: true, comparison: true },
 };
-const hud = '#event-panel, #chronology, #map-tools, .masthead-actions, .brand, dialog[open], .maplibregl-ctrl, #partition-note, #return-to-story-date';
+const hud = '#event-panel, #chronology, #map-tools, .masthead-actions, .brand, dialog[open], .map-disclosure[open] .map-popover, .maplibregl-ctrl, #partition-note, #return-to-story-date';
 
 function ringContains([longitude, latitude], ring) {
   let inside = false;
@@ -32,6 +34,65 @@ function territoryContains(box, polygons, map) {
     .map(point => map.unproject(point).toArray());
   return polygons.some(([outer, ...holes]) =>
     corners.every(corner => ringContains(corner, outer) && !holes.some(hole => ringContains(corner, hole))));
+}
+
+const extentCache = new WeakMap();
+
+function outlineExtent(ring) {
+  if (extentCache.has(ring)) return extentCache.get(ring);
+  const extent = {
+    west: Infinity, south: Infinity, east: -Infinity, north: -Infinity,
+  };
+  for (const [lon, lat] of ring) {
+    extent.west = Math.min(extent.west, lon);
+    extent.south = Math.min(extent.south, lat);
+    extent.east = Math.max(extent.east, lon);
+    extent.north = Math.max(extent.north, lat);
+  }
+  extentCache.set(ring, extent);
+  return extent;
+}
+
+function areaPlacement(map, polygons, bounds, viewport, anchor, metrics, room, callout) {
+  const boxes = [];
+  for (const [outline] of polygons) {
+    const extent = outlineExtent(outline);
+    if (extent.east < bounds.getWest() || extent.west > bounds.getEast()
+      || extent.north < bounds.getSouth() || extent.south > bounds.getNorth()) continue;
+    let left = Infinity;
+    let top = Infinity;
+    let right = -Infinity;
+    let bottom = -Infinity;
+    for (const point of outline) {
+      const { x, y } = map.project(point);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      left = Math.min(left, x);
+      top = Math.min(top, y);
+      right = Math.max(right, x);
+      bottom = Math.max(bottom, y);
+    }
+    const box = { left: Math.max(left, 5), right: Math.min(right, viewport.width - 5),
+      top: Math.max(top, 5), bottom: Math.min(bottom, viewport.height - 5) };
+    if (box.left < box.right && box.top < box.bottom) boxes.push(box);
+  }
+  if (!boxes.length) return;
+  const contains = (x, y) => {
+    const point = map.unproject([x, y]).toArray();
+    return polygons.some(([outline, ...holes]) => ringContains(point, outline) && !holes.some(hole => ringContains(point, hole)));
+  };
+  return positionAreaCaption(anchor, boxes, metrics, room, contains)
+    ?? (callout ? positionAreaCallout(anchor, boxes, metrics, room, contains) : undefined);
+}
+
+function drawCallout(leader, { x, y, caption, dot }) {
+  leader.hidden = !dot || !caption;
+  if (leader.hidden) return;
+  const dx = Math.max(caption.left, Math.min(x, caption.right)) - x;
+  const dy = Math.max(caption.top, Math.min(y, caption.bottom)) - y;
+  leader.style.left = x + 'px';
+  leader.style.top = y + 'px';
+  leader.style.width = Math.hypot(dx, dy) + 'px';
+  leader.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
 }
 
 function contextRank(feature, event) {
@@ -60,6 +121,7 @@ export function createMapCaptions(view, host, map, { onSelect, onTerritorySelect
     caption.dataset.labelKind = kind;
     caption.dataset.labelSource = candidate.source ?? '';
     caption.textContent = name;
+    if (candidate.territoryId) caption.dataset.territoryId = candidate.territoryId;
     if (candidate.wrap) {
       if (candidate.wrap === 'min-content') caption.style.width = 'min-content';
       else caption.style.maxWidth = candidate.wrap;
@@ -68,6 +130,7 @@ export function createMapCaptions(view, host, map, { onSelect, onTerritorySelect
     }
     let dot;
     let target;
+    let leader;
     if (active) {
       target = document.createElement('button');
       target.type = 'button';
@@ -83,12 +146,18 @@ export function createMapCaptions(view, host, map, { onSelect, onTerritorySelect
       dot.className = 'atlas-ml-pin-dot';
       target.append(dot);
       node.append(target);
-    } else if (pinned && candidate.source !== 'journey') {
+    } else if ((pinned || selectTerritory) && candidate.source !== 'journey') {
       dot = document.createElement(selectTerritory ? 'button' : 'span');
       target = dot;
       dot.className = 'atlas-label-dot';
       dot.dataset.mapDot = '';
       if (selectTerritory) {
+        if (!pinned) {
+          leader = document.createElement('span');
+          leader.className = 'atlas-label-leader';
+          leader.hidden = true;
+          node.append(leader);
+        }
         dot.type = 'button';
         dot.setAttribute('aria-label', name);
         dot.addEventListener('click', click => {
@@ -102,12 +171,12 @@ export function createMapCaptions(view, host, map, { onSelect, onTerritorySelect
     node.style.visibility = 'hidden';
     plane.append(node);
     const bounds = caption.getBoundingClientRect();
-    const result = { node, target, caption, width: bounds.width, height: bounds.height };
+    const result = { node, target, caption, leader, width: bounds.width, height: bounds.height };
     entries.set(key, result);
     return result;
   }
 
-  function render({ event, year, records, reference, settings, mode, openingNames, route }) {
+  function render({ event, year, records, reference, settings, mode, openingNames, route, allTerritories, focused }) {
     if (!event) return;
     const visible = new Set();
     const candidates = [];
@@ -121,22 +190,30 @@ export function createMapCaptions(view, host, map, { onSelect, onTerritorySelect
     const reorganisation = event.id === 'punjabi-suba' && (year === 1961 || year === 1966) && !globe;
     const zoom = map.getZoom();
     const mapBounds = map.getBounds();
+    const mapBox = host.getBoundingClientRect();
 
     function push(key, name, kind, coordinates, details = {}) {
-      if (!mapBounds.contains(coordinates)) return;
+      const inBounds = mapBounds.contains(coordinates);
+      if (!inBounds && !details.placeArea) return;
       const point = map.project(coordinates);
-      if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) return;
+      const finite = Number.isFinite(point.x) && Number.isFinite(point.y);
+      if (!finite && !details.placeArea) return;
       const input = { key, name, kind, x: point.x, y: point.y, ...details };
       const label = entry(input);
       const radians = (input.angle ?? 0) * Math.PI / 180;
       const cos = Math.abs(Math.cos(radians));
       const sin = Math.abs(Math.sin(radians));
       candidates.push({ ...input, width: label.width * cos + label.height * sin,
-        height: label.width * sin + label.height * cos, label });
+        height: label.width * sin + label.height * cos, label,
+        ...(input.placeArea && { placeArea: room => input.placeArea(finite ? { x: point.x, y: point.y, visible: inBounds } : undefined,
+          { width: label.width + 4, height: label.height + 3 }, room) }),
+      });
     }
 
     function addTerritory(record) {
       const text = territoryCaption(record);
+      const name = territoryNameCounts.get(text.title) > 1 ? record.name : text.title;
+      const selected = record.id === focused;
       const himachal = reorganisation && record.id === 'himachal-pradesh';
       const confederacy = record.id === 'sikh-confederacy';
       const empire = record.id === 'sikh-empire' && event.era === 'empire';
@@ -155,18 +232,30 @@ export function createMapCaptions(view, host, map, { onSelect, onTerritorySelect
       if (confederacy && lahoreTract && host.clientWidth <= 740) alternatives.unshift([75.75, 30.75], [75.75, 30.7]);
       if (compactEmpire) alternatives.unshift([73.7, 32.1], [73.75, 32.05]);
       const supportingExtent = confederacy || empire || datedLahore || annexation;
-      const kind = text.format === 'power' && !supportingExtent ? 'major' : 'area';
+      const kind = allTerritories && text.format === 'province' ? 'province'
+        : text.format === 'power' && !supportingExtent ? 'major' : 'area';
+      const wrap = himachal || record.id === 'himachal-pradesh' && allTerritories ? '4.75rem'
+        : kind === 'province' ? '7rem' : confederacy || empire || datedLahore ? 'min-content' : undefined;
       const leadWithAlternatives = (confederacy && lahoreTract) || ghaznavidLahore || compactEmpire;
       const anchors = leadWithAlternatives ? [...alternatives, record.label] : [record.label, ...alternatives];
+      const territoryId = record.id;
+      const canSearch = !text.point && (allTerritories || selected || reorganisation);
+      const canCallout = selected || (allTerritories || reorganisation) && !globe && record.kind === 'province';
+      const key = ['territory', territoryId, kind, wrap, name, canCallout].join(':');
       for (const anchor of anchors) {
-        push('territory:' + record.id + ':' + text.title, text.title, kind, anchor, {
+        push(key, name, kind, anchor, {
           pinned: text.point,
           source: 'territory',
-          wrap: himachal ? '4.75rem' : confederacy || empire || datedLahore ? 'min-content' : undefined,
-          selectTerritory: text.point ? record.id : undefined,
+          wrap, territoryId,
+          selectTerritory: text.point || canCallout ? territoryId : undefined,
           acceptBox: text.point ? undefined : box => territoryContains(box, record.polygons, map),
         });
       }
+      if (canSearch) push(key, name, kind, record.label, {
+        source: 'territory', wrap, territoryId,
+        selectTerritory: canCallout ? territoryId : undefined,
+        placeArea: (anchor, metrics, room) => areaPlacement(map, record.polygons, mapBounds, mapBox, anchor, metrics, room, canCallout),
+      });
     }
 
     const ending = route.length > 0;
@@ -183,13 +272,25 @@ export function createMapCaptions(view, host, map, { onSelect, onTerritorySelect
       active: true, pinned: true, selectEvent: event, side: leftCaption ? 'left' : 'right',
     });
     const shortAnandpur = event.id === 'khalsa-founded' && host.clientHeight < 500 && mode !== 'territory';
-    const territoryLabels = settings.history && !globe && !openingNames && !ending && (!focus || focus.includeTerritories)
-      ? records.filter(item => item.emphasis !== 'context' && !(shortAnandpur && item.id === 'kahlur'))
-        .sort((a, b) => territoryCaption(a).priority - territoryCaption(b).priority)
+    const showStoryLabels = !globe && !ending;
+    const territoryLabels = settings.history && !openingNames && (allTerritories || showStoryLabels)
+      ? records.filter(record => (allTerritories && (!globe || record.kind === 'polity')) || record.id === focused
+        || (showStoryLabels && record.emphasis !== 'context' && (!focus || focus.includeTerritories)
+          && !(shortAnandpur && record.id === 'kahlur')))
+        .sort((a, b) => Number(b.id === focused) - Number(a.id === focused)
+          || (allTerritories ? Number(coreProvinces.has(b.id)) - Number(coreProvinces.has(a.id))
+            || Number(b.kind === 'province') - Number(a.kind === 'province') : 0)
+          || territoryCaption(a).priority - territoryCaption(b).priority)
       : [];
+    const territoryNameCounts = new Map();
+    for (const record of territoryLabels) {
+      const { title } = territoryCaption(record);
+      territoryNameCounts.set(title, (territoryNameCounts.get(title) ?? 0) + 1);
+    }
     const preferredId = lahoreTract ? 'sikh-confederacy' : event.era === 'empire' ? 'sikh-empire' : null;
-    const preferredExtent = territoryLabels.find(record => record.id === preferredId);
-    if (preferredExtent) addTerritory(preferredExtent);
+    const priorityExtents = territoryLabels.filter(record => allTerritories
+      || record.id === focused || record.id === preferredId);
+    for (const record of priorityExtents) addTerritory(record);
     if (focus?.counterpart && settings.places && !ending) {
       const city = reference.features.find(feature => feature.properties.type === 'town'
         && feature.properties.name === focus.counterpart);
@@ -227,7 +328,7 @@ export function createMapCaptions(view, host, map, { onSelect, onTerritorySelect
       }
     }
     for (const record of territoryLabels) {
-      if (record !== preferredExtent) addTerritory(record);
+      if (!priorityExtents.includes(record)) addTerritory(record);
     }
     if (settings.places && !globe && !openingNames && !ending && !focus && !lahoreTract && !partition && !reorganisation) {
       for (const feature of reference?.features ?? []) {
@@ -235,7 +336,6 @@ export function createMapCaptions(view, host, map, { onSelect, onTerritorySelect
           feature.properties.name, 'range', feature.geometry.coordinates, { angle: feature.properties.angle });
       }
     }
-    const mapBox = host.getBoundingClientRect();
     const exclusions = [...host.parentElement.querySelectorAll(hud + ', #river-opening')].flatMap(element => {
       if (!element.getClientRects().length || getComputedStyle(element).visibility === 'hidden') return [];
       const box = element.getBoundingClientRect();
@@ -247,14 +347,17 @@ export function createMapCaptions(view, host, map, { onSelect, onTerritorySelect
       categoryLimits: { town: focus?.townBudget ?? (lahoreTract ? 2 : zoom < 5 ? 3 : 6), river: zoom < 5 ? 6 : 7 },
     });
     for (const item of placements) {
-      const { node, target, caption } = item.label;
+      const { node, target, caption, leader } = item.label;
       const selection = item.active ? target : node;
       selection.dataset.nameKey = labelKey(item.name);
       node.style.visibility = '';
       if (target) {
+        if (!item.dot && target === document.activeElement) map.getCanvas().focus({ preventScroll: true });
+        target.hidden = !item.dot;
         target.style.left = item.x + 'px';
         target.style.top = item.y + 'px';
       }
+      if (leader) drawCallout(leader, item);
       if (item.caption) {
         caption.hidden = false;
         caption.style.left = (item.caption.left + item.caption.right - item.label.width) / 2 + 'px';

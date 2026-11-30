@@ -1,0 +1,21 @@
+// Keep neighboring subdivisions distinct and use the same colors in the key and both maps.
+export const provinceColors = {
+  'punjab-india': '#6f8954',
+  'punjab-before-1966': '#598374',
+  'punjab-pakistan': '#4a8097',
+  'west-punjab': '#4a8097',
+  haryana: '#b76f56',
+  'himachal-pradesh': '#8173a6',
+  chandigarh: '#a34236',
+  rajasthan: '#ad843e',
+  delhi: '#a55573',
+  'uttar-pradesh': '#7d8b9d',
+  uttaranchal: '#6d927d',
+  uttarakhand: '#6d927d',
+  sindh: '#67917a',
+  balochistan: '#a47d6d',
+  'khyber-pakhtunkhwa': '#85885b',
+  'north-west-frontier-modern': '#85885b',
+  fata: '#a67d5d',
+  'kashmir-disputed': '#797278',
+};

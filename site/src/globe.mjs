@@ -20,12 +20,12 @@ const RELIEF_LIGHT = .96;
 const SHADE = {
   air: [87, 105, 115],
   airLight: [40, 37, 32],
-  water: [18, 28, 38],
+  water: [16, 30, 45],
   waterLight: [11, 17, 21],
   waterGlint: [10, 14, 16],
   waterRim: [9, 16, 20],
-  stone: [57, 49, 40],
-  stoneLight: [176, 160, 130],
+  stone: [59, 53, 43],
+  stoneLight: [178, 167, 142],
 };
 
 const shaderColor = values => `vec3(${values.map(channel => (channel / 255).toFixed(6)).join(', ')})`;

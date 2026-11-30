@@ -36,14 +36,14 @@ export function createPartitionScene(map, atlas, refresh, announce) {
     map.getSource('partition-award').setData(lineFeature(grow(path, fraction)));
   }
 
-  function finish() {
+  function finish({ restoreFocus = true } = {}) {
     const wasPlaying = !skip.hidden;
     cancelAnimationFrame(frameId);
     if (active) {
       draw(1);
       if (wasPlaying) announce('The 1947 award line is shown between Lahore and Amritsar.');
     }
-    if (active && skip === document.activeElement) note.querySelector('a').focus({ preventScroll:true });
+    if (restoreFocus && active && skip === document.activeElement) note.querySelector('a').focus({ preventScroll:true });
     skip.hidden = true;
     refresh();
   }
@@ -77,7 +77,7 @@ export function createPartitionScene(map, atlas, refresh, announce) {
     }
     frameId = requestAnimationFrame(tick);
   }
-  skip.addEventListener('click', finish);
+  skip.addEventListener('click', event => finish({ restoreFocus: !event.detail }));
   return {
     render,
     skip() {

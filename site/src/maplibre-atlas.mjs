@@ -67,6 +67,7 @@ export async function createMapLibreAtlas(host, { onSelect, onCameraChange, onIn
   let records = [];
   let sceneRecords = [];
   let opening = false;
+  let allTerritories = false;
   let year;
   let focused;
   let empireFade = 0;
@@ -189,16 +190,16 @@ export async function createMapLibreAtlas(host, { onSelect, onCameraChange, onIn
       center = [74.97, 31.62];
       zoom = mobile ? 5.55 : 5.82;
       pitch = 9;
-      if (!mobile && host.clientHeight < 500) box.bottom += host.clientHeight * .06;
+      if (!mobile && host.clientHeight < 500) box.bottom += host.clientHeight * .115;
     } else if (event?.id === 'punjabi-suba') {
       center = [75.85, 30.44];
       const short = host.clientHeight < 500;
       const tablet = !mobile && !short && host.clientWidth < 1200;
       zoom = Math.min(mobile ? 5.4 : tablet ? 5.94 : 6.05, (short ? 4.9 : 5.25) + Math.log2(host.clientHeight / 390));
       pitch = 0;
-      if (tablet) box.left = host.clientWidth * .28;
+      if (tablet) box.left = host.clientWidth * .27;
       if (short && !mobile) {
-        zoom -= .12;
+        zoom -= .24;
         box.top = 0;
         box.bottom = 0;
       }
@@ -250,7 +251,7 @@ export async function createMapLibreAtlas(host, { onSelect, onCameraChange, onIn
     visible('river-focus', settings.rivers);
     visible('railway-link', settings.places);
     visible('borders', settings.borders && year >= 1947);
-    for (const id of historyLayers) visible(id, settings.history && !route.length);
+    for (const id of historyLayers) visible(id, settings.history && (allTerritories || !route.length));
     syncTerrain();
   }
 
@@ -277,8 +278,8 @@ export async function createMapLibreAtlas(host, { onSelect, onCameraChange, onIn
   }
 
   function updateTerritories() {
-    sceneRecords = visibleTerritories(records, event, { opening, year, focused });
-    map.getSource('territories').setData(reliefTerritories(sceneRecords));
+    sceneRecords = visibleTerritories(records, event, { opening, year, focused, allTerritories });
+    map.getSource('territories').setData(reliefTerritories(sceneRecords, { allTerritories }));
     map.setFilter('river-focus', ['==', ['get', 'name'], event?.id === 'harappa-city' ? 'Ravi' : '']);
     map.setFilter('territory-selected', ['==', ['get', 'id'], focused ?? '']);
     partitionScene.render(!route.length && event?.id === 'partition-punjab' && year === 1947);
@@ -320,7 +321,7 @@ export async function createMapLibreAtlas(host, { onSelect, onCameraChange, onIn
 
   function updateCaptions() {
     if (!loaded) return;
-    captions.render({ event, year, records: sceneRecords, reference, settings, mode,
+    captions.render({ event, year, records: sceneRecords, reference, settings, mode, allTerritories, focused,
       openingNames: riverOpening.active ? riverOpening.names : null, route });
     const center = map.getCenter();
     view.dataset.camera = [center.lng, center.lat, map.getZoom()].map(value => value.toFixed(4)).join(' ');
@@ -382,7 +383,7 @@ export async function createMapLibreAtlas(host, { onSelect, onCameraChange, onIn
     onInteract();
   });
   map.on('click', click => {
-    if (!loaded || !settings.history || route.length) return;
+    if (!loaded || !settings.history || (route.length && !allTerritories)) return;
     const hit = map.queryRenderedFeatures(click.point, {
       layers: ['territories-fill'],
     })[0];
@@ -414,11 +415,14 @@ export async function createMapLibreAtlas(host, { onSelect, onCameraChange, onIn
 
   return {
     surface,
-    update({ event: next, layers, year: date, overview, introduce, preserveZoom, followStory, followPlayback, cinematic }) {
+    update({ event: next, layers, year: date, overview, introduce, preserveZoom, followStory, followPlayback,
+      cinematic, allTerritories: showAll = false }) {
       const first = !event;
       const changed = next !== event;
       if (changed && !first && riverOpening.active) riverOpening.stop();
       const rebuilt = date !== year;
+      const coverageChanged = allTerritories !== showAll;
+      allTerritories = showAll;
       const previousEmpire = rebuilt && event?.era === 'empire' && next.era === 'empire'
         ? records.find(record => record.id === 'sikh-empire') : undefined;
       event = next;
@@ -438,7 +442,7 @@ export async function createMapLibreAtlas(host, { onSelect, onCameraChange, onIn
         }
         showLayers();
         updateGrade();
-        if (rebuilt || changed) updateTerritories();
+        if (rebuilt || changed || coverageChanged) updateTerritories();
         scheduleCaptions();
       }
       if (!changed) return;

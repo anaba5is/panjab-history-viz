@@ -6,7 +6,6 @@ import { createHistoryGuide } from './history-guide.mjs';
 import { renderIcon } from './icons.mjs';
 import { createJourneyControls } from './journey-controls.mjs';
 import { createMapLibrary } from './map-library.mjs';
-import { createMap } from './map.mjs';
 import { createMapLibreAtlas } from './maplibre-atlas.mjs';
 import { createTimeline } from './timeline.mjs';
 
@@ -22,6 +21,7 @@ const historyButton = element('open-history');
 const layerControl = element('layers');
 const territoryKey = element('territories');
 const territoryList = element('territory-list');
+const territoryScope = element('all-territories');
 const yearInput = element('map-year');
 const calendarEra = element('map-era');
 const reorganisationControl = element('compare-reorganisation');
@@ -160,9 +160,10 @@ const mapOptions = {
   },
 };
 const mapHost = element('map');
-const map = await createMapLibreAtlas(mapHost, mapOptions).catch(error => {
+const map = await createMapLibreAtlas(mapHost, mapOptions).catch(async error => {
   console.warn('MapLibre could not start. Using the atlas globe fallback.', error);
   mapHost.replaceChildren();
+  const { createMap } = await import('./map.mjs');
   return createMap(mapHost, mapOptions);
 });
 const mapSurface = map.surface ?? mapHost.querySelector('.atlas-map-svg');
@@ -184,6 +185,7 @@ function sideReaderOpen() {
 function updateMap(eraEvents = activeEvents().filter(event => event.era === selected.era), { overview, preserveZoom, cinematic } = {}) {
   map.update({
     event: selected, events: eraEvents, layers, year: mapYear ?? selected.year,
+    allTerritories: territoryScope.checked,
     followPlayback: playback !== null, followStory: sideReaderOpen(), overview, introduce: overview && !location.hash, preserveZoom, cinematic,
   });
   mapContext = map.getContext();
@@ -285,14 +287,17 @@ function selectTerritory(id, { reveal = false } = {}) {
     if (getComputedStyle(mapToolsToggle).display !== 'none') setCompactTools(true);
     territoryKey.open = true;
   }
-  if (!layers.history) {
-    layers.history = true;
-    layerControl.querySelector('[name="history"]').checked = true;
-    updateMap();
-  }
+  if (enableTerritories()) updateMap();
   selectedTerritory = territory.id;
   renderTerritoryDetail();
   map.focusTerritory(territory.id);
+}
+
+function enableTerritories() {
+  if (layers.history) return false;
+  layers.history = true;
+  layerControl.querySelector('[name="history"]').checked = true;
+  return true;
 }
 
 function updateMapYearLimit() {
@@ -699,10 +704,10 @@ historyDialog.addEventListener('close', () => {
   syncStoryPresentation();
 });
 
-function openIndex(opener, era) {
+function openIndex(opener, era, filterTrail = trailEnabled) {
   stopPlayback();
   historyGuide.close();
-  eventBrowser.open(opener, trailEnabled, era);
+  eventBrowser.open(opener, trailEnabled, era, filterTrail);
 }
 
 function setSikhTrail(enabled) {
@@ -749,6 +754,8 @@ element('reset-map').addEventListener('click', () => map.reset());
 element('world-view').addEventListener('click', () => map.showGlobe());
 element('region-view').addEventListener('click', () => map.focusRegion());
 element('browse').addEventListener('click', event => openIndex(event.currentTarget));
+element('browse-sikh').addEventListener('click', event => openIndex(event.currentTarget, undefined, true));
+element('history-toolbar').addEventListener('click', event => openHistory({ tab: 'chapters' }, event.currentTarget));
 historyButton.addEventListener('click', () => {
   openHistory({ tab: 'chapters', id: selected.era }, historyButton);
 });
@@ -824,10 +831,17 @@ territoryList.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (button) selectTerritory(button.value);
 });
+territoryScope.addEventListener('change', () => {
+  stopPlayback();
+  if (territoryScope.checked) enableTerritories();
+  updateMap();
+});
 calendarEra.addEventListener('change', updateMapYearLimit);
 element('map-year-form').addEventListener('submit', event => {
   event.preventDefault();
   stopPlayback();
+  territoryScope.checked = true;
+  enableTerritories();
   setMapYear(yearInput.valueAsNumber * (calendarEra.value === 'bce' ? -1 : 1));
 });
 reorganisationControl.addEventListener('click', () => {

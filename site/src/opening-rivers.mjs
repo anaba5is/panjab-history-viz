@@ -13,10 +13,11 @@ export function openingRiverSequence(map, host, rivers, refresh, announce) {
   const caption = panel.querySelector('#river-opening-caption');
   const skip = panel.querySelector('button');
   const controls = atlas.querySelectorAll('#chronology, #event-panel, .masthead-actions, #map-tools');
-  const paths = new Map(rivers.filter(record => sequence.includes(record.name))
-    .map(record => [record.name, record.lines.filter(line => line.length > 1).map(prepareLine)]));
   const source = () => map.getSource('opening-water');
 
+  let paths;
+  let lastPaintedPhase;
+  let lastProgress;
   let animation = 0;
   let started = 0;
   let phaseStarted = 0;
@@ -46,21 +47,26 @@ export function openingRiverSequence(map, host, rivers, refresh, announce) {
   }
 
   function paint(phase, elapsed) {
-    introduced = sequence.slice(0, phase + 1);
-    if (atlas.dataset.riverPhase !== String(phase)) {
+    const progress = phase === sequence.length ? 1 : Math.min(1, Math.max(.002, (elapsed - phase * interval) / (interval * .84)));
+    if (phase === lastPaintedPhase && progress === lastProgress) return;
+    const phaseChanged = phase !== lastPaintedPhase;
+    lastPaintedPhase = phase;
+    lastProgress = progress;
+    if (phaseChanged) {
+      introduced = sequence.slice(0, phase + 1);
       atlas.dataset.riverPhase = String(phase);
       caption.textContent = sequence[phase] ?? 'Panj-āb · five waters';
+      refresh();
     }
     const features = introduced.map((name, index) => ({
       type: 'Feature',
       properties: { name },
       geometry: {
         type: 'MultiLineString',
-        coordinates: (paths.get(name) ?? []).map(line => grow(line, Math.max(.002, (elapsed - index * interval) / (interval * .84)))),
+        coordinates: (paths.get(name) ?? []).map(line => grow(line, index < phase ? 1 : progress)),
       },
     }));
     source().setData({ type: 'FeatureCollection', features });
-    refresh();
   }
 
   function tick(now) {
@@ -90,6 +96,9 @@ export function openingRiverSequence(map, host, rivers, refresh, announce) {
 
   function start() {
     if (running) return;
+    paths ??= new Map(rivers.filter(record => sequence.includes(record.name))
+      .map(record => [record.name, record.lines.filter(line => line.length > 1).map(prepareLine)]));
+    lastPaintedPhase = undefined;
     running = true;
     started = performance.now();
     phaseStarted = started;

@@ -262,6 +262,7 @@
   letter-spacing: .055em;
 }
 .atlas-label-plane [data-label-kind="area"] { font: 500 15px/1.08 var(--serif); }
+.atlas-label-plane [data-label-kind="province"] { font-size: 12px; font-weight: 650; }
 .atlas-maplibre:is([data-scene="misls-take-lahore"], [data-scene="ranjit-singh-lahore"]) .atlas-label-plane [data-label-kind="area"] { font-size: 13px; }
 @media (max-width: 740px), (max-height: 500px) {
   .atlas-maplibre[data-scene="ranjit-singh-lahore"] .atlas-label-plane [data-label-source="territory"] {
@@ -288,6 +289,12 @@
 .atlas-label-plane [data-label-kind="active"] {
   font-size: 13px;
   color: #79410f;
+}
+.atlas-label-plane .atlas-label-leader {
+  position: absolute;
+  height: 1px;
+  background: #615c49;
+  transform-origin: left center;
 }
 .atlas-label-plane .atlas-label-dot {
   display: block;

@@ -1,5 +1,6 @@
 import { landforms, riverNames, settlements, worldLabels } from './data/map-labels.mjs';
 import { eraGrade } from './era-grade.mjs';
+import { provinceColors } from './territory-colors.mjs';
 
 const WORLD = [-180, -90, 180, 90];
 const REGIONAL = [59, 21, 93, 42];
@@ -8,17 +9,13 @@ const TILE_SIZE = 256;
 const PROTOCOL = 'panjabrelief';
 const EMPTY = { type: 'FeatureCollection', features: [] };
 export const terrainStyle = { source: 'terrain', exaggeration: 1.24 };
-const water = [37, 58, 65];
-const shadow = [96, 79, 58];
-const light = [222, 204, 173];
+const water = [28, 51, 68];
+const shadow = [101, 92, 72];
+const light = [225, 215, 190];
 const reliefRiverNames = new Set(['Indus', 'Jhelum', 'Chenab', 'Ravi', 'Beas', 'Sutlej', 'Panjnad']);
 const reliefTerritoryColors = {
   western: '#a46c54', eastern: '#5c8675', sikh: '#b18a51', colonial: '#788bab',
   modern: '#6b9388', context: '#817997', cultural: '#90966e',
-};
-const reorganisationColors = {
-  'punjab-before-1966': '#6b8574', 'punjab-india': '#648475', haryana: '#aa764a',
-  'himachal-pradesh': '#756c9a', chandigarh: '#9b5c38',
 };
 const primaryRivers = ['in', ['get', 'name'], ['literal', [...reliefRiverNames]]];
 const fiveRivers = ['in', ['get', 'name'], ['literal', ['Jhelum', 'Chenab', 'Ravi', 'Beas', 'Sutlej']]];
@@ -26,12 +23,17 @@ const boundaryFilter = disputed => ['all', ['==', ['geometry-type'], 'Polygon'],
   [disputed ? '==' : '!=', ['get', 'kind'], 'disputed']];
 const empire = ['==', ['get', 'id'], 'sikh-empire'];
 const supporting = ['==', ['get', 'emphasis'], 'supporting'];
+const overview = ['==', ['get', 'emphasis'], 'overview'];
+const province = ['==', ['get', 'kind'], 'province'];
+const territoryOrder = ['coalesce', ['get', 'order'], 0];
 export const empirePaint = { fill: .35, line: .92 };
 export const territoryPaint = {
   fill: (empireOpacity = empirePaint.fill) => ['case', ['==', ['get', 'emphasis'], 'context'], 0,
+    overview, ['case', province, .31, .075],
     supporting, .125,
     empire, empireOpacity, ['==', ['get', 'kind'], 'disputed'], .10, .19],
   line: (empireOpacity = empirePaint.line) => ['case', ['==', ['get', 'emphasis'], 'context'], .24,
+    overview, ['case', province, .91, .68],
     supporting, .78,
     empire, empireOpacity, .76],
 };
@@ -58,6 +60,7 @@ function loadImage(url) {
 }
 
 function colorRelief(image, { feather = false, shaded = true } = {}) {
+  const contrast = feather ? 1.34 : 1.23;
   const { width, height } = image;
   const canvas = new OffscreenCanvas(width, height);
   const context = canvas.getContext('2d', { willReadFrequently: true });
@@ -66,7 +69,7 @@ function colorRelief(image, { feather = false, shaded = true } = {}) {
   const { data } = pixels;
   for (let i = 0; i < data.length; i += 4) {
     const land = data[i + 3] / 255;
-    const tone = shaded ? Math.max(0, Math.min(1, .8 + (data[i] / 255 - .8) * 1.23)) : .8;
+    const tone = shaded ? Math.max(0, Math.min(1, .8 + (data[i] / 255 - .8) * contrast)) : .8;
     for (let channel = 0; channel < 3; channel++) {
       const ground = shadow[channel] + (light[channel] - shadow[channel]) * tone;
       data[i + channel] = water[channel] + land * (ground - water[channel]);
@@ -130,7 +133,7 @@ function registerTiles(maplibre, worldImage, regionalImage) {
     const context = canvas.getContext('2d');
     const dem = url.hostname === 'dem';
     if (dem) {
-      elevation ??= loadImage(new URL('../assets/maplibre/panjab-dem.png', import.meta.url)).catch(error => {
+      elevation ??= loadImage(new URL('../assets/maplibre/panjab-dem.webp', import.meta.url)).catch(error => {
         elevation = undefined;
         throw error;
       });
@@ -238,13 +241,18 @@ export function basemapStyle() {
       {
         id: 'territories-fill', type: 'fill', source: 'territories',
         filter: ['==', ['geometry-type'], 'Polygon'],
+        layout: { 'fill-sort-key': territoryOrder },
         paint: { 'fill-color': ['get', 'wash'], 'fill-opacity': territoryPaint.fill() },
       },
       {
         id: 'territories-line', type: 'line', source: 'territories',
         filter: boundaryFilter(false),
-        paint: { 'line-color': ['get', 'wash'], 'line-width': ['case', supporting, 1.25, empire, 1, .7],
-          'line-opacity': territoryPaint.line() },
+        layout: { 'line-sort-key': territoryOrder },
+        paint: {
+          'line-color': ['case', overview, ['case', province, '#414d47', '#635b4d'], ['get', 'wash']],
+          'line-width': ['case', overview, ['case', province, 1.35, 1], supporting, 1.25, empire, 1, .7],
+          'line-opacity': territoryPaint.line(),
+        },
       },
       {
         id: 'territories-disputed', type: 'line', source: 'territories', filter: boundaryFilter(true),
@@ -277,14 +285,16 @@ export function basemapStyle() {
       },
       {
         id: 'river-glow', type: 'line', source: 'rivers', minzoom: 3.1, filter: fiveRivers,
-        paint: { 'line-color': '#b7ded8', 'line-width': 4.1, 'line-opacity': .28, 'line-blur': 1.65 },
+        paint: { 'line-color': '#c2e1eb', 'line-width': 4.1, 'line-opacity': .34, 'line-blur': 1.65 },
       },
       {
         id: 'rivers', type: 'line', source: 'rivers', minzoom: 3.1,
         layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: {
-          'line-color': ['case', fiveRivers, '#356b76', '#4b7680'], 'line-opacity': ['case', primaryRivers, .92, .34],
-          'line-width': ['case', fiveRivers, 1.75, primaryRivers, 1.15, .65],
+          'line-color': ['case', fiveRivers, '#2e6680', '#4c7687'], 'line-opacity': ['case', primaryRivers, .92, .34],
+          'line-width': ['interpolate', ['linear'], ['zoom'],
+            3.1, ['case', fiveRivers, 1.75, primaryRivers, 1.15, .65],
+            6, ['case', fiveRivers, 1.95, primaryRivers, 1.3, .65]],
         },
       },
       {
@@ -337,14 +347,36 @@ function coordinateGrid() {
   return { type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: lines } };
 }
 
-export function reliefTerritories(records) {
+const territoryAreas = new WeakMap();
+
+function outlineArea(polygons) {
+  if (!territoryAreas.has(polygons)) {
+    let area = 0;
+    for (const [exterior] of polygons) {
+      let sum = 0;
+      for (let index = 1; index < exterior.length; index++) {
+        const [x, y] = exterior[index - 1];
+        const [nextX, nextY] = exterior[index];
+        sum += x * nextY - nextX * y;
+      }
+      area += Math.abs(sum);
+    }
+    territoryAreas.set(polygons, area);
+  }
+  return territoryAreas.get(polygons);
+}
+
+export function reliefTerritories(records, { allTerritories = false } = {}) {
+  // Draw the smaller areas above their parent regions so a click can reach them.
+  const ordered = allTerritories ? [...records].sort((a, b) => outlineArea(b.polygons) - outlineArea(a.polygons)) : records;
   return {
     type: 'FeatureCollection',
-    features: records.map(record => ({
+    features: ordered.map((record, index) => ({
       type: 'Feature',
       geometry: record.polygons.length ? { type: 'MultiPolygon', coordinates: record.polygons }
         : { type: 'Point', coordinates: record.label },
-      properties: { id: record.id, kind: record.kind, wash: record.color, emphasis: record.emphasis },
+      properties: { id: record.id, kind: record.kind, wash: record.color, emphasis: record.emphasis,
+        ...(allTerritories && { order: index }) },
     })),
   };
 }
@@ -376,5 +408,5 @@ export function referenceFeatures({ center, year, eventId }) {
 export function colorForTerritory({ id, group }) {
   if (id === 'sikh-empire') return '#966133';
   if (id === 'east-punjab') return '#a47d65';
-  return reorganisationColors[id] ?? reliefTerritoryColors[group] ?? reliefTerritoryColors.context;
+  return provinceColors[id] ?? reliefTerritoryColors[group] ?? reliefTerritoryColors.context;
 }

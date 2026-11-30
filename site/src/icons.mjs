@@ -1,4 +1,6 @@
 const paths = {
+  book: '<path d="M11 5.8v13m0-13c-2.5-2-5.3-2.5-8-1.5v12.2c2.7-1 5.5-.5 8 1.5 2.5-2 5.3-2.5 8-1.5V4.3c-2.7-1-5.5-.5-8 1.5Z"/>',
+  trail: '<circle cx="5" cy="16.5" r="2"/><circle cx="16.5" cy="5.5" r="2"/><path d="M7 16.5h7a3 3 0 0 0 0-6h-4a2.5 2.5 0 0 1 0-5h4.5"/>',
   search: '<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/>',
   list: '<path d="M8 6h10M8 11h10M8 16h10M4 6h.01M4 11h.01M4 16h.01"/>',
   globe: '<circle cx="11" cy="11" r="7.5"/><ellipse cx="11" cy="11" rx="3.6" ry="7.5"/><path d="M4 11h14"/>',

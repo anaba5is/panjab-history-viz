@@ -19,12 +19,11 @@ function action(label, command, value, className) {
   return button;
 }
 
-function guideImage(art, { alt = art.alt ?? '', lazy = false, mobileCrop = false } = {}) {
+function guideImage(art, { alt = art.alt ?? '', mobileCrop = false } = {}) {
   const image = node('img');
   image.src = art.src;
   image.alt = alt;
   image.decoding = 'async';
-  if (lazy) image.loading = 'lazy';
   image.style.setProperty('--guide-image-focus', art.position ?? 'center');
   if (mobileCrop) image.style.setProperty('--guide-image-mobile-focus', art.mobilePosition ?? art.position ?? 'center');
   return image;
@@ -137,7 +136,7 @@ export function createHistoryGuide(dialog, {
       const button = action('', 'detail', item.id, 'guide-card-link');
       const art = collectionArt(item);
       if (art) {
-        const image = guideImage(art, { alt: '', lazy: true });
+        const image = guideImage(art, { alt: '' });
         const thumbnail = node('span', 'guide-card-image');
         thumbnail.append(image);
         image.addEventListener('error', () => thumbnail.remove(), { once: true });

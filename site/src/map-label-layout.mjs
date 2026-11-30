@@ -35,25 +35,38 @@ export function placeMapLabels(candidates, { width, height, exclusions, budget, 
   const counts = {};
   let captions = 0;
   for (const item of candidates) {
-    const { x, y, name, kind, pinned, active } = item;
+    const { name, kind, pinned, active } = item;
+    let { x, y } = item;
     const identity = labelIdentity(name, kind);
     if (!name || names.has(identity) || captions >= budget) continue;
     if ((counts[kind] ?? 0) >= (categoryLimits[kind] ?? Infinity)) continue;
-    const radius = kind === 'active' ? 6 : dotRadius;
-    const dot = pinned ? centeredBox(x, y, 2 * radius, 2 * radius) : null;
-    if (dot && !fits(dot, width, height, occupied)) continue;
-    const w = item.width + 4;
-    const h = item.height + 3;
-    const side = item.side === 'left' ? -1 : 1;
-    const offsets = pinned
-      ? [[side * (w / 2 + 9), 0], [-side * (w / 2 + 9), 0], [0, -h / 2 - 8], [0, h / 2 + 8]]
-      : [[0, 0], [0, 18], [0, -18], [22, 0], [-22, 0], [0, 34], [0, -34]];
+    const room = box => fits(box, width, height, occupied);
     let caption;
-    for (const [dx, dy] of offsets) {
-      const box = centeredBox(x + dx, y + dy, w, h);
-      if (fits(box, width, height, occupied) && (!item.acceptBox || item.acceptBox(box))) {
-        caption = box;
-        break;
+    let dot;
+    if (item.placeArea) {
+      const position = item.placeArea(room);
+      if (position) {
+        caption = position.box;
+        dot = position.dot;
+        x = position.anchor?.x ?? position.x;
+        y = position.anchor?.y ?? position.y;
+      }
+    } else {
+      const radius = kind === 'active' ? 6 : dotRadius;
+      dot = pinned ? centeredBox(x, y, 2 * radius, 2 * radius) : null;
+      if (dot && !room(dot)) continue;
+      const w = item.width + 4;
+      const h = item.height + 3;
+      const side = item.side === 'left' ? -1 : 1;
+      const offsets = pinned
+        ? [[side * (w / 2 + 9), 0], [-side * (w / 2 + 9), 0], [0, -h / 2 - 8], [0, h / 2 + 8]]
+        : [[0, 0], [0, 18], [0, -18], [22, 0], [-22, 0], [0, 34], [0, -34]];
+      for (const [dx, dy] of offsets) {
+        const box = centeredBox(x + dx, y + dy, w, h);
+        if (room(box) && (!item.acceptBox || item.acceptBox(box))) {
+          caption = box;
+          break;
+        }
       }
     }
     if (!caption && !active) continue;
@@ -64,7 +77,7 @@ export function placeMapLabels(candidates, { width, height, exclusions, budget, 
       captions++;
       counts[kind] = (counts[kind] ?? 0) + 1;
     }
-    placed.push({ ...item, caption });
+    placed.push({ ...item, x, y, caption, dot });
   }
   return placed;
 }

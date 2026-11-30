@@ -16,6 +16,7 @@ export function createTimeline(dock, eras, { onSelect, onSelectEra, onStep, onPl
   const browse = dock.querySelector('#era-index');
   const startDate = dock.querySelector('#timeline-start');
   const currentDate = dock.querySelector('#timeline-current');
+  const scope = dock.querySelector('#timeline-scope');
   const endDate = dock.querySelector('#timeline-end');
   let shownEvents = [];
 
@@ -105,6 +106,7 @@ export function createTimeline(dock, eras, { onSelect, onSelectEra, onStep, onPl
       }));
     }
 
+    scope.textContent = `${eraNames[era.id] ?? era.title} · ${era.span} · ${stop + 1} of ${eraEvents.length}`;
     slider.min = 0;
     slider.max = Math.max(0, eraEvents.length - 1);
     slider.value = stop;

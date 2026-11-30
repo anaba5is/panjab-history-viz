@@ -3,6 +3,7 @@ import { eventScopes } from './data/event-framing.mjs';
 import { territorySnapshot } from './data/territories.mjs';
 import { doabs, landforms, panjabPlainAnchors, riverNames, settlements, worldLabels } from './data/map-labels.mjs';
 import { journeyBounds } from './journey-route.mjs';
+import { provinceColors } from './territory-colors.mjs';
 import { createGlobe, createProjector } from './globe.mjs';
 import { linePath, riverLabelAnchors, territoryPaths, wrapLongitude } from './globe-path.mjs';
 import {
@@ -21,7 +22,7 @@ const mainRivers = new Set(['Jhelum', 'Chenab', 'Ravi', 'Beas', 'Sutlej']);
 const trunkRivers = new Set(['Indus', 'Panjnad']);
 const mainCities = new Set(['Lahore', 'Amritsar', 'Multan']);
 const sideReader = '#story[data-presentation="side"][open]';
-const mapObstacles = `.map-tools, .event-panel, .masthead-actions, .brand, ${sideReader}, #history-guide[data-presentation="side"][open]`;
+const mapObstacles = `.map-tools, .map-disclosure[open] > .map-popover, #return-to-story-date, .event-panel, .masthead-actions, .brand, ${sideReader}, #history-guide[data-presentation="side"][open]`;
 
 const colorFamilies = {
   western: ['#cca193', '#ca97a1', '#c4a08d', '#bb96a3'],
@@ -40,8 +41,6 @@ const focusColors = {
   'maratha-empire': colorFamilies.eastern[1],
   'british-east-india-company': colorFamilies.colonial[0],
   'british-raj': colorFamilies.colonial[0],
-  'punjab-india': colorFamilies.modern[1],
-  'punjab-pakistan': colorFamilies.modern[0],
 };
 const territoryOrder = { province: 1, disputed: 2 };
 
@@ -202,7 +201,7 @@ function uniqueColors(territories) {
     const hash = [...territory.id].reduce((sum, char) => sum + char.charCodeAt(0), 0);
     const used = colorsInUse.get(territory.group) ?? new Set();
     const choices = colors.slice(hash % colors.length).concat(colors.slice(0, hash % colors.length));
-    const preferred = focusColors[territory.id];
+    const preferred = provinceColors[territory.id] ?? focusColors[territory.id];
     const color = preferred ?? choices.find(candidate => !used.has(candidate)) ?? choices[0];
     used.add(color);
     colorsInUse.set(territory.group, used);
@@ -277,7 +276,7 @@ function drawPins(markers, view, near) {
   return occupied;
 }
 
-function projectTerritories(records, view, focused) {
+function projectTerritories(records, view, focused, allTerritories) {
   const placements = records.map(record => {
     const paths = territoryPaths(record.polygons, view);
     record.fill.setAttribute('d', paths.fill);
@@ -288,13 +287,16 @@ function projectTerritories(records, view, focused) {
     return { record, anchor, paths };
   });
   placements.sort((a, b) => Number(b.record.id === focused) - Number(a.record.id === focused)
+    || (allTerritories ? Number(b.record.kind === 'province') - Number(a.record.kind === 'province') : 0)
     || a.record.caption.priority - b.record.caption.priority
     || Math.hypot((a.anchor?.x ?? view.x) - view.x, (a.anchor?.y ?? view.y) - view.y)
       - Math.hypot((b.anchor?.x ?? view.x) - view.x, (b.anchor?.y ?? view.y) - view.y));
   return placements;
 }
 
-function drawTerritoryLabels(placements, view, tier, occupied, focused, context, metricsCache, limit, labelMisls = false) {
+function drawTerritoryLabels(placements, view, tier, occupied, focused, context, metricsCache, limit, {
+  labelMisls = false, allTerritories = false,
+} = {}) {
   let count = 0;
   const canPlace = box => roomForLabel(box, occupied, view);
   for (const { record, anchor, paths } of placements) {
@@ -322,7 +324,7 @@ function drawTerritoryLabels(placements, view, tier, occupied, focused, context,
         };
         if (bounds.length) position = positionAreaCaption(anchor, bounds, metrics, canPlace, contains);
         placement = 'area';
-        const callout = selected || tier >= 2 || (tier && caption.priority < 2);
+        const callout = selected || tier >= 2 || (tier && (allTerritories || caption.priority < 2));
         if (!position && callout && bounds.length) {
           position = positionAreaCallout(anchor, bounds, metrics, canPlace, contains);
           placement = 'callout';
@@ -503,6 +505,7 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
   let route = [];
   let events = [];
   let layers = { ...mapDefaults };
+  let territoryOverview = false;
   let markers = [];
   let snapshot = { title: '', note: '', territories: [], source: null };
   let mapYear;
@@ -609,23 +612,24 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
     shown(politics, layers.history);
     shown(politicalNames, layers.history);
     shown(names, layers.places);
-    const territoryLabels = layers.history ? projectTerritories(records, view, focusedTerritory) : [];
+    const territoryLabels = layers.history ? projectTerritories(records, view, focusedTerritory, territoryOverview) : [];
     const visibleMisls = tier ? territoryLabels.filter(placement => placement.record.kind === 'misl'
       && placement.anchor && pointOnScreen(placement.anchor, view)) : [];
     if (layers.places) {
       drawPlaceLabels([panjabName], view, occupied, tier, labelYear);
       drawPlaceLabels([panjabOverview], view, occupied, near ? 0 : 1, labelYear);
-      if (!visibleMisls.length) drawPlaceLabels(featuredNames, view, occupied, tier, labelYear, activeName);
+      if (!territoryOverview && !visibleMisls.length) drawPlaceLabels(featuredNames, view, occupied, tier, labelYear, activeName);
       drawPlaceLabels(worldNames, view, occupied, near ? 0 : 1, labelYear);
     }
-    const priorityLabel = ({ record }) => record.caption.priority < 2 || record.id === focusedTerritory;
+    const priorityLabel = ({ record }) => record.caption.priority < 2 || record.id === focusedTerritory
+      || (territoryOverview && !record.caption.point);
     const labelLimit = tier ? view.compact ? 13 : 18 : 3;
     let politicalCount = drawTerritoryLabels(territoryLabels.filter(priorityLabel), view, tier,
-      occupied, focusedTerritory, labelContext, labelMetrics, labelLimit);
+      occupied, focusedTerritory, labelContext, labelMetrics, labelLimit, { allTerritories: territoryOverview });
     const earlyMisls = new Set(visibleMisls.filter(placement => !priorityLabel(placement)).slice(0, 5));
     politicalCount += drawTerritoryLabels([...earlyMisls], view, tier, occupied, focusedTerritory,
-      labelContext, labelMetrics, Math.min(2, labelLimit - politicalCount), true);
-    if (layers.places && visibleMisls.length) drawPlaceLabels(featuredNames, view, occupied, tier, labelYear, activeName);
+      labelContext, labelMetrics, Math.min(2, labelLimit - politicalCount), { labelMisls: true });
+    if (layers.places && (territoryOverview || visibleMisls.length)) drawPlaceLabels(featuredNames, view, occupied, tier, labelYear, activeName);
     shown(water, layers.rivers && near);
     if (layers.rivers && near) {
       for (const river of riverLines) {
@@ -852,6 +856,7 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
 
   function update({
     event, events: nextEvents = events, layers: overrides = layers, year = event?.year,
+    allTerritories = false,
     followPlayback = false, followStory = false, overview = false, preserveZoom = false,
   } = {}) {
     const first = !activeEvent;
@@ -862,6 +867,7 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
     mapYear = year;
     events = nextEvents;
     layers = { ...mapDefaults, ...overrides };
+    territoryOverview = allTerritories;
     layout = measure();
     if (eventChanged || neighborsChanged) rebuildPins();
     if (Number.isFinite(mapYear) && mapYear !== previousYear) {
@@ -1004,7 +1010,13 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
     queueDraw();
   });
   resize.observe(host);
-  for (const overlay of host.parentElement.querySelectorAll('.masthead, .map-tools, .event-panel, .chronology, #story, #history-guide')) resize.observe(overlay);
+  for (const overlay of host.parentElement.querySelectorAll('.masthead, .map-tools, .map-popover, #return-to-story-date, .event-panel, .chronology, #story, #history-guide')) resize.observe(overlay);
+  for (const menu of host.parentElement.querySelectorAll('.map-disclosure')) {
+    menu.addEventListener('toggle', () => {
+      layout = measure();
+      queueDraw();
+    });
+  }
   map.dataset.mode = mode;
   queueDraw();
 

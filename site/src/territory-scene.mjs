@@ -13,7 +13,10 @@ const anchors = {
   'punjabi-suba': ['punjab-india', 'haryana', 'himachal-pradesh', 'chandigarh'],
 };
 
-export function visibleTerritories(records, event, { opening, year, focused }) {
+export function visibleTerritories(records, event, { opening, year, focused, allTerritories }) {
+  if (allTerritories) return records.map(record => ({
+    ...record, emphasis: record.id === focused ? 'focus' : 'overview',
+  }));
   if (!event) return [];
   const [lon, lat] = event.coordinates;
   const distance = record => Math.hypot(record.label[0] - lon, record.label[1] - lat);

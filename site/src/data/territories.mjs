@@ -232,6 +232,10 @@ const modernNotes = {
   'west-punjab': [westPunjabCensus, 'Approximate outline of Pakistan’s Punjab before the One Unit merger, reconstructed from the later province and the historical Bahawalpur boundary.'],
   'north-west-frontier-modern': [westPakistanOrder, 'Restored as a province in 1970 and renamed Khyber Pakhtunkhwa in 2010.'],
   fata: [naturalEarth, 'The tribal areas are shown separately until they merged into Khyber Pakhtunkhwa in 2018.'],
+  uttaranchal: [{
+    title: 'Press Information Bureau · Uttarakhand Divas',
+    url: 'https://static.pib.gov.in/WriteReadData/specificdocs/documents/2021/nov/doc202111911.pdf',
+  }, 'The state formed on 9 November 2000 and was renamed Uttarakhand on 1 January 2007. This outline is a generalized Natural Earth reference.'],
 };
 const administrative = modernTerritoryGeometry.map(([id, name, from, to, label, polygons]) => {
   const [source, note] = modernNotes[id] ?? [naturalEarth,
@@ -295,12 +299,12 @@ export function territorySnapshot(year) {
       note: 'The map marks attested sites. Their occupation dates are approximate. Present-day rivers provide geographic context.' };
   }
   if (year === 1961) {
-    return { title: 'Countries and provinces', window, territories: activeTerritories, source: punjabCensus,
+    return { title: 'Countries, states and provinces', window, territories: activeTerritories, source: punjabCensus,
       note: 'The Punjab outline follows the 1961 census. Other territories follow the atlas’s dated regional reconstructions.' };
   }
   if (year >= 1947) {
-    return { title: 'Countries and provinces', window, territories: activeTerritories, source: naturalEarth,
-      note: 'Country borders are historical estimates through 2024. Province outlines are generalized modern references. The Kashmir layer indicates the disputed area.' };
+    return { title: 'Countries, states and provinces', window, territories: activeTerritories, source: naturalEarth,
+      note: 'This map covers Greater Punjab and selected neighbors. Country borders are historical estimates through 2024. State and province outlines are generalized modern references. The Kashmir layer indicates the disputed area.' };
   }
   const source = year >= 1764 && year <= 1768 ? gazetteers[1765] : year >= 1901 ? gazetteers[1909] : cliopatria;
   return { title: 'Historical territories', window, territories: activeTerritories, source,

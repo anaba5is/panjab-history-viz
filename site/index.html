@@ -23,11 +23,13 @@
     <header class="masthead">
       <div class="brand"><span class="brand-title">Panjab History Atlas</span></div>
       <div class="masthead-actions glass" role="group" aria-label="Atlas controls">
-        <button class="header-button" data-icon="search" id="browse" aria-label="Explore events" aria-haspopup="dialog" title="Explore events"></button>
-        <button class="header-button" type="button" data-icon="globe" id="world-view" aria-label="Globe" aria-pressed="false" title="World view"></button>
-        <button class="header-button" type="button" data-icon="target" id="region-view" aria-label="Punjab" aria-pressed="true" title="Punjab view"></button>
+        <button class="header-button" data-icon="search" id="browse" aria-label="Search events" aria-haspopup="dialog" title="Explore events"><span class="tool-label">Search</span></button>
+        <button class="header-button wide-tool" type="button" data-icon="book" id="history-toolbar" aria-controls="history-guide" aria-haspopup="dialog"><span class="tool-label">Guide</span></button>
+        <button class="header-button wide-tool" type="button" data-icon="trail" id="browse-sikh" aria-haspopup="dialog"><span class="tool-label">Sikh trail</span></button>
+        <button class="header-button" type="button" data-icon="globe" id="world-view" aria-label="Globe" aria-pressed="false" title="World view"><span class="tool-label">Globe</span></button>
+        <button class="header-button" type="button" data-icon="target" id="region-view" aria-label="Punjab" aria-pressed="true" title="Punjab view"><span class="tool-label">Punjab</span></button>
         <button class="header-button compact-tools" type="button" data-icon="layers" id="toggle-map-tools" aria-label="Map controls" aria-controls="map-tools" aria-expanded="false" title="Map controls"></button>
-        <button class="header-button" data-icon="info" id="method" aria-label="About the atlas" aria-haspopup="dialog" title="About the atlas"></button>
+        <button class="header-button" data-icon="info" id="method" aria-label="About the atlas" aria-haspopup="dialog" title="About the atlas"><span class="tool-label">About</span></button>
       </div>
     </header>
     <section class="event-panel glass" id="event-panel" aria-labelledby="event-title">
@@ -58,18 +60,18 @@
     </section>
     <div class="map-tools glass" id="map-tools" aria-label="Map controls">
       <details class="map-disclosure" id="layers">
-        <summary data-icon="layers" aria-label="Map layers" title="Map layers"></summary>
+        <summary data-icon="layers" aria-label="Map layers" title="Map layers"><span class="tool-label">Layers</span></summary>
         <fieldset class="map-popover"><legend class="sr-only">Map layers</legend>
           <label><input type="checkbox" name="terrain" checked> Terrain relief</label>
           <label><input type="checkbox" name="grid"> Coordinate grid</label>
           <label><input type="checkbox" name="rivers" checked> Rivers</label>
           <label><input type="checkbox" name="places" checked> Place names</label>
           <label><input type="checkbox" name="history" checked> Historical territories</label>
-          <label><input type="checkbox" name="borders"> Modern borders</label>
+          <label><input type="checkbox" name="borders"> Modern Pakistan border excerpt</label>
         </fieldset>
       </details>
       <details class="map-disclosure" id="territories">
-        <summary data-icon="flag" aria-label="Territory key" title="Territory key"></summary>
+        <summary data-icon="flag" aria-label="Territory key" title="Territory key"><span class="tool-label">Territory</span></summary>
         <div class="map-popover territory-key">
           <p class="key-title" id="territory-title">Territories</p>
           <form class="map-year-form" id="map-year-form">
@@ -78,6 +80,7 @@
             <select id="map-era" aria-label="Calendar era"><option value="ce">CE</option><option value="bce">BCE</option></select>
             <button type="submit">Go</button>
           </form>
+          <label class="territory-scope"><input type="checkbox" id="all-territories"> All dated territories</label>
           <p class="key-note territory-detail" id="territory-detail" hidden></p>
           <ul id="territory-list"></ul>
           <p class="key-note" id="territory-note"></p>
@@ -101,7 +104,8 @@
         </div>
         <div class="scrubber">
           <div class="scrub-labels"><span id="timeline-start"></span><span class="scrub-current" id="timeline-current"></span><span id="timeline-end"></span></div>
-          <div class="scrub-line"><div class="scrub-markers" id="scrub-markers" aria-hidden="true"></div><input type="range" id="scrubber" aria-label="Events within the current era"></div>
+          <div class="scrub-scope" id="timeline-scope"></div>
+          <div class="scrub-line"><div class="scrub-markers" id="scrub-markers" aria-hidden="true"></div><input type="range" id="scrubber" aria-label="Events within the current era" aria-describedby="timeline-scope"></div>
         </div>
         <div class="timeline-actions">
           <button class="dock-button era-index" id="era-index" type="button" data-icon="list" aria-label="Era events" aria-haspopup="dialog" title="Era events"><span>Era events</span></button>

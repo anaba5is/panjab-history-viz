@@ -30,8 +30,8 @@
 .era-track { display: flex; min-width: max-content; padding-inline: .25rem; }
 .era-button {
   flex: 1;
-  min-height: 2.75rem;
-  padding: 0 .39rem .65rem;
+  min-height: 3.35rem;
+  padding: 0 .39rem 1.55rem;
   font-size: .74rem;
   white-space: nowrap;
   color: var(--muted);
@@ -52,8 +52,15 @@
 .transport button:hover, .dock-button:hover { background: var(--glass-hover); }
 .transport #play { color: var(--accent); background: var(--glass-hover); }
 .dock-button span { display: none; }
-.scrubber { align-self: end; }
+.scrubber { align-self: end; pointer-events: none; }
 .scrub-labels { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.scrub-scope {
+  color: var(--muted);
+  font: 500 clamp(.61rem, 1.4vw, .72rem)/1.2 var(--sans);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
 .scrub-line { position: relative; height: .95rem; }
 .scrub-markers {
   position: absolute;
@@ -67,7 +74,7 @@
 }
 .scrub-marker { flex: none; width: 3px; height: 3px; border-radius: 50%; background: var(--muted); }
 .scrub-marker.is-featured { width: 4px; height: 4px; }
-#scrubber { appearance: none; position: relative; display: block; width: 100%; height: 100%; margin: 0; background: transparent; cursor: ew-resize; touch-action: none; }
+#scrubber { appearance: none; position: relative; display: block; width: 100%; height: 100%; margin: 0; background: transparent; cursor: ew-resize; touch-action: none; pointer-events: auto; }
 #scrubber::-webkit-slider-runnable-track { height: .8rem; background: transparent; }
 #scrubber::-moz-range-track { height: .8rem; background: transparent; }
 #scrubber::-webkit-slider-thumb { appearance: none; width: .68rem; height: .68rem; margin-top: .06rem; border: 1px solid var(--solid); border-radius: 50%; background: var(--accent); }

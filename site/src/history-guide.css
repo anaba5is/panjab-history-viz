@@ -341,7 +341,7 @@
 #history-guide[data-presentation="side"] .guide-display { font-size: clamp(2.4rem, 3.25vw, 3.65rem); }
 #history-guide[data-presentation="side"] .guide-article .guide-display { font-size: clamp(2.1rem, 2.85vw, 3rem); }
 #history-guide[data-presentation="side"] .guide-deck { margin-top: .55rem; font-size: clamp(1.12rem, 1.5vw, 1.3rem); }
-#history-guide[data-presentation="side"] .guide-frontispiece img { height: clamp(7.5rem, 12vw, 10.5rem); }
+#history-guide[data-presentation="side"] .guide-frontispiece img { height: clamp(7.5rem, 12vw, 10rem); }
 #history-guide[data-presentation="side"] .guide-article-figure img { height: clamp(9rem, 14vw, 12rem); }
 #history-guide[data-presentation="side"] :is(.guide-collection, .map-library-grid, .map-library-snapshots) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
