@@ -288,7 +288,8 @@ export function createMapCaptions(view, host, map, { onSelect, onTerritorySelect
       territoryNameCounts.set(title, (territoryNameCounts.get(title) ?? 0) + 1);
     }
     const preferredId = lahoreTract ? 'sikh-confederacy' : event.era === 'empire' ? 'sikh-empire' : null;
-    const priorityExtents = territoryLabels.filter(record => allTerritories
+    // Keep the named rivers and settlements of an authored view ahead of surrounding territories.
+    const priorityExtents = territoryLabels.filter(record => (allTerritories && !focus)
       || record.id === focused || record.id === preferredId);
     for (const record of priorityExtents) addTerritory(record);
     if (focus?.counterpart && settings.places && !ending) {

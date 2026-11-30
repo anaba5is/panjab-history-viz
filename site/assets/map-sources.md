@@ -8,7 +8,7 @@ World labels use representative points checked against the Natural Earth land ou
 
 Settlement labels use generalized points, with date ranges based on the atlas chronology, gazetteers, census publications, and local histories. The dates govern when a label appears. Archaeological sites such as Ganweriwala and Takht-i-Bahi are shown in their documented periods. At Dera Ghazi Khan, the label moves from the original riverside location in the gazetteer to the town built after the 1909 flood. [Natural Earth populated places](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/) · [Ganweriwala site record](https://doam.gov.pk/public/sites/7243) · [UNESCO on Takht-i-Bahi](https://whc.unesco.org/en/list/140/) · [Imperial Gazetteer of India, Dera Ghazi Khan](https://library.bjp.org/jspui/bitstream/123456789/1938/1/The-Imperial-Gazetteer-Of--India-Vol-6%28Coondapoor%20to%20Edwardesabad%29.pdf) · [District profile](https://dgkhan.punjab.gov.pk/district_profile)
 
-The optional line south of the Jammu area comes from Cliopatria's generalized 2024 Pakistan outline. It is available from 1947 onward. [Cliopatria release](https://github.com/Seshat-Global-History-Databank/cliopatria/releases/tag/v0.2.2)
+The optional dashed India–Pakistan line south of the Jammu area comes from Cliopatria's generalized 2024 Pakistan outline. It is a present-day reference layer available at any selected historical date. [Cliopatria release](https://github.com/Seshat-Global-History-Databank/cliopatria/releases/tag/v0.2.2)
 
 The [territory source notes](territory-sources.md) document the historical and modern overlays, including the display of disputed areas.
 

@@ -18,4 +18,4 @@ export const history = [...early, ...sikh, ...modern, ...context].sort((a, b) =>
 const regionalContext = new Set(['akbar-lahore', 'shalamar-gardens', 'bulleh-shah-kasur', 'heer-waris-shah']);
 const sikhIds = new Set(sikh.filter(event => !regionalContext.has(event.id)).map(event => event.id));
 export const isSikhEvent = event => sikhIds.has(event.id) || event.sikh === true;
-export const defaultEventId = 'khalsa-founded';
+export const defaultEventId = history[0].id;

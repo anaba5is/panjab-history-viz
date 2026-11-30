@@ -13,15 +13,13 @@ const anchors = {
   'punjabi-suba': ['punjab-india', 'haryana', 'himachal-pradesh', 'chandigarh'],
 };
 
-export function visibleTerritories(records, event, { opening, year, focused, allTerritories }) {
+export function visibleTerritories(records, event, { year, focused, allTerritories }) {
   if (allTerritories) return records.map(record => ({
     ...record, emphasis: record.id === focused ? 'focus' : 'overview',
   }));
   if (!event) return [];
   const [lon, lat] = event.coordinates;
   const distance = record => Math.hypot(record.label[0] - lon, record.label[1] - lat);
-  if (opening && year === event.year) return records.filter(record => ['mughal-empire', 'kahlur', focused].includes(record.id))
-    .map(record => ({ ...record, emphasis: record.id === focused ? 'focus' : 'context' }));
   const ordered = [...records].sort((a, b) => distance(a) - distance(b));
   const beforeReorganisation = event.id === 'punjabi-suba' && year === 1961;
   const hasEmpire = event.era === 'empire' && records.some(record => record.id === 'sikh-empire');

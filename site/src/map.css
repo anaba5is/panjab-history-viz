@@ -27,13 +27,17 @@
 .atlas-polity[data-kind="disputed"] :is(.atlas-polity-casing, .atlas-polity-outline) { stroke-dasharray: 3 4; }
 .atlas-polity.is-selected .atlas-polity-fill { fill-opacity: .39; }
 .atlas-polity.is-selected .atlas-polity-outline { stroke-width: 1.75px; stroke-opacity: 1; }
+.atlas-polity[data-context] .atlas-polity-fill { fill-opacity: 0; }
+.atlas-polity[data-context] :is(.atlas-polity-casing, .atlas-polity-outline) { stroke-opacity: .28; }
 
 .atlas-river, .atlas-river-casing { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .atlas-river-casing { stroke: #222d30; stroke-width: 2.4px; stroke-opacity: .55; }
 .atlas-river--panjab { stroke: #b9d1d6; stroke-width: 1.28px; stroke-opacity: .96; }
 .atlas-river--trunk { stroke: #9bbbc6; stroke-width: 1.1px; stroke-opacity: .9; }
 .atlas-river--tributary { stroke: #a2b5b7; stroke-width: .7px; stroke-opacity: .59; }
-.atlas-boundary { fill: none; stroke: #dcc4ae; stroke-width: 1.4px; stroke-opacity: .92; stroke-dasharray: 5 4; }
+.atlas-boundary { fill: none; stroke-linejoin: round; }
+.atlas-boundary-casing { stroke: #f5e9d3; stroke-width: 3.6px; stroke-opacity: .86; stroke-linecap: round; }
+.atlas-boundary-line { stroke: #34313f; stroke-width: 1.75px; stroke-dasharray: 5.25 3.5; }
 
 .atlas-river-name, .atlas-region-name, .atlas-place-name, .atlas-doab-name, .atlas-panjab-name, .atlas-world-name, .atlas-world-reference {
   fill: #e0dcd5;

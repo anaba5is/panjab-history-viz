@@ -43,13 +43,13 @@ function storyEasing(progress) {
   return t * t * (3 - 2 * t);
 }
 
-export async function createMapLibreAtlas(host, { onSelect, onCameraChange, onInteract, onTerritorySelect, onAnnounce }) {
+export async function createMapLibreAtlas(host, { initialEra, onSelect, onCameraChange, onInteract, onTerritorySelect, onAnnounce }) {
   const engine = await loadEngine();
   const view = document.createElement('div');
   view.className = 'atlas-maplibre';
   host.append(view);
   const map = new engine.Map({
-    container: view, style: basemapStyle(), center: punjab, zoom: 4.3,
+    container: view, style: basemapStyle(initialEra), center: punjab, zoom: 4.3,
     minZoom: -.95, maxZoom: 8.4, maxPitch: 55, attributionControl: false, renderWorldCopies: false,
   });
   view.dataset.renderer = 'maplibre';
@@ -73,7 +73,7 @@ export async function createMapLibreAtlas(host, { onSelect, onCameraChange, onIn
   let empireFade = 0;
   let route = [];
   let railwayLinked = false;
-  let gradedEra = 'khalsa';
+  let gradedEra = initialEra;
   let camera;
   let markerFrame = 0;
   const captions = createMapCaptions(view, host, map, { onSelect, onTerritorySelect });
@@ -250,7 +250,7 @@ export async function createMapLibreAtlas(host, { onSelect, onCameraChange, onIn
     visible('river-glow', settings.rivers);
     visible('river-focus', settings.rivers);
     visible('railway-link', settings.places);
-    visible('borders', settings.borders && year >= 1947);
+    for (const id of ['borders-casing', 'borders']) visible(id, settings.borders);
     for (const id of historyLayers) visible(id, settings.history && (allTerritories || !route.length));
     syncTerrain();
   }
@@ -278,7 +278,7 @@ export async function createMapLibreAtlas(host, { onSelect, onCameraChange, onIn
   }
 
   function updateTerritories() {
-    sceneRecords = visibleTerritories(records, event, { opening, year, focused, allTerritories });
+    sceneRecords = visibleTerritories(records, event, { year, focused, allTerritories });
     map.getSource('territories').setData(reliefTerritories(sceneRecords, { allTerritories }));
     map.setFilter('river-focus', ['==', ['get', 'name'], event?.id === 'harappa-city' ? 'Ravi' : '']);
     map.setFilter('territory-selected', ['==', ['get', 'id'], focused ?? '']);

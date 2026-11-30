@@ -252,6 +252,7 @@ export const early = [
       'At Sirsukh, the surviving circuit of walls has round bastions and a bold masonry profile. UNESCO associates the fortified city with the Kushans and with Central Asian architectural influences.',
       'In the Kushan centuries, the wider Gandharan region participated in long-distance trade. Buddhist institutions and sculpture became prominent across the northwest.',
     ],
+    mapNote: 'The territory key marks Kushan Sirsukh using the local archaeological account. The regional reconstruction places Taxila under Indo-Parthian rule until its next time slice in 91 CE.',
     sources: [taxila, { title: 'Metropolitan Museum of Art, Gandhara', url: 'https://www.metmuseum.org/essays/gandhara' }],
   },
   {
@@ -292,6 +293,7 @@ export const early = [
       'Xuanzang traveled through the northwest in the seventh century and described several stupas associated with Buddhist stories. His record provides a view of the devotional landscape centuries after the Kushan period.',
       'Matching a place in his itinerary with a surviving mound or monument remains a subject of research. Several prominent ruins have been proposed for parts of his account.',
     ],
+    mapNote: 'Xuanzang describes Taxila as a dependency of Kashmir and Multan as a dependency of Ṭakka. The territory key marks both locations.',
     sources: [
       { title: 'Uchikawa, The City and Stūpas in Taxila in the Time of Xuanzang', url: 'https://doi.org/10.5356/jorient.64.2_217' },
       taxila,

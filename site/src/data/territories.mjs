@@ -38,6 +38,18 @@ const asi = {
   url: 'https://asi.nic.in/admin/publications/ePublicationReportsDetails/download/40',
 };
 const taxila = { title: 'UNESCO · Taxila', url: 'https://whc.unesco.org/en/list/139/' };
+const taxilaReport = {
+  title: 'UNESCO World Heritage · Pakistan’s 2003 report on Taxila, p. 3',
+  url: 'https://whc.unesco.org/document/163117#page=3',
+};
+const xuanzang = {
+  title: 'Xuanzang · Record of the Western Regions, fascicles III, IV and XI',
+  url: 'https://www.bdkamerica.org/product/the-great-tang-dynasty-record-of-the-western-regions/',
+};
+const abbasidSind = {
+  title: 'N. A. Baloch · The rulers of Sind, Baluchistan and Multan, p. 298',
+  url: 'https://en.unesco.org/silkroad/sites/default/files/knowledge-bank-article/vol_IVa%20silk%20road_the%20regions%20of%20sind%2C%20baluchistan%2C%20multan%20and%20kashmir.pdf',
+};
 const shahi = {
   title: 'Shahi kingdoms research project · titles and chronology of the Shahi kings',
   url: 'https://shahi.pubpub.org/pub/3vjz3c0g/release/1',
@@ -142,6 +154,14 @@ const politicalAnchors = [
     title: 'Cambridge University Press · Conquest of the Punjab',
     url: 'https://www.cambridge.org/core/books/abs/conquests-of-alexander-the-great/conquest-of-the-punjab/65C3094A037F085D37AC50D957715B8C',
   }, 'Approximate location of the kingdom ruled by Porus, in the Jhelum–Chenab region.', 'eastern'),
+  marker('kushan-sirsukh', 'Kushan Sirsukh', 64, 90, [72.85, 33.772], taxilaReport,
+    'Pakistan’s World Heritage report places the Kushan conquest of Taxila around 64 CE and records the move to Sirsukh. The regional reconstruction still shades the site as Indo-Parthian through 90 CE.', 'western'),
+  marker('taxila-kashmir', 'Taxila · Kashmir dependency', 631, 631, [72.823, 33.748], xuanzang,
+    'Xuanzang described Taxila as a dependency of Kashmir. The point marks Taxila and the account leaves the boundary uncertain.'),
+  marker('takka-multan', 'Ṭakka · Multan', 631, 645, [71.47, 30.20], xuanzang,
+    'Xuanzang describes Ṭakka between the Indus and Beas and names Multan as a dependency. The marker uses Multan, a documented place, within the approximate period of his travels.', 'eastern'),
+  marker('abbasid-multan', 'Multan · Abbasid Sind', 750, 750, [71.47, 30.20], abbasidSind,
+    'Multan formed part of Sind when it passed from Umayyad to Abbasid rule in 750. The point marks the city beyond the limits of the shaded reconstruction.', 'western'),
   marker('hindu-shahi', 'Hindu Shahi kingdom', 850, 1026, [72.44, 34.01], shahi,
     'Representative location at Hund, a major center of the later Shahi kingdom.'),
   marker('ismaili-multan', 'Ismaili Multan', 960, 1005, [71.47, 30.20], multan,

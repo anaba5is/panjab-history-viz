@@ -4,6 +4,7 @@ import { territorySnapshot } from './data/territories.mjs';
 import { doabs, landforms, panjabPlainAnchors, riverNames, settlements, worldLabels } from './data/map-labels.mjs';
 import { journeyBounds } from './journey-route.mjs';
 import { provinceColors } from './territory-colors.mjs';
+import { visibleTerritories } from './territory-scene.mjs';
 import { createGlobe, createProjector } from './globe.mjs';
 import { linePath, riverLabelAnchors, territoryPaths, wrapLongitude } from './globe-path.mjs';
 import {
@@ -276,18 +277,30 @@ function drawPins(markers, view, near) {
   return occupied;
 }
 
-function projectTerritories(records, view, focused, allTerritories) {
-  const placements = records.map(record => {
+function projectTerritories(records, view, focused, storyTerritories) {
+  const placements = [];
+  for (const record of records) {
+    const emphasis = storyTerritories ? storyTerritories.get(record.id) : 'overview';
+    shown(record.shape, Boolean(emphasis));
+    record.shape.toggleAttribute('data-context', emphasis === 'context');
+    if (!emphasis) {
+      shown(record.label, false);
+      continue;
+    }
     const paths = territoryPaths(record.polygons, view);
     record.fill.setAttribute('d', paths.fill);
     record.casing.setAttribute('d', paths.border);
     record.outline.setAttribute('d', paths.border);
     record.shape.classList.toggle('is-selected', record.id === focused);
+    if (emphasis === 'context') {
+      shown(record.label, false);
+      continue;
+    }
     const anchor = validCoordinates(record.anchor) ? view.locate(record.anchor) : null;
-    return { record, anchor, paths };
-  });
+    placements.push({ record, anchor, paths });
+  }
   placements.sort((a, b) => Number(b.record.id === focused) - Number(a.record.id === focused)
-    || (allTerritories ? Number(b.record.kind === 'province') - Number(a.record.kind === 'province') : 0)
+    || (!storyTerritories ? Number(b.record.kind === 'province') - Number(a.record.kind === 'province') : 0)
     || a.record.caption.priority - b.record.caption.priority
     || Math.hypot((a.anchor?.x ?? view.x) - view.x, (a.anchor?.y ?? view.y) - view.y)
       - Math.hypot((b.anchor?.x ?? view.x) - view.x, (b.anchor?.y ?? view.y) - view.y));
@@ -453,7 +466,10 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
   const riverStrokes = svgElement('g');
   const riverCaptions = svgElement('g');
   water.append(riverCasings, riverStrokes, riverCaptions);
-  const boundary = svgElement('path', { class: 'atlas-boundary', 'aria-hidden': 'true' });
+  const boundary = svgElement('g', { class: 'atlas-boundary', 'aria-hidden': 'true' });
+  const boundaryCasing = svgElement('path', { class: 'atlas-boundary-casing' });
+  const boundaryLine = svgElement('path', { class: 'atlas-boundary-line' });
+  boundary.append(boundaryCasing, boundaryLine);
   const names = svgElement('g', { class: 'atlas-place-labels', 'aria-hidden': 'true' });
   const pins = svgElement('g', { class: 'atlas-pins', 'aria-label': 'Events on this map' });
   const journey = svgElement('g', { 'aria-hidden': 'true' });
@@ -599,7 +615,11 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
       const gridLines = near && isRegional([view.lon, view.lat]) ? regionalGrid : worldGrid;
       grid.setAttribute('d', gridLines.map(line => linePath(line, view)).join(''));
     }
-    const occupied = drawPins(markers, view, near);
+    const journeyPoints = route.map(stop => view.locate(stop.coordinates));
+    const occupied = journeyPoints.length
+      ? journeyPoints.filter(point => pointOnScreen(point, view))
+        .map(({ x, y }) => ({ left: x - 7, right: x + 7, top: y - 7, bottom: y + 7 }))
+      : drawPins(markers, view, near);
     if (pendingPinFocus && !animation) {
       const target = markers.find(marker => marker.event.id === pendingPinFocus)?.node;
       pendingPinFocus = undefined;
@@ -607,12 +627,15 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
         target.focus({ preventScroll: true });
       }
     }
-    const labelYear = mapYear ?? activeEvent?.year ?? 1699;
+    const labelYear = mapYear ?? activeEvent?.year;
     const activeName = activeEvent ? eventLocation(activeEvent) : undefined;
     shown(politics, layers.history);
     shown(politicalNames, layers.history);
     shown(names, layers.places);
-    const territoryLabels = layers.history ? projectTerritories(records, view, focusedTerritory, territoryOverview) : [];
+    const storyTerritories = layers.history && !territoryOverview ? new Map(visibleTerritories(
+      snapshot.territories, activeEvent, { year: mapYear, focused: focusedTerritory },
+    ).map(record => [record.id, record.emphasis])) : undefined;
+    const territoryLabels = layers.history ? projectTerritories(records, view, focusedTerritory, storyTerritories) : [];
     const visibleMisls = tier ? territoryLabels.filter(placement => placement.record.kind === 'misl'
       && placement.anchor && pointOnScreen(placement.anchor, view)) : [];
     if (layers.places) {
@@ -651,18 +674,24 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
     }
     if (layers.rivers && near) drawPlaceLabels(otherWater, view, occupied, tier, labelYear);
     if (layers.places) drawPlaceLabels(detailNames, view, occupied, tier, labelYear, activeName);
-    const showBoundary = layers.borders && mapYear >= 1947;
-    shown(boundary, showBoundary);
-    if (showBoundary) boundary.setAttribute('d', borders.map(line => linePath(line, view)).join(''));
+    shown(boundary, layers.borders);
+    if (layers.borders) {
+      const path = borders.map(line => linePath(line, view)).join('');
+      boundaryCasing.setAttribute('d', path);
+      boundaryLine.setAttribute('d', path);
+    }
 
     shown(journey, Boolean(route.length));
     shown(pins, !route.length);
     shown(riverCaptions, !route.length);
     if (route.length) {
-      for (const layer of [politics, politicalNames, names]) shown(layer, false);
+      if (!territoryOverview) {
+        shown(politics, false);
+        shown(politicalNames, false);
+      }
+      shown(names, false);
       journeyLine.setAttribute('d', linePath(route.map(stop => stop.coordinates), view));
-      for (const [index, stop] of route.entries()) {
-        const point = view.locate(stop.coordinates);
+      for (const [index, point] of journeyPoints.entries()) {
         const circle = journeyStops.children[index];
         circle.setAttribute('cx', point.x);
         circle.setAttribute('cy', point.y);
@@ -1047,7 +1076,7 @@ export function createMap(host, { onSelect = () => {}, onCameraChange = () => {}
         polities: layers.history ? records.map(record => record.name) : [],
         historyVisible: layers.history,
         offMap: Boolean(activeEvent && !validCoordinates(activeEvent.coordinates)),
-        borderVisible: Boolean(layers.borders && mapYear >= 1947),
+        borderVisible: layers.borders,
       };
     },
   };

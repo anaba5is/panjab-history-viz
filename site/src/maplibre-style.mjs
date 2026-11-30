@@ -29,13 +29,15 @@ const territoryOrder = ['coalesce', ['get', 'order'], 0];
 export const empirePaint = { fill: .35, line: .92 };
 export const territoryPaint = {
   fill: (empireOpacity = empirePaint.fill) => ['case', ['==', ['get', 'emphasis'], 'context'], 0,
-    overview, ['case', province, .31, .075],
+    empire, empireOpacity,
+    overview, ['case', province, .31, ['==', ['get', 'kind'], 'disputed'], .075, .15],
     supporting, .125,
-    empire, empireOpacity, ['==', ['get', 'kind'], 'disputed'], .10, .19],
+    ['==', ['get', 'kind'], 'disputed'], .10, .19],
   line: (empireOpacity = empirePaint.line) => ['case', ['==', ['get', 'emphasis'], 'context'], .24,
+    empire, empireOpacity,
     overview, ['case', province, .91, .68],
     supporting, .78,
-    empire, empireOpacity, .76],
+    .76],
 };
 const terrainCredit = '<a href="https://doi.org/10.25921/fd45-gt74">NOAA NCEI ETOPO 2022</a>';
 const reliefCredit = '<a href="https://www.naturalearthdata.com/">Natural Earth</a> · ' + terrainCredit;
@@ -185,11 +187,11 @@ export function loadEngine() {
   return inputs;
 }
 
-export function basemapStyle() {
+export function basemapStyle(era) {
   return {
     version: 8,
     projection: { type: 'globe' },
-    sky: eraSky('khalsa'),
+    sky: eraSky(era),
     sources: {
       relief: {
         type: 'raster',
@@ -199,7 +201,7 @@ export function basemapStyle() {
         attribution: reliefCredit,
       },
       flat: { type: 'raster', tiles: [`${PROTOCOL}://flat/{z}/{x}/{y}`], tileSize: TILE_SIZE, maxzoom: 5 },
-      'era-land': { type: 'raster', tiles: eraTiles('khalsa'), tileSize: TILE_SIZE, maxzoom: 5 },
+      'era-land': { type: 'raster', tiles: eraTiles(era), tileSize: TILE_SIZE, maxzoom: 5 },
       terrain: {
         type: 'raster-dem',
         encoding: 'terrarium',
@@ -208,8 +210,8 @@ export function basemapStyle() {
         maxzoom: 8,
         attribution: terrainCredit,
       },
-      territories: { type: 'geojson', data: EMPTY },
-      'previous-empire': { type: 'geojson', data: EMPTY },
+      territories: { type: 'geojson', data: EMPTY, tolerance: 0 },
+      'previous-empire': { type: 'geojson', data: EMPTY, tolerance: 0 },
       rivers: { type: 'geojson', data: EMPTY },
       'opening-water': { type: 'geojson', data: EMPTY },
       'journey-route': { type: 'geojson', data: EMPTY },
@@ -224,7 +226,7 @@ export function basemapStyle() {
       { id: 'relief', type: 'raster', source: 'relief', paint: { 'raster-fade-duration': 0 } },
       { id: 'flat', type: 'raster', source: 'flat', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0 } },
       { id: 'era-land', type: 'raster', source: 'era-land', layout: { visibility: 'none' },
-        paint: { 'raster-opacity': eraGrade('khalsa').amount, 'raster-fade-duration': 0,
+        paint: { 'raster-opacity': eraGrade(era).amount, 'raster-fade-duration': 0,
           'raster-opacity-transition': { duration: 0 } } },
       {
         id: 'grid', type: 'line', source: 'grid', layout: { visibility: 'none' },
@@ -280,10 +282,6 @@ export function basemapStyle() {
           'circle-stroke-color': '#f3e5c6', 'circle-stroke-width': 1.4 },
       },
       {
-        id: 'borders', type: 'line', source: 'borders', layout: { visibility: 'none' },
-        paint: { 'line-color': '#4d4940', 'line-width': 1.45, 'line-dasharray': [2, 2] },
-      },
-      {
         id: 'river-glow', type: 'line', source: 'rivers', minzoom: 3.1, filter: fiveRivers,
         paint: { 'line-color': '#c2e1eb', 'line-width': 4.1, 'line-opacity': .34, 'line-blur': 1.65 },
       },
@@ -302,6 +300,22 @@ export function basemapStyle() {
         filter: ['==', ['get', 'name'], ''],
         layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: { 'line-color': '#2f6571', 'line-width': 2.85, 'line-opacity': .94 },
+      },
+      {
+        id: 'borders-casing', type: 'line', source: 'borders',
+        layout: { visibility: 'none', 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': '#f5e9d3', 'line-opacity': .86,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 3, 2.65, 6, 3.6, 8, 4.25],
+        },
+      },
+      {
+        id: 'borders', type: 'line', source: 'borders',
+        layout: { visibility: 'none', 'line-join': 'round' },
+        paint: {
+          'line-color': '#34313f', 'line-dasharray': [3, 2],
+          'line-width': ['interpolate', ['linear'], ['zoom'], 3, 1.15, 6, 1.75, 8, 2.1],
+        },
       },
       {
         id: 'railway-link', type: 'line', source: 'railway-link', minzoom: 5.3,

@@ -8,7 +8,7 @@ A historical globe of the five rivers and the communities around them, from the 
 
 [![The atlas at Anandpur Sahib in 1699, with the five rivers on the globe and an illustrated account of the founding of the Khalsa beside it](docs/screenshots/anandpur-1699.webp)](https://anaba5is.github.io/panjab-history-viz/#khalsa-founded)
 
-The opening scene is Anandpur Sahib at Vaisakhi in 1699. Beside the map is a hand-colored Punjabi print of the founding of the Khalsa, made roughly two centuries after the event. The reader identifies the print and links to its collection record. [Open the Anandpur scene](https://anaba5is.github.io/panjab-history-viz/#khalsa-founded) · [British Museum collection record](https://www.britishmuseum.org/collection/object/A_1994-1216-0-5)
+After the five-rivers introduction, the full chronology begins with stone tools from Riwat in the Soan Valley. The Anandpur scene shows a hand-colored Punjabi print of the founding of the Khalsa, made roughly two centuries after the event. [Open the Anandpur scene](https://anaba5is.github.io/panjab-history-viz/#khalsa-founded) · [British Museum collection record](https://www.britishmuseum.org/collection/object/A_1994-1216-0-5)
 
 ## The same rivers, two different maps
 
@@ -27,6 +27,7 @@ The relief and rivers show present-day physical geography. Territory shading rec
 - **Examine a map.** The Maps section pairs credited archival material with dated globe views. Inspect a plan or map sheet, then open the relevant place and year on the globe.
 - **Follow a date.** Pick a dated era, scrub through its events, or play the chronology. Era events opens the current era’s searchable list. In Explore events, choose Sikh trail to browse its stops or follow them on the globe.
 - **Explore the five rivers.** Use Globe to place Panjab among the continents and oceans, then switch to Punjab for the river confluences, plains, and mountain ranges.
-- **Read beside the globe.** Open an entry to bring its location into focus beside the desktop reader. On phones, the entry opens in a full-screen reader with a **Show on globe** action.
-- **Compare territories.** Open Territory and turn on **All dated territories** to show the borders available for the current map year. Entering a year turns this on automatically. Choose a territory to center it at the current zoom. The key links to the sources behind that map.
+- **Read beside the globe.** Open an entry to bring its location into focus beside the desktop reader. On phones, use **View map** from the full-screen reader.
+- **Compare territories.** The map shows all dated territories by default. Open Territory to narrow the view, enter a different year, or recenter on a territory. The key describes the available coverage and links to the map sources.
+- **Orient with a modern border.** In Layers, select **Present-day India–Pakistan border** to add a dashed reference line south of Jammu to any dated map.
 

@@ -147,6 +147,7 @@ new ResizeObserver(() => {
 }).observe(dock);
 
 const mapOptions = {
+  initialEra: selected.era,
   onSelect: id => {
     const event = eventsById.get(id);
     if (!event) return;
@@ -242,6 +243,7 @@ function renderTerritoryDetail() {
 function renderTerritoryKey() {
   const year = mapYear ?? selected.year;
   text('territory-title', `${mapContext.title ?? 'Territories'} · ${formatYear(year)}`);
+  element('territory-coverage').hidden = !territoryScope.checked || year < -600 || year >= 1947;
   text('territory-note', mapContext.territories.length ? mapContext.note : 'This date has no regional territory records.');
   const empire = selected.era === 'empire' && layers.history
     && mapContext.territories.find(territory => territory.id === 'sikh-empire');

@@ -67,8 +67,8 @@
           <label><input type="checkbox" name="grid"> Coordinate grid</label>
           <label><input type="checkbox" name="rivers" checked> Rivers</label>
           <label><input type="checkbox" name="places" checked> Place names</label>
-          <label><input type="checkbox" name="history" checked> Historical territories</label>
-          <label><input type="checkbox" name="borders"> Modern Pakistan border excerpt</label>
+          <label><input type="checkbox" name="history" autocomplete="off" checked> Historical territories</label>
+          <label><input type="checkbox" name="borders"> Present-day India–Pakistan border</label>
         </fieldset>
       </details>
       <details class="map-disclosure" id="territories">
@@ -84,7 +84,8 @@
             <select id="map-era" aria-label="Calendar era"><option value="ce">CE</option><option value="bce">BCE</option></select>
             <button type="submit">Go</button>
           </form>
-          <label class="territory-scope"><input type="checkbox" id="all-territories"> All dated territories</label>
+          <label class="territory-scope"><input type="checkbox" id="all-territories" autocomplete="off" checked> All dated territories</label>
+          <p class="key-note" id="territory-coverage" hidden>Unshaded areas have no mapped extent in this atlas for the selected year.</p>
           <p class="key-note territory-detail" id="territory-detail" hidden></p>
           <ul id="territory-list"></ul>
           <p class="key-note" id="territory-note"></p>
@@ -185,7 +186,7 @@
       <h3>Using the globe</h3>
       <p>Drag to rotate, and scroll or pinch to zoom. Focus the globe to rotate with the arrow keys. Events open at a scale suited to the location, region or river basin they describe. Globe restores the world view, and Punjab brings the region into focus. Choose an area in the territory key to center it, or enter a year to explore changes between stories.</p>
       <h3>Reading the geography</h3>
-      <p>The terrain and rivers show present-day geography. A pin may mark a documented site, an associated modern location, or a representative point. Shading shows approximate historical extents. A point can locate a community or seat of power where the geographic extent is uncertain. The territory key explains the evidence and timing for each snapshot. The optional modern border layer is available from 1947 onward. <a href="https://github.com/anaba5is/panjab-history-viz/blob/main/site/assets/territory-sources.md" target="_blank" rel="noopener noreferrer">Territory sources and methods</a></p>
+      <p>The terrain and rivers show present-day geography. A pin may mark a documented site, an associated modern location, or a representative point. Shading shows approximate historical extents. A point can locate a community or seat of power where the geographic extent is uncertain. The territory key explains the evidence and timing for each snapshot. The optional dashed India–Pakistan line shows the present-day border south of Jammu at any atlas date. <a href="https://github.com/anaba5is/panjab-history-viz/blob/main/site/assets/territory-sources.md" target="_blank" rel="noopener noreferrer">Territory sources and methods</a></p>
       <h3>Map credits</h3>
       <p>Regional hillshade uses NOAA elevation data. Natural Earth supplies the world relief and shorelines. The interactive globe is drawn with MapLibre GL JS. <a href="https://doi.org/10.25921/fd45-gt74" target="_blank" rel="noopener noreferrer">NOAA ETOPO 2022</a> · <a href="https://www.naturalearthdata.com/downloads/10m-raster-data/10m-shaded-relief/" target="_blank" rel="noopener noreferrer">Natural Earth shaded relief</a> · <a href="https://github.com/maplibre/maplibre-gl-js/blob/v6.20.0/LICENSE.txt" target="_blank" rel="noopener noreferrer">MapLibre license</a></p>
       <h3>Reading the timeline</h3>
