@@ -89,6 +89,20 @@ a { color: inherit; text-underline-offset: .22em; }
   isolation: isolate;
 }
 .map { position: absolute; z-index: -1; inset: 0; }
+.atlas[data-starting] :is(.masthead-actions, .event-panel, .map-tools, .chronology) { visibility: hidden; }
+#atlas-startup {
+  position: absolute;
+  z-index: 1;
+  justify-self: center;
+  align-self: center;
+  max-inline-size: calc(100% - 2 * var(--gutter));
+  margin: 0;
+  padding: .75rem 1rem;
+  border-radius: .5rem;
+  background: var(--solid);
+  color: var(--ink);
+  text-align: center;
+}
 
 .masthead {
   z-index: 4;
@@ -215,7 +229,7 @@ a { color: inherit; text-underline-offset: .22em; }
 .event-actions { display: flex; flex-wrap: wrap; column-gap: 1.05rem; }
 .event-actions #open-history { color: var(--muted); }
 .event-actions #open-history:hover { color: var(--ink); }
-.primary-button, #story-map {
+.primary-button {
   min-height: 2.75rem;
   padding: .12rem 0;
   color: inherit;
@@ -258,8 +272,32 @@ a { color: inherit; text-underline-offset: .22em; }
 }
 .map-popover label { display: flex; align-items: center; gap: .48rem; min-height: 2rem; font-size: .85rem; cursor: pointer; }
 .map-popover input[type="checkbox"] { margin: 0; accent-color: var(--accent); }
-.territory-key { width: 22rem; max-height: min(28rem, calc(100svh - 9rem)); overflow: auto; }
-.key-title { margin: 0 0 .42rem; font: 500 1.2rem/1.25 var(--serif); }
+.territory-key { width: 22rem; max-height: min(28rem, calc(100svh - 9rem)); overflow: auto; scroll-padding-block-start: 4.5rem; }
+.territory-key-heading {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  margin-block-end: .5rem;
+  padding: .2rem 0 .32rem;
+  background: var(--solid);
+  border-bottom: 1px solid var(--line);
+}
+.key-title { margin: 0; font: 500 1.2rem/1.25 var(--serif); }
+#view-territory-map {
+  flex: none;
+  min-height: 2.75rem;
+  padding-inline: .58rem;
+  border-radius: .36rem;
+  background: var(--glass-hover);
+  color: var(--accent);
+  font-size: .78rem;
+  font-weight: 650;
+}
+#view-territory-map:hover { background: rgb(244 242 238 / .18); }
 .key-note, .key-reference { margin: .55rem 0 0; color: var(--muted); font-size: .8rem; line-height: 1.45; }
 .territory-detail { margin: 0 0 .4rem; padding: .42rem .5rem; border-left: 2px solid var(--line); }
 .key-reference a + a::before { content: " · "; }
@@ -467,6 +505,9 @@ kbd { padding: .05rem .28rem; border: 1px solid var(--line); border-radius: .25r
 .partition-note p { margin: 0 0 .28rem; }
 .partition-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0 .56rem; }
 .event-panel:has(.partition-note:not([hidden])) :is(.event-place, .event-summary) { display: none; }
+@media (max-width: 740px) {
+  .event-panel[data-expanded]:has(.partition-note:not([hidden])) .event-summary { display: block; }
+}
 .partition-note a {
   display: inline-flex;
   align-items: center;

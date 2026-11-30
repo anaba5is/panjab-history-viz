@@ -186,6 +186,10 @@ export function createEventIndex(dialog, { eras, history, isSikhEvent, imageFor,
   });
 
   return {
+    close() {
+      opener = undefined;
+      dialog.close();
+    },
     open(trigger, following, era, filterTrail = following) {
       opener = trigger;
       followingTrail = following;

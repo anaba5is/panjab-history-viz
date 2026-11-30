@@ -59,7 +59,7 @@ function guideFigure(art, className, credit = art.credit) {
 
 export function createHistoryGuide(dialog, {
   eras, history, chapters, journeys, artworkFor, onLocate, onRead, onFollow, onBrowseEra,
-  createMapLibrary, onRouteChange,
+  createMapLibrary, onRouteChange, onDismiss,
 }) {
   const byEra = new Map(eras.map(era => [era.id, era]));
   const byEvent = new Map(history.map(event => [event.id, event]));
@@ -263,11 +263,12 @@ export function createHistoryGuide(dialog, {
     scroll.scrollTop = previousScroll;
   }
 
-  function navigate(requested, returnTo) {
+  function navigate(requested, { returnTo, focusTarget } = {}) {
     route = normalize(requested);
     render();
     const previousCard = returnTo && content.querySelector(`.guide-card-link[value="${CSS.escape(returnTo)}"]`);
     if (previousCard) previousCard.focus();
+    else if (focusTarget) focusTarget.focus({ preventScroll: true });
     else focusPage();
     onRouteChange?.({ ...route });
   }
@@ -277,13 +278,15 @@ export function createHistoryGuide(dialog, {
     if (!button || !dialog.contains(button)) return;
     const { guideAction } = button.dataset;
     switch (guideAction) {
-      case 'close': dialog.close(); break;
-      case 'tab': navigate({ tab: button.value }); break;
-      case 'back': navigate({ tab: route.tab }, button.value); break;
+      case 'close': onDismiss(); break;
+      case 'tab': navigate({ tab: button.value }, { focusTarget: event.detail === 0 ? button : undefined }); break;
+      case 'back': navigate({ tab: route.tab }, { returnTo: button.value }); break;
       case 'detail': navigate({ tab: route.tab, id: button.value }); break;
-      case 'read': closeThen(onRead, button.value); break;
+      case 'read': closeThen(onRead, button.value, opener, {
+        route: { ...route }, scrollTop: scroll.scrollTop, stopId: button.value,
+      }); break;
       case 'locate': locate(button.value); break;
-      case 'era': closeThen(onBrowseEra, button.value); break;
+      case 'era': closeThen(onBrowseEra, button.value, opener); break;
       case 'follow': {
         const { id, title, stops, captions } = collections[route.tab].get(route.id);
         closeThen(onFollow, { type: route.tab === 'chapters' ? 'chapter' : 'journey', id, title, stops, captions });
@@ -300,17 +303,28 @@ export function createHistoryGuide(dialog, {
   dialog.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || dialog.dataset.presentation !== 'side') return;
     event.preventDefault();
-    dialog.close();
+    onDismiss();
+  });
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    onDismiss();
   });
   sideView.addEventListener('change', syncPresentation);
 
   return {
-    open(requested, trigger = document.activeElement) {
-      if (!dialog.open) opener = trigger;
-      route = normalize(requested);
-      render();
+    open(requested, trigger = document.activeElement, restore) {
+      if (!dialog.open) opener = trigger === document.body ? undefined : trigger;
+      const next = normalize(requested);
+      const preserveContent = restore && route.tab === next.tab && route.id === next.id;
+      route = next;
+      if (!preserveContent) render();
       if (!dialog.open) show();
-      focusPage();
+      const stop = restore && content.querySelector(`[data-guide-action="read"][value="${CSS.escape(restore.stopId)}"]`);
+      if (stop) {
+        scroll.scrollTop = restore.scrollTop;
+        stop.scrollIntoView({ block: 'nearest' });
+        stop.focus({ preventScroll: true });
+      } else focusPage();
     },
     close({ restoreFocus = false } = {}) {
       if (!restoreFocus) opener = undefined;

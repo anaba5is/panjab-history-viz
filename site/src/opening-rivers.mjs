@@ -13,6 +13,7 @@ export function openingRiverSequence(map, host, rivers, refresh, announce) {
   const caption = panel.querySelector('#river-opening-caption');
   const skip = panel.querySelector('button');
   const controls = atlas.querySelectorAll('#chronology, #event-panel, .masthead-actions, #map-tools');
+  const surface = map.getCanvas();
   const source = () => map.getSource('opening-water');
 
   let paths;
@@ -26,6 +27,7 @@ export function openingRiverSequence(map, host, rivers, refresh, announce) {
   let introduced = [];
   let running = false;
   let settledZoom;
+  let surfaceTabIndex;
 
   function stop({ settle = true } = {}) {
     if (!running) return;
@@ -38,6 +40,8 @@ export function openingRiverSequence(map, host, rivers, refresh, announce) {
     atlas.removeAttribute('data-river-opening');
     atlas.removeAttribute('data-river-phase');
     for (const control of controls) control.inert = false;
+    if (surfaceTabIndex === null) surface.removeAttribute('tabindex');
+    else surface.setAttribute('tabindex', surfaceTabIndex);
     source().setData(empty);
     introduced = [];
     refresh();
@@ -107,6 +111,9 @@ export function openingRiverSequence(map, host, rivers, refresh, announce) {
     atlas.dataset.riverOpening = '';
     panel.hidden = false;
     for (const control of controls) control.inert = true;
+    surfaceTabIndex = surface.getAttribute('tabindex');
+    surface.tabIndex = -1;
+    if (document.activeElement === surface && surface.matches(':focus-visible')) skip.focus({ preventScroll: true });
     settledZoom = map.getZoom();
     const staticScene = reduced();
     skip.textContent = staticScene ? 'Continue to atlas' : 'Skip opening';

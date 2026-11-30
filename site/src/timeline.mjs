@@ -8,6 +8,7 @@ const eraNames = {
 export function createTimeline(dock, eras, { onSelect, onSelectEra, onStep, onPlay, onBrowse }) {
   const segments = dock.querySelector('#eras');
   const scroll = segments.parentElement;
+  const eraPicker = dock.querySelector('#era-picker');
   const slider = dock.querySelector('#scrubber');
   const markers = dock.querySelector('#scrub-markers');
   const previous = dock.querySelector('#previous');
@@ -16,11 +17,14 @@ export function createTimeline(dock, eras, { onSelect, onSelectEra, onStep, onPl
   const browse = dock.querySelector('#era-index');
   const startDate = dock.querySelector('#timeline-start');
   const currentDate = dock.querySelector('#timeline-current');
-  const scope = dock.querySelector('#timeline-scope');
+  const eraName = dock.querySelector('#timeline-era-name');
+  const eraSpan = dock.querySelector('#timeline-era-span');
+  const eraPosition = dock.querySelector('#timeline-era-position');
   const endDate = dock.querySelector('#timeline-end');
   let shownEvents = [];
 
   for (const era of eras) {
+    const shortName = eraNames[era.id] ?? era.title;
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'era-button';
@@ -28,15 +32,19 @@ export function createTimeline(dock, eras, { onSelect, onSelectEra, onStep, onPl
     button.setAttribute('aria-label', era.title);
     button.setAttribute('aria-description', era.span);
     button.title = `${era.title} · ${era.span}`;
-    for (const label of [eraNames[era.id] ?? era.title, era.span]) {
+    for (const label of [shortName, era.span]) {
       const span = document.createElement('span');
       span.textContent = label;
       button.append(span);
     }
     button.addEventListener('click', () => onSelectEra(era.id));
     segments.append(button);
+    const option = new Option(shortName, era.id);
+    option.setAttribute('aria-label', `${era.title} · ${era.span}`);
+    eraPicker.add(option);
   }
 
+  eraPicker.addEventListener('change', () => onSelectEra(eraPicker.value));
   segments.addEventListener('keydown', event => {
     if (!event.target.matches('button') || event.altKey || event.ctrlKey || event.metaKey) return;
     const available = Array.from(segments.children).filter(button => !button.disabled);
@@ -92,6 +100,8 @@ export function createTimeline(dock, eras, { onSelect, onSelectEra, onStep, onPl
       if (current) button.setAttribute('aria-current', 'true');
       else button.removeAttribute('aria-current');
     }
+    for (const option of eraPicker.options) option.disabled = !erasInView.has(option.value);
+    eraPicker.value = era.id;
     if (previousEra !== era.id) revealCurrentEra();
 
     const stop = eraEvents.indexOf(selected);
@@ -106,7 +116,9 @@ export function createTimeline(dock, eras, { onSelect, onSelectEra, onStep, onPl
       }));
     }
 
-    scope.textContent = `${eraNames[era.id] ?? era.title} · ${era.span} · ${stop + 1} of ${eraEvents.length}`;
+    eraName.textContent = `${eraNames[era.id] ?? era.title} · `;
+    eraSpan.textContent = era.span;
+    eraPosition.textContent = `· ${stop + 1} of ${eraEvents.length}`;
     slider.min = 0;
     slider.max = Math.max(0, eraEvents.length - 1);
     slider.value = stop;

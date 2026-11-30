@@ -14,17 +14,18 @@
   <link rel="stylesheet" href="./src/map.css">
   <link rel="stylesheet" href="./src/history-guide.css">
   <link rel="stylesheet" href="./src/guided-tour.css">
-  <script type="module" src="./src/main.mjs"></script>
+  <script type="module" id="atlas-entry" src="./src/main.mjs"></script>
 </head>
 <body>
   <a id="skip-link" class="skip-link" href="#chronology">Skip to chronology</a>
-  <main class="atlas" id="atlas">
+  <main class="atlas" id="atlas" data-starting>
     <div class="map" id="map" aria-label="Interactive map of Greater Punjab"></div>
+    <p id="atlas-startup" role="status">Loading the atlas…</p>
     <header class="masthead">
       <div class="brand"><span class="brand-title">Panjab History Atlas</span></div>
       <div class="masthead-actions glass" role="group" aria-label="Atlas controls">
         <button class="header-button" data-icon="search" id="browse" aria-label="Search events" aria-haspopup="dialog" title="Explore events"><span class="tool-label">Search</span></button>
-        <button class="header-button wide-tool" type="button" data-icon="book" id="history-toolbar" aria-controls="history-guide" aria-haspopup="dialog"><span class="tool-label">Guide</span></button>
+        <button class="header-button wide-tool" type="button" data-icon="book" id="history-toolbar" aria-controls="history-guide" aria-haspopup="dialog" aria-expanded="false"><span class="tool-label">Guide</span></button>
         <button class="header-button wide-tool" type="button" data-icon="trail" id="browse-sikh" aria-haspopup="dialog"><span class="tool-label">Sikh trail</span></button>
         <button class="header-button" type="button" data-icon="globe" id="world-view" aria-label="Globe" aria-pressed="false" title="World view"><span class="tool-label">Globe</span></button>
         <button class="header-button" type="button" data-icon="target" id="region-view" aria-label="Punjab" aria-pressed="true" title="Punjab view"><span class="tool-label">Punjab</span></button>
@@ -73,7 +74,10 @@
       <details class="map-disclosure" id="territories">
         <summary data-icon="flag" aria-label="Territory key" title="Territory key"><span class="tool-label">Territory</span></summary>
         <div class="map-popover territory-key">
-          <p class="key-title" id="territory-title">Territories</p>
+          <div class="territory-key-heading">
+            <p class="key-title" id="territory-title">Territories</p>
+            <button type="button" id="view-territory-map" aria-controls="map">View map</button>
+          </div>
           <form class="map-year-form" id="map-year-form">
             <label for="map-year">Map year</label>
             <input type="number" inputmode="numeric" min="1" step="1" id="map-year" required>
@@ -96,6 +100,7 @@
     <button type="button" class="map-year-status" id="return-to-story-date" data-icon="close" title="Return to story date" hidden><span id="map-year-status"></span></button>
     <section class="chronology glass" id="chronology" aria-label="Historical timeline" tabindex="-1">
       <div class="era-scroll"><nav class="era-track" id="eras" aria-label="Historical eras"></nav></div>
+      <select id="era-picker" aria-label="Choose historical era"></select>
       <div class="timeline-strip">
         <div class="transport" role="group" aria-label="Timeline playback">
           <button id="previous" type="button" data-icon="left" aria-label="Previous event" title="Previous event"></button>
@@ -104,7 +109,7 @@
         </div>
         <div class="scrubber">
           <div class="scrub-labels"><span id="timeline-start"></span><span class="scrub-current" id="timeline-current"></span><span id="timeline-end"></span></div>
-          <div class="scrub-scope" id="timeline-scope"></div>
+          <div class="scrub-scope" id="timeline-scope"><span id="timeline-era-name"></span><span id="timeline-era-span"></span> <span id="timeline-era-position"></span></div>
           <div class="scrub-line"><div class="scrub-markers" id="scrub-markers" aria-hidden="true"></div><input type="range" id="scrubber" aria-label="Events within the current era" aria-describedby="timeline-scope"></div>
         </div>
         <div class="timeline-actions">
@@ -124,7 +129,11 @@
       </button>
     </div>
     <dialog id="story" class="story" aria-labelledby="story-title">
-      <button class="dialog-close story-close" type="button" data-close data-icon="close" aria-label="Close story"></button>
+      <div class="story-controls">
+        <button class="story-action" id="story-guide-return" type="button" aria-controls="history-guide" data-icon="left" hidden><span id="story-guide-return-label">Back to chapter</span></button>
+        <button class="story-action" id="story-map" type="button" aria-controls="map" data-icon="target"><span id="story-map-label">View map</span></button>
+        <button class="dialog-close story-close" type="button" data-close data-icon="close" aria-label="Close story"></button>
+      </div>
       <div class="story-layout">
         <figure class="story-figure" id="story-figure" hidden>
           <div class="story-scene" id="story-scene"></div>
@@ -133,6 +142,7 @@
         <article class="story-reading">
           <header class="story-intro">
             <div class="event-meta"><span class="event-date" id="story-date"></span><span id="story-era"></span></div>
+            <p id="story-progress" class="story-progress" hidden></p>
             <h2 id="story-title" tabindex="-1" autofocus></h2>
             <p class="event-place" id="story-place"></p>
           </header>
@@ -141,9 +151,8 @@
           <p id="story-note" class="story-note" hidden></p>
           <details class="story-sources"><summary>Sources and further reading</summary><ul id="story-sources"></ul></details>
           <footer class="story-footer">
-            <button id="story-prev" type="button" data-icon="left" aria-label="Previous story" title="Previous story"></button>
-            <button id="story-map" type="button" aria-controls="map">Show on globe</button>
-            <button id="story-next" type="button" data-icon="right" aria-label="Next story" title="Next story"></button>
+            <button id="story-prev" class="story-step" type="button" data-icon="left" aria-label="Previous story">Previous</button>
+            <button id="story-next" class="story-step" type="button" data-icon="right" aria-label="Next story">Next</button>
           </footer>
         </article>
       </div>
@@ -187,6 +196,19 @@
       <p>Each entry links to its own sources. The story view identifies each image by subject, date, and source. The atlas presents a curated chronology across both sides of Punjab and its connected regions.</p>
     </div>
   </dialog>
-  <noscript><p class="noscript">Enable JavaScript to explore the interactive atlas.</p></noscript>
+  <script>
+    {
+      const atlas = document.getElementById('atlas');
+      document.getElementById('skip-link').addEventListener('click', event => {
+        if (!atlas.hasAttribute('data-starting')) return;
+        event.preventDefault();
+        atlas.dataset.skipToChronology = '';
+      });
+      document.getElementById('atlas-entry').addEventListener('error', () => {
+        document.getElementById('atlas-startup').textContent = 'The atlas could not load. Reload the page to try again.';
+      });
+    }
+  </script>
+  <noscript><style>#atlas-startup { display: none; }</style><p class="noscript">Enable JavaScript to explore the interactive atlas.</p></noscript>
 </body>
 </html>

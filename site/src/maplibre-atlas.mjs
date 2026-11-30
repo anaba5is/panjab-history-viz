@@ -408,7 +408,11 @@ export async function createMapLibreAtlas(host, { onSelect, onCameraChange, onIn
 
   function zoomBy(delta) {
     onInteract();
-    if (!loaded) return;
+    if (!loaded) {
+      const zoom = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), (camera?.zoom ?? map.getZoom()) + delta));
+      move('custom', { ...camera, zoom });
+      return;
+    }
     setMode('custom');
     map.easeTo({ zoom: map.getZoom() + delta, duration: motion() ? 0 : 200 });
   }
@@ -479,7 +483,12 @@ export async function createMapLibreAtlas(host, { onSelect, onCameraChange, onIn
     zoomIn() { zoomBy(.44); },
     zoomOut() { zoomBy(-.44); },
     restorePinFocus,
-    skipOpening() { return riverOpening.stop(); },
+    skipOpening() {
+      if (loaded || !opening) return riverOpening.stop();
+      opening = false;
+      if (mode === 'region') frame('region', { animate: false });
+      return true;
+    },
     skipMotion() {
       if (riverOpening.stop() || partitionScene.skip()) return true;
       if (!empireFade) return false;
