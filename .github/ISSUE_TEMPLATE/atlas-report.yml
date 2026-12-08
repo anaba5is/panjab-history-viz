@@ -1,0 +1,32 @@
+name: Atlas bug or correction
+description: Report a problem with the public atlas or suggest a sourced correction.
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Report type
+      options:
+        - Website bug
+        - Historical or map correction
+        - Image credit or attribution correction
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Atlas scene or location
+      description: Paste the atlas URL with its bookmark, or name the era, scene, place, or map layer.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What should change?
+      description: For a bug, include the steps and the expected and actual behavior. For a correction, explain the change and link to a supporting source.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and device
+      description: For website bugs, include the browser and device, and note whether you used a mouse, keyboard, or touch.
