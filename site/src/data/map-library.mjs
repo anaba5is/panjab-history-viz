@@ -25,7 +25,6 @@ export const mapPlates = [
   },
   {
     eventId: 'partition-punjab',
-    variant: 'map',
     title: 'Lines drawn across Panjab',
     label: '1947 · Boundary map',
     note: 'This British General Staff map compares the awarded boundary with a proposal following the Chenab. Its annotations also record irrigation information, showing how the new border cut across a connected system of rivers and canals.',
