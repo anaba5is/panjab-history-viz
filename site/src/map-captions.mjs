@@ -274,9 +274,12 @@ export function createMapCaptions(view, host, map, { onSelect, onTerritorySelect
     const shortAnandpur = event.id === 'khalsa-founded' && host.clientHeight < 500 && mode !== 'territory';
     const showStoryLabels = !globe && !ending;
     const territoryLabels = settings.history && !openingNames && (allTerritories || showStoryLabels)
-      ? records.filter(record => (allTerritories && (!globe || record.kind === 'polity')) || record.id === focused
-        || (showStoryLabels && record.emphasis !== 'context' && (!focus || focus.includeTerritories)
-          && !(shortAnandpur && record.id === 'kahlur')))
+      ? records.filter(record => {
+        if (record.id === focused) return true;
+        if (shortAnandpur && record.id === 'kahlur') return false;
+        if (allTerritories && (!globe || record.kind === 'polity')) return true;
+        return showStoryLabels && record.emphasis !== 'context' && (!focus || focus.includeTerritories);
+      })
         .sort((a, b) => Number(b.id === focused) - Number(a.id === focused)
           || (allTerritories ? Number(coreProvinces.has(b.id)) - Number(coreProvinces.has(a.id))
             || Number(b.kind === 'province') - Number(a.kind === 'province') : 0)

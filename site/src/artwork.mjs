@@ -146,14 +146,14 @@ export const artwork = {
     "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
   },
   "khalsa-founded": {
-    "file": "khalsa-foundation.webp",
-    "previewCredit": "British Museum",
-    "placeholder": "#c2916b",
-    "alt": "A hand-coloured print of the creation of the Khalsa with a row of initiates",
-    "position": "53% 38%",
-    "mobilePosition": "58% center",
-    "url": "https://www.britishmuseum.org/collection/object/A_1994-1216-0-5",
-    "credit": "The creation of the Khalsa as depicted in a hand-coloured Punjabi print, c. 1890s. British Museum, 1994,1216,0.5."
+    "file": "anandpuri-manuscript.webp",
+    "placeholder": "#928274",
+    "alt": "A manuscript miniature of Guru Gobind Singh",
+    "position": "center 34%",
+    "url": "https://commons.wikimedia.org/wiki/File:Painting_of_Guru_Gobind_Singh,_found_within_the_Anandpuri_Hazuri_Bir_codex_of_the_Dasam_Granth,_ca.1690%27s%E2%80%931700%27s.jpg",
+    "credit": "Miniature of Guru Gobind Singh in a manuscript associated with Anandpur, the Anandpuri Hazuri Bir, c. 1690s–early 1700s. Painter unknown, private collection (public domain).",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "previewCredit": "Anandpuri Hazuri Bir"
   },
   "anandpur-chamkaur": {
     "file": "anandpuri-manuscript.webp",
