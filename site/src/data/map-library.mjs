@@ -8,7 +8,7 @@ export const mapPlates = [
     eventId: 'misls-take-lahore',
     title: 'Panjab in 1765',
     label: '1909 · Historical reconstruction',
-    note: 'The Imperial Gazetteer reconstructed this view of northwestern India in 1765 more than a century later. Look for Lahore and Patiala. The colored tracts give a broad picture of authority, while the globe also marks places associated with individual Sikh misls.',
+    note: 'This is a northwestern detail from plate 27 of the 1909 Imperial Gazetteer atlas, a reconstruction of 1765. Look for Lahore and Patiala. The colored tracts give a broad picture of authority, while the globe also marks places associated with individual Sikh misls.',
   },
   {
     eventId: 'canal-colonies',
