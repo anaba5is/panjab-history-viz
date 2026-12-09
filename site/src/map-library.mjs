@@ -86,7 +86,7 @@ export function createMapLibrary(container, { artworkFor, onLocate }) {
   }
 
   for (const plate of mapPlates) {
-    const art = artworkFor(plate.eventId, { variant: plate.variant });
+    const art = plate.source ? null : artworkFor(plate.eventId, { variant: plate.variant });
     const item = node('li', 'card');
     const control = button('plate', null, () => inspect(plate, art, control));
     const copy = node('span', 'card-copy');

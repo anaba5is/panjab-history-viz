@@ -346,7 +346,8 @@ function render({ announce = false, overview, preserveZoom, cinematic } = {}) {
   text('event-place', selected.place);
   renderEventSummary();
   text('read-label', selected.featured ? 'Read the story' : 'Read the entry');
-  renderPreview(artwork[selected.id]);
+  const illustration = artwork[selected.id];
+  renderPreview(illustration?.readerOnly ? undefined : illustration);
   if (panelEvent && panelEvent !== selected.id && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     panelTransition?.cancel();
     panelTransition = eventPanel.querySelector('.event-details').animate(

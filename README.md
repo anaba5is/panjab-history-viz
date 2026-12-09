@@ -2,7 +2,7 @@
 
 A historical globe of the five rivers and the communities around them, from the stone tools of the Soan Valley to Panjab in 2026.
 
-**163 events across eight eras** · **57 stops on the Sikh history trail** · **46 illustrated entries**
+**163 events across eight eras** · **57 stops on the Sikh history trail** · **49 illustrated entries**
 
 **[Open the atlas](https://anaba5is.github.io/panjab-history-viz/)** · [Report a bug or correction](https://github.com/anaba5is/panjab-history-viz/issues/new/choose) · [Browse the map sources](https://github.com/anaba5is/panjab-history-viz/blob/main/site/assets/territory-sources.md)
 

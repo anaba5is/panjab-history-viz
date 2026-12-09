@@ -63,6 +63,14 @@ export const artwork = {
     "credit": "Alexander and Porus, Charles Le Brun’s retrospective painting of the encounter, 1673 (public domain).",
     "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
   },
+  "shahbazgarhi-edicts": {
+    "file": "shahbazgarhi-edict.webp",
+    "placeholder": "#82766e",
+    "alt": "Shallow Kharoshthi letters carved into the face of a weathered boulder",
+    "url": "https://www.livius.org/pictures/pakistan/shahbazgarhi/shahbazgarhi-large-edict-3/",
+    "credit": "Detail of Ashoka’s rock edict at Shahbazgarhi. Photograph by Jona Lendering, Livius (CC0, converted to WebP).",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
   "sirkap": {
     "file": "sirkap-stupa.webp",
     "placeholder": "#9c9796",
@@ -219,6 +227,16 @@ export const artwork = {
     "credit": "Plan of Jallianwala Bagh published in the Punjab sub-committee’s Congress Party Inquiry report, Lahore, 1920 (public domain).",
     "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
   },
+  "partition-punjab": {
+    "file": "punjab-1941-distribution.webp",
+    "placeholder": "#ddd6bb",
+    "alt": "A printed map with colored and hatched areas showing the largest communities across Punjab in the 1941 census",
+    "position": "center",
+    "readerOnly": true,
+    "url": "https://commons.wikimedia.org/wiki/File:Punjab_and_adjacent_areas_Distribution_of_Largest_communities_1941_-_DPLA_-_afb4743f27390e3abbbda643ebaa86f3.jpg",
+    "credit": "The largest communities recorded in Punjab by the 1941 census, mapped by the U.S. Department of State in April 1946. U.S. National Archives, 159080955. Public domain in the United States. Resized and converted to WebP.",
+    "licenseUrl": "https://rightsstatements.org/page/NoC-US/1.0/"
+  },
   "kartarpur-corridor": {
     "file": "kartarpur-sahib.webp",
     "placeholder": "#837461",
@@ -345,6 +363,15 @@ export const artwork = {
     "credit": "The Lahore Museum building on the Mall. Photograph by Guilhem Vellut, 2005 (CC BY-SA 2.0, resized and converted to WebP).",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
   },
+  "kangra-earthquake": {
+    "file": "kangra-earthquake-map-1908.webp",
+    "placeholder": "#c5bda4",
+    "previewFit": "contain",
+    "alt": "A shaded map of the western Himalaya with curved lines marking levels of earthquake shaking",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/fc/The_physics_of_earthquake_phenomena_%28IA_physicsofearthqu00knotrich%29.pdf#page=63",
+    "credit": "C. S. Middlemiss’s map of shaking during the 1905 Kangra earthquake, reproduced in C. G. Knott’s The Physics of Earthquake Phenomena (1908), fig. 11 (public domain, cropped, rotated, and converted to WebP).",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+  },
   "nankana-massacre": {
     "file": "nankana-corridor.webp",
     "placeholder": "#bdb0a9",
@@ -376,9 +403,9 @@ export const artwork = {
     "file": "panjab-in-1765.webp",
     "placeholder": "#e9ddb6",
     "position": "51% 39%",
-    "alt": "A 1909 reconstruction of northwestern India in 1765 with Lahore and Patiala marked",
-    "url": "https://commons.wikimedia.org/wiki/File:NWIndia_1765_imperial_gazeteer.JPG",
-    "credit": "Northwestern India in 1765, from the Imperial Gazetteer of India atlas, plate 27 (Oxford University Press, 1909). Atlas cartography by J. G. Bartholomew. Scan, crop, and annotations by Fowler&fowler (public domain, resized and converted to WebP).",
+    "alt": "Northwestern detail from the 1765 map with Lahore and Patiala marked east of the Indus",
+    "url": "https://commons.wikimedia.org/wiki/File:India1765and1805b.jpg#filehistory",
+    "credit": "Detail of India in 1765, Imperial Gazetteer Atlas of India, plate 27 (Oxford, Clarendon Press, 1909). Cartography by J. G. Bartholomew. Public-domain scan by Fowler&fowler, cropped and converted to WebP.",
     "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
   },
   "canal-colonies": {
