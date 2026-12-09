@@ -577,6 +577,10 @@ export const sikh = [
       "An uprising at Multan in 1848 developed into the second Anglo–Sikh War. After the battle of Gujrat in February 1849, the Company annexed Punjab and deposed the young Maharaja Duleep Singh. The terms required that he surrender the Koh-i-Noor.",
       "The Company gained control of the Lahore kingdom’s remaining territory. Nearby princely states, including Patiala, continued under a distinct system of British paramountcy.",
     ],
-    sources: [angloSikh, historicalContext],
+    sources: [
+      angloSikh,
+      historicalContext,
+      { title: "Royal Collection Trust · Winterhalter’s 1854 portrait of Maharaja Duleep Singh", url: "https://www.rct.uk/collection/403843/the-maharaja-duleep-singh-1838-93" },
+    ],
   },
 ];

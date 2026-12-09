@@ -2,9 +2,9 @@
 
 A historical globe of the five rivers and the communities around them, from the stone tools of the Soan Valley to Panjab in 2026.
 
-**163 events across eight eras** · **57 stops on the Sikh history trail** · **47 illustrated entries**
+**163 events across eight eras** · **57 stops on the Sikh history trail** · **46 illustrated entries**
 
-**[Open the atlas](https://anaba5is.github.io/panjab-history-viz/)** · [Browse the map sources](https://github.com/anaba5is/panjab-history-viz/blob/main/site/assets/territory-sources.md)
+**[Open the atlas](https://anaba5is.github.io/panjab-history-viz/)** · [Report a bug or correction](https://github.com/anaba5is/panjab-history-viz/issues/new/choose) · [Browse the map sources](https://github.com/anaba5is/panjab-history-viz/blob/main/site/assets/territory-sources.md)
 
 [![The atlas at Chandigarh in 1966, with separate outlines for Punjab, Haryana, and Himachal Pradesh](docs/screenshots/punjab-1966.webp)](https://anaba5is.github.io/panjab-history-viz/#punjabi-suba)
 
@@ -32,3 +32,7 @@ The relief and rivers show present-day physical geography. Territory shading rec
 
 Include the scene title, the atlas name, the bookmarked URL, and the date you accessed it. Use the sources in the scene reader to follow the historical evidence and the image credit for the creator and reuse terms. [Map sources](https://github.com/anaba5is/panjab-history-viz/blob/main/site/assets/territory-sources.md)
 
+
+## Source code
+
+[Browse the source, build the atlas, or contribute](https://github.com/anaba5is/panjab-history-atlas).

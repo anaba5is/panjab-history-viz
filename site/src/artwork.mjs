@@ -9,13 +9,13 @@ export const artwork = {
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
   },
   "kalibangan-field": {
-    "file": "kalibangan-excavation.webp",
-    "placeholder": "#6c6c6c",
+    "file": "kalibangan-mound.webp",
+    "placeholder": "#a89576",
     "position": "center 53%",
-    "alt": "Excavated walls and rooms in Kalibangan’s pre-Harappan settlement",
-    "url": "https://commons.wikimedia.org/wiki/File:Kalibangan_pre-Harappan_structures.jpg",
-    "credit": "Pre-Harappan structures at Kalibangan, the settlement associated with the ploughed field. Archaeological Survey of India, Indian Archaeology 1962–63: A Review (GODL India, converted to WebP).",
-    "licenseUrl": "https://data.gov.in/Godl"
+    "alt": "Low earthen mounds dotted with shrubs at the Kalibangan archaeological site",
+    "url": "https://commons.wikimedia.org/wiki/File:Kalibangan_mound..jpg",
+    "credit": "Ancient mounds at Kalibangan, photographed by Mohitnarayanan in 2011 (CC BY-SA 3.0, converted to WebP).",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
   },
   "harappa-city": {
     "file": "harappan-seal.webp",
@@ -78,7 +78,7 @@ export const artwork = {
     "position": "center 44%",
     "alt": "Kangra Fort seen from a distant hillside in an early photograph",
     "url": "https://www.getty.edu/art/collection/object/1090J5",
-    "credit": "A later view of Kangra Fort, photographed by Philip Henry Egerton in 1863. J. Paul Getty Museum, 84.XB.1337.1 (Open Content, resized and converted to WebP).",
+    "credit": "A later view of Kangra Fort, photographed by Philip Henry Egerton in 1863. J. Paul Getty Museum, 84.XB.1337.1 (public domain in the United States, resized and converted to WebP).",
     "licenseUrl": "https://rightsstatements.org/page/NoC-US/1.0/"
   },
   "farid-pakpattan": {
@@ -175,13 +175,12 @@ export const artwork = {
     "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
   },
   "punjab-annexed": {
-    "file": "duleep-singh.webp",
-    "placeholder": "#575545",
-    "alt": "Painted portrait of Maharaja Duleep Singh in court attire",
-    "position": "center 9%",
-    "mobilePosition": "center 12%",
-    "url": "https://commons.wikimedia.org/wiki/File:Franz_Xaver_Winterhalter_(1805-73)_-_The_Maharaja_Duleep_Singh_(1838-93)_-_RCIN_403843_-_Royal_Collection.jpg",
-    "credit": "Franz Xaver Winterhalter’s portrait of Maharaja Duleep Singh, painted in 1854 after annexation. Royal Collection, RCIN 403843 (public domain).",
+    "file": "duleep-singh-lithograph.webp",
+    "placeholder": "#c5a783",
+    "alt": "Printed portrait of Maharaja Duleep Singh wearing a jeweled turban and embroidered coat",
+    "position": "center 44%",
+    "url": "https://commons.wikimedia.org/wiki/File:A_chromolithograph_of_Maharaja_Duleep_Singh._London,_Maclure_%26_Macdonald,_Lithographers,_circa_1859.jpg",
+    "credit": "Maclure & Macdonald’s 1860 chromolithograph of Maharaja Duleep Singh after an 1859 photograph by John Mayall. Public domain in the United States. Resized and converted to WebP.",
     "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
   },
   "phulkari-shawl": {
@@ -218,15 +217,6 @@ export const artwork = {
     "position": "57% 44%",
     "url": "https://commons.wikimedia.org/wiki/File:Map-of-Jallianwala-Bagh.jpg",
     "credit": "Plan of Jallianwala Bagh published in the Punjab sub-committee’s Congress Party Inquiry report, Lahore, 1920 (public domain).",
-    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
-  },
-  "partition-punjab": {
-    "file": "punjab-boundary-1947.webp",
-    "placeholder": "#bbbbbb",
-    "alt": "A 1947 map comparing the awarded Punjab boundary and the proposed Chenab line",
-    "position": "53% 45%",
-    "url": "https://commons.wikimedia.org/wiki/File:Partition_map_of_Punjab,_showing_the_India_and_Pakistan_border_boundaries,_Geographical_Section,_General_Staff,_1947_(with_markups_including_irrigation_information).jpg",
-    "credit": "Punjab boundary map comparing the line awarded on 17 August 1947 with the proposed Chenab line. Geographical Section, General Staff, 1947. The National Archives, UK, FO 371/63529. Converted to WebP.",
     "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
   },
   "kartarpur-corridor": {
@@ -312,12 +302,12 @@ export const artwork = {
   },
   "nader-shah-lahore": {
     "file": "nader-shah.webp",
-    "placeholder": "#674936",
-    "alt": "A painted portrait of Nader Shah",
-    "position": "center 32%",
-    "url": "https://commons.wikimedia.org/wiki/File:Contemporary_portrait_of_Nader_Shah._Artist_unknown,_created_in_ca._1740_in_Iran.jpg",
-    "credit": "Portrait of Nader Shah, c. 1740. Painter unknown, British Library, Foster 44 (public domain).",
-    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+    "placeholder": "#a28e70",
+    "alt": "An engraved portrait of Nader Shah wearing a tall turban in an oval frame",
+    "position": "center 44%",
+    "url": "https://commons.wikimedia.org/wiki/File:Portret_van_Nadir_Sjah_Afshar,_Nicolas-Gabriel_Dupuis,_naar_Riguard,_1739.jpg",
+    "credit": "Portrait of Nader Shah, engraved by Nicolas-Gabriel Dupuis after a drawing by Riguard, 1739. Rijksmuseum, RP-P-1905-4853 (CC0, resized and converted to WebP).",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
   },
   "kangra-lahore-kingdom": {
     "file": "kangra-egerton.webp",
@@ -325,7 +315,7 @@ export const artwork = {
     "alt": "A nineteenth-century photograph looking toward Kangra Fort",
     "position": "center 44%",
     "url": "https://www.getty.edu/art/collection/object/1090J5",
-    "credit": "Kangra Fort as photographed by Philip Henry Egerton in 1863. J. Paul Getty Museum, 84.XB.1337.1 (Open Content, resized and converted to WebP).",
+    "credit": "Kangra Fort as photographed by Philip Henry Egerton in 1863. J. Paul Getty Museum, 84.XB.1337.1 (public domain in the United States, resized and converted to WebP).",
     "licenseUrl": "https://rightsstatements.org/page/NoC-US/1.0/"
   },
   "sobraon-sutlej": {
@@ -370,7 +360,7 @@ export const artwork = {
     "alt": "The concrete High Court building at Chandigarh’s Capitol Complex",
     "position": "48% 55%",
     "url": "https://commons.wikimedia.org/wiki/File:Punjab_and_Haryana_High_Court_,Chandigarh_Capitol_Complex,_World_Heritage_Site.jpg",
-    "credit": "The Punjab and Haryana High Court in the Chandigarh Capitol Complex. Photograph by Harvinder Chandigarh, 2017 (CC BY-SA 4.0, converted to WebP).",
+    "credit": "The Punjab and Haryana High Court in the Chandigarh Capitol Complex. Photograph by Harvinder Chandigarh, 2017 (CC BY-SA 4.0, resized and converted to WebP).",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
   },
   "bhakra-dam": {
@@ -387,8 +377,8 @@ export const artwork = {
     "placeholder": "#e9ddb6",
     "position": "51% 39%",
     "alt": "A 1909 reconstruction of northwestern India in 1765 with Lahore and Patiala marked",
-    "url": "https://commons.wikimedia.org/wiki/File:NWIndia_1765_imperial_gazetteer.JPG",
-    "credit": "Northwestern India in 1765 as reconstructed in the Imperial Gazetteer Atlas of India. R. G. Bartholomew, Oxford University Press, 1909 (public domain, resized and converted to WebP).",
+    "url": "https://commons.wikimedia.org/wiki/File:NWIndia_1765_imperial_gazeteer.JPG",
+    "credit": "Northwestern India in 1765, from the Imperial Gazetteer of India atlas, plate 27 (Oxford University Press, 1909). Atlas cartography by J. G. Bartholomew. Scan, crop, and annotations by Fowler&fowler (public domain, resized and converted to WebP).",
     "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
   },
   "canal-colonies": {

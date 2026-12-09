@@ -68,7 +68,8 @@ export function createMapLibrary(container, { artworkFor, onLocate }) {
     });
     const actions = node('div', 'actions');
     actions.append(button('locate', 'Show on globe', () => onLocate(plate.eventId)));
-    if (art?.source) actions.append(sourceLink(art.source, art.src ? 'View original source' : 'View source image'));
+    const source = plate.source?.url ?? art?.source;
+    if (source) actions.append(sourceLink(source, art?.src ? 'View original source' : 'View source image'));
     const explanation = node('p', 'detail-copy', plate.note);
     detail.append(back, node('p', 'kicker', plate.label), title, explanation, actions);
     if (art?.src) {
