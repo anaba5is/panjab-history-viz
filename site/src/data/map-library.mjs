@@ -1,3 +1,8 @@
+export const partitionBoundaryPlate = {
+  title: 'Geographical Section, General Staff · 1947 Punjab boundary map (UK National Archives, FO 371/63529)',
+  url: 'https://commons.wikimedia.org/wiki/File:Partition_map_of_Punjab,_showing_the_India_and_Pakistan_border_boundaries,_Geographical_Section,_General_Staff,_1947_(with_markups_including_irrigation_information).jpg',
+};
+
 export const mapPlates = [
   {
     eventId: 'misls-take-lahore',
@@ -27,6 +32,7 @@ export const mapPlates = [
     eventId: 'partition-punjab',
     title: 'Lines drawn across Panjab',
     label: '1947 · Boundary map',
+    source: partitionBoundaryPlate,
     note: 'This British General Staff map compares the awarded boundary with a proposal following the Chenab. Its annotations also record irrigation information, showing how the new border cut across a connected system of rivers and canals.',
   },
 ];

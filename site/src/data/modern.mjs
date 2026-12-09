@@ -1,3 +1,5 @@
+import { partitionBoundaryPlate } from './map-library.mjs';
+
 const partitionMuseum = { title: "The Partition Museum · Punjab", url: "https://www.partitionmuseum.org/partition-of-india/punjab" };
 const partitionArchive = { title: "The 1947 Partition Archive · Survivor testimonies", url: "https://www.1947partitionarchive.org/archive_access/" };
 const colonialPunjab = { title: "Ian Talbot · Punjab Under Colonialism", url: "https://www.global.ucsb.edu/punjab/sites/secure.lsit.ucsb.edu.gisp.d7_sp/files/sitefiles/journals/volume14/no1/14.1_Talbot.pdf" };
@@ -271,6 +273,7 @@ export const modern = [
       partitionArchive,
       { title: "Radcliffe Award · Report of the Punjab Boundary Commission", url: "https://en.wikisource.org/wiki/Radcliffe_Award/Report_of_the_Punjab_Boundary_Commission" },
       { title: "The UK National Archives · Partition of British India", url: "https://www.nationalarchives.gov.uk/education/teaching-resources/partition-of-british-india/" },
+      partitionBoundaryPlate,
       { title: "Photograph of a refugee train in Punjab, 1947 · Unknown photographer", url: "https://commons.wikimedia.org/wiki/File:Partition_of_Punjab,_India_1947.jpg" },
     ],
   },

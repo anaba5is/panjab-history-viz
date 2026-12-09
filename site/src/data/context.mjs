@@ -30,7 +30,10 @@ export const context = [
       'Archaeological Survey of India excavators found two sets of furrows crossing at right angles beside the early settlement. They compared the pattern with later local practices that grow two crops in the same field. Seeds or other evidence would be needed to identify what was actually planted there.',
       'The site lies on the Ghaggar in northern Rajasthan. Its sequence connects the farming settlements of this river corridor to the wider Indus urban world.',
     ],
-    sources: [source('Archaeological Survey of India · Excavations at Kalibangan: The Early Harappans', 'https://asi.nic.in/admin/publications/ePublicationReportsDetails/download/40')],
+    sources: [
+      source('Archaeological Survey of India · Excavations at Kalibangan: The Early Harappans', 'https://asi.nic.in/admin/publications/ePublicationReportsDetails/download/40'),
+      source('Archaeological Survey of India · Indian Archaeology 1962–63: A Review', 'https://zenodo.org/records/1408087'),
+    ],
   },
   {
     id: 'mohenjo-daro-bath', year: -2580, date: 'c. 2600–1900 BCE',

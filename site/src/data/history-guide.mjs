@@ -85,7 +85,7 @@ export const chapters = [
       'Refugees arriving from India found shelter and relief at Walton, outside Lahore. At Kurukshetra, families arriving from Pakistan waited for resettlement. The two stops bring the border into view from both directions and give a sense of the work that began after a family reached safety.',
       'Indian Punjab was reorganized in 1966, with Chandigarh as a shared capital of Punjab and Haryana. The opening of the Kartarpur Corridor in 2019 made a regulated crossing possible for registered pilgrims travelling from India to the shrine beside the Ravi.',
     ],
-    cover: 'partition-punjab',
+    cover: 'kartarpur-corridor',
     stops: ['partition-punjab', 'walton-refugee-camp', 'kurukshetra-refugee-camp', 'punjabi-suba', 'kartarpur-corridor'],
   },
 ];
@@ -161,7 +161,7 @@ export const journeys = [
       'Start with two cities linked by rail. In 1947 the line drawn between them divided the province. The paired stops at Walton and Kurukshetra look at the months after the award through the experience of Muslim refugees from India and Hindu and Sikh refugees from Pakistan.',
       'Later stops show two forms of regulated travel. The Delhi–Lahore bus used the crossing between the old rail cities. The Kartarpur Corridor created a separate passage for registered pilgrims to a shrine on the Ravi.',
     ],
-    cover: 'partition-punjab',
+    cover: 'kartarpur-corridor',
     stops: ['amritsar-lahore-railway', 'partition-punjab', 'walton-refugee-camp', 'kurukshetra-refugee-camp', 'lahore-declaration', 'kartarpur-corridor'],
     captions: {
       'amritsar-lahore-railway': 'The dashed line shows the 1862 railway link schematically.',

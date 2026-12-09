@@ -535,7 +535,7 @@ kbd { padding: .05rem .28rem; border: 1px solid var(--line); border-radius: .25r
 }
 
 @media (max-height: 500px) {
-  .event-panel:is([data-scene="khalsa-founded"], [data-scene="harappa-city"], [data-scene="misls-take-lahore"], [data-scene="ranjit-singh-lahore"], [data-scene="punjab-annexed"], [data-scene="partition-punjab"]) .event-preview {
+  .event-panel:is([data-scene="khalsa-founded"], [data-scene="harappa-city"], [data-scene="misls-take-lahore"], [data-scene="ranjit-singh-lahore"], [data-scene="punjab-annexed"]) .event-preview {
     display: block;
     float: right;
     width: clamp(4.85rem, 13vw, 6.35rem);
